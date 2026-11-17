@@ -85,10 +85,21 @@ def shipped_fonts_dir(binary_path: str | None) -> Path | None:
     return None
 
 
+def custom_fonts_dir() -> Path:
+    """Our own fonts (e.g. ES-digitized client fonts from `font import-sheet`): $INKSTITCH_CUSTOM_FONTS, else
+    ~/.local/share/inkstitch-fonts. Private by location: client fonts are often licensed type."""
+    import os
+    return Path(os.environ.get("INKSTITCH_CUSTOM_FONTS")
+                or Path.home() / ".local" / "share" / "inkstitch-fonts")
+
+
 def resolve_font(name_or_dir: str, binary_path: str | None = None) -> Path:
     p = Path(name_or_dir)
     if p.is_dir():
         return p
+    custom = custom_fonts_dir()
+    if (custom / name_or_dir).is_dir():
+        return custom / name_or_dir
     shipped = shipped_fonts_dir(binary_path)
     if shipped and (shipped / name_or_dir).is_dir():
         return shipped / name_or_dir
@@ -98,9 +109,14 @@ def resolve_font(name_or_dir: str, binary_path: str | None = None) -> Path:
 
 
 def list_fonts(binary_path: str | None) -> list[dict]:
-    shipped = shipped_fonts_dir(binary_path)
-    if not shipped:
-        return []
+    out = []
+    for source, base in (("custom", custom_fonts_dir()), ("shipped", shipped_fonts_dir(binary_path))):
+        if base and Path(base).is_dir():
+            out += _list_dir(Path(base), source)
+    return out
+
+
+def _list_dir(shipped: Path, source: str) -> list[dict]:
     out = []
     for d in sorted(shipped.iterdir()):
         raw = _read_maybe_xz(d / "font.json") if d.is_dir() else None
@@ -110,7 +126,7 @@ def list_fonts(binary_path: str | None) -> list[dict]:
             meta = json.loads(raw)
         except ValueError:
             continue
-        out.append({"font": d.name, "name": meta.get("name"),
+        out.append({"font": d.name, "name": meta.get("name"), "source": source,
                     "size_mm": meta.get("size"),
                     "glyphs": len(meta.get("glyphs") or []),
                     "scale": [meta.get("min_scale"), meta.get("max_scale")]})

@@ -1454,3 +1454,15 @@ class TestImportSheet:
         r = runner.invoke(root, ["--json", "font", "import-sheet", "--sheet", str(sheet), "--chars", "HOKEX",
                                  "--name", "S", "--output-dir", str(tmp_path / "f")])
         assert r.exit_code != 0 and "4 letters" in r.output
+
+
+def test_custom_fonts_dir_by_name(runner, tmp_path, monkeypatch):
+    """Fonts in $INKSTITCH_CUSTOM_FONTS resolve by name and list as source 'custom' (2026-11-17)."""
+    from cli_anything_inkstitch.embroidery.lettering import list_fonts, resolve_font
+    lib = tmp_path / "lib"
+    src = tmp_path / "src"; src.mkdir()
+    _write_satin_letter(src / "A.dst")
+    jrun(runner, "font", "import", "--name", "Lib", "--source-dir", str(src), "--output-dir", str(lib / "libfont"))
+    monkeypatch.setenv("INKSTITCH_CUSTOM_FONTS", str(lib))
+    assert resolve_font("libfont") == lib / "libfont"
+    assert any(f["font"] == "libfont" and f["source"] == "custom" for f in list_fonts(None))

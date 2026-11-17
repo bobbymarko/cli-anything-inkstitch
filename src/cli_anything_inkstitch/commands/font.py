@@ -94,7 +94,7 @@ def font():
 @font.command("fonts")
 @click.pass_context
 def font_fonts(ctx):
-    """List fonts shipped with the installed Ink/Stitch binary."""
+    """List our custom fonts (~/.local/share/inkstitch-fonts or $INKSTITCH_CUSTOM_FONTS) and those shipped with Ink/Stitch."""
     from cli_anything_inkstitch.binary import discover
     from cli_anything_inkstitch.embroidery.lettering import list_fonts
     binary = discover(ctx.obj.get("binary_override"))
