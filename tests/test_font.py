@@ -1349,6 +1349,7 @@ class TestImportDigitizedStitchForStitch:
         assert 'min_stitch_length_mm="0"' in svg
         fj = json.loads((out / "font.json").read_text())
         assert (fj["min_scale"], fj["max_scale"]) == (0.9, 1.1)
+        assert fj["trim"] == "glyph"
 
     def test_running_mode_still_available(self, runner, tmp_path):
         src = tmp_path / "src"; src.mkdir()
@@ -1378,3 +1379,34 @@ class TestImportDigitizedStitchForStitch:
                 re.search(r'transform="translate\(([-\d.]+),([-\d.]+)\)"[^>]*label="GlyphLayer-%s"' % ch, svg)
             return float(m.group(2)) if m else 0.0
         assert abs(ty("H") - ty("O")) < 0.01                    # same shift: O keeps its 0.5 mm dip
+
+
+class TestComposeTrims:
+    """compose --trim: Ink/Stitch trim_after on the last element of each letter / word / line (2026-11-17)."""
+
+    def _font(self, runner, tmp_path):
+        src = tmp_path / "src"; src.mkdir()
+        for ch in "ABC":
+            _write_satin_letter(src / f"{ch}.dst")
+        out = tmp_path / "font"
+        jrun(runner, "font", "import", "--name", "T", "--source-dir", str(src), "--output-dir", str(out),
+             "--size-mm", "10", "--baseline-method", "origin")
+        from cli_anything_inkstitch.embroidery.lettering import load_font
+        return load_font(out)
+
+    def _trims(self, placement):
+        return [i for i, el in enumerate(placement.elements)
+                if el.get("{http://inkstitch.org/namespace}trim_after") == "true"]
+
+    def test_modes(self, runner, tmp_path):
+        from cli_anything_inkstitch.embroidery.lettering import compose
+        f = self._font(runner, tmp_path)
+        assert len(self._trims(compose(f, "AB CA", trim="glyph"))) == 3     # after A, B, C (not the last)
+        assert len(self._trims(compose(f, "AB CA", trim="word"))) == 1
+        assert len(self._trims(compose(f, "AB\nCA", trim="line"))) == 1
+        assert self._trims(compose(f, "AB CA", trim="none")) == []
+
+    def test_font_default(self, runner, tmp_path):
+        from cli_anything_inkstitch.embroidery.lettering import compose
+        f = self._font(runner, tmp_path)                                   # manual import -> trim: glyph
+        assert len(self._trims(compose(f, "ABC"))) == 2

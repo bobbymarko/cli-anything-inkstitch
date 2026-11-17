@@ -192,10 +192,17 @@ class Placement:
     dropped_commands: int
 
 
+TRIM_MODES = ("none", "glyph", "word", "line")
+
+
 def compose(font: Font, text: str, *, height_mm: float | None = None,
             at_px: tuple[float, float] = (0.0, 0.0),
-            tracking_em: float = 0.1) -> Placement:
-    """Lay out `text` (\\n = new line) starting its baseline at `at_px`."""
+            tracking_em: float = 0.1, trim: str | None = None) -> Placement:
+    """Lay out `text` (\\n = new line) starting its baseline at `at_px`.
+
+    trim: 'glyph' trims after every letter, 'word' after each word, 'line' after each line, 'none' never
+    (Ink/Stitch's trim_after on the last element of each). None = the font's own "trim" key, else 'none'.
+    ES-digitized fonts trim after every letter (2026-11-17: their jumps between letters were left untrimmed)."""
     from cli_anything_inkstitch.svg.geometry import transform_d
     meta = font.meta
     scale = 1.0 if height_mm is None else height_mm / font.size_mm
@@ -216,7 +223,11 @@ def compose(font: Font, text: str, *, height_mm: float | None = None,
     kern = meta.get("kerning_pairs") or {}
     space_adv = float(meta.get("horiz_adv_x_space") or upe / 2.0)
 
+    trim = (trim or meta.get("trim") or "none").lower()
+    if trim not in TRIM_MODES:
+        raise ValueError(f"trim must be one of {TRIM_MODES}, not {trim!r}")
     placed = []
+    ends = {"glyph": [], "word": [], "line": []}   # index of each unit's last placed element
     missing: set[str] = set()
     pen_x, line = 0.0, 0
     prev_char = None
@@ -224,9 +235,14 @@ def compose(font: Font, text: str, *, height_mm: float | None = None,
     dropped = 0
     for ch in text:
         if ch == "\n":
+            if placed:
+                ends["word"].append(len(placed) - 1)
+                ends["line"].append(len(placed) - 1)
             pen_x, prev_char, line = 0.0, None, line + 1
             continue
         if ch == " ":
+            if placed:
+                ends["word"].append(len(placed) - 1)
             pen_x += space_adv
             prev_char = None
             continue
@@ -248,10 +264,20 @@ def compose(font: Font, text: str, *, height_mm: float | None = None,
             copy = etree.fromstring(etree.tostring(el))
             copy.set("d", transform_d(copy.get("d"), m))
             placed.append(copy)
+        if glyph.elements:
+            ends["glyph"].append(len(placed) - 1)
         adv = float(adv_map.get(ch) or (glyph.width + tracking))
         pen_x += adv
         max_x = max(max_x, pen_x)
         prev_char = ch
+    if trim != "none" and placed:
+        from cli_anything_inkstitch.svg.attrs import INKSTITCH_PREFIX
+        marks = set(ends[trim])
+        if trim == "word":
+            marks |= set(ends["line"])
+        marks.discard(len(placed) - 1)              # nothing follows the last element
+        for i in marks:
+            placed[i].set(f"{INKSTITCH_PREFIX}trim_after", "true")
     if missing:
         warnings.append("glyphs not in this font (skipped): "
                         + "".join(sorted(missing)))

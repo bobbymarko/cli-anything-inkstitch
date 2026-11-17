@@ -116,9 +116,11 @@ def font_fonts(ctx):
 @click.option("--tracking-em", type=float, default=0.1, show_default=True,
               help="Extra advance between letters when the font has no "
                    "per-glyph advance table.")
+@click.option("--trim", "trim", type=click.Choice(["none", "glyph", "word", "line"]), default=None,
+              help="Trim after every letter, word or line (default: the font's own 'trim' key, else none).")
 @click.pass_context
 def font_compose(ctx, project_path, font_ref, text, height_mm, at_mm,
-                 tracking_em):
+                 tracking_em, trim):
     """Compose text from a pre-digitized Ink/Stitch font into the design.
 
     Glyphs are finished satin/stroke elements — this is layout, not
@@ -155,7 +157,7 @@ def font_compose(ctx, project_path, font_ref, text, height_mm, at_mm,
         ax = ay = 10.0
     placement = compose(fobj, text, height_mm=height_mm,
                         at_px=(ax * PX_PER_MM, ay * PX_PER_MM),
-                        tracking_em=tracking_em)
+                        tracking_em=tracking_em, trim=trim)
     if not placement.elements:
         raise UserError("nothing to place — no glyph in this font matched")
     with open_project(ctx, project_path, mutate=True) as (proj, tree):
@@ -862,6 +864,7 @@ def font_import(ctx, name, source_dirs, output_dir, pick_ext, size_mm, stitch_le
     if stitch_mode == "manual":
         # the file's own stitches don't regenerate: density and pull comp are fixed for the size digitized
         font_data["min_scale"], font_data["max_scale"] = 0.9, 1.1
+        font_data["trim"] = "glyph"           # digitizers trim after every letter; compose reads this default
     if sortable:
         font_data["sortable"] = True
 
