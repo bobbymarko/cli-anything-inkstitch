@@ -1674,7 +1674,7 @@ def font_import_bx_pack(ctx, bx_dir, exp_dir, output_dir, name_prefix, advance_p
             import_result = ctx.invoke(
                 font_import,
                 name=font_name,
-                source_dir=str(ed),
+                source_dirs=(str(ed),),
                 output_dir=str(font_out),
                 pick_ext="exp",
                 size_mm=None,
@@ -1687,6 +1687,7 @@ def font_import_bx_pack(ctx, bx_dir, exp_dir, output_dir, name_prefix, advance_p
                 description="",
                 keywords="script,handwriting,connected,running_stitch,latin",
                 dry_run=False,
+                stitch_mode="running",   # unchanged behaviour for BX packs (manual became import's default 11/17)
             )
             # font_import calls emit(ctx, result) — we can't easily capture its output
             # So we read font.json for the glyph count
@@ -1711,3 +1712,156 @@ def font_import_bx_pack(ctx, bx_dir, exp_dir, output_dir, name_prefix, advance_p
             })
 
     emit(ctx, {"results": results, "dry_run": False})
+
+
+# ---------------------------------------------------------------------------
+# import-sheet: one digitized alphabet sheet (ES export) -> an Ink/Stitch font
+# ---------------------------------------------------------------------------
+
+_FLAT_BOTTOM = set("ABDEFHIKLMNPRTVWXYZ" "bdhiklmnprtxz" "1247")   # letters that sit ON the baseline (no overshoot)
+
+
+def _split_sheet(pattern):
+    """The sheet's letters: stitch pieces split at TRIMs (travel jumps before/after a piece dropped), a piece
+    whose x-range overlaps the previous one joined to it (an ES K or Q sewn in two pieces)."""
+    import pyembroidery
+    pieces, cur = [], []
+    for x, y, c in pattern.stitches:
+        k = c & pyembroidery.COMMAND_MASK
+        if k in (pyembroidery.TRIM, pyembroidery.COLOR_CHANGE, pyembroidery.END):
+            pieces.append(cur); cur = []
+            if k == pyembroidery.END:
+                break
+        elif k in (pyembroidery.STITCH, pyembroidery.JUMP):
+            cur.append((x, y, k))
+    pieces.append(cur)
+    clean = []
+    for pc in pieces:
+        idx = [i for i, (_, _, k) in enumerate(pc) if k == pyembroidery.STITCH]
+        if idx:
+            clean.append(pc[idx[0]:idx[-1] + 1])
+    letters = []
+    for pc in clean:
+        xs = [p[0] for p in pc if p[2] == pyembroidery.STITCH]
+        ys = [p[1] for p in pc if p[2] == pyembroidery.STITCH]
+        box = (min(xs), min(ys), max(xs), max(ys))
+        if letters:
+            pb = letters[-1]["box"]
+            overlap = min(box[2], pb[2]) - max(box[0], pb[0])
+            same_row = min(box[3], pb[3]) - max(box[1], pb[1]) > 0
+            if same_row and overlap > 0.5 * min(box[2] - box[0], pb[2] - pb[0]):
+                letters[-1]["pieces"].append(pc)
+                letters[-1]["box"] = (min(box[0], pb[0]), min(box[1], pb[1]), max(box[2], pb[2]), max(box[3], pb[3]))
+                continue
+        letters.append({"pieces": [pc], "box": box})
+    return letters
+
+
+@font.command("import-sheet")
+@click.option("--sheet", "sheet", required=True, type=click.Path(exists=True),
+              help="One embroidery file holding the whole alphabet (e.g. an ES DST export), letters in reading "
+                   "order, each ending in a trim.")
+@click.option("--chars", "chars", required=True,
+              help="The characters on the sheet in sewing order, e.g. ABCDEFGHIJKLMNOPQRSTUVWXYZ.")
+@click.option("--name", required=True, help="Font name.")
+@click.option("--output-dir", "output_dir", required=True, type=click.Path(), help="Font directory to write.")
+@click.option("--size-mm", "size_mm", type=float, default=None,
+              help="Cap height in mm (default: measured from the sheet's H, else the tallest flat letter).")
+@click.option("--ttf", "ttf", type=click.Path(exists=True), default=None,
+              help="The font the letters were digitized from: spacing = each letter's stitched width + the "
+                   "TTF's side bearings (scaled to cap height), and the TTF's space width.")
+@click.option("--description", default="", help="font.json description.")
+@click.option("--keywords", default="", help="Comma-separated keywords.")
+@click.option("--keep-split", "keep_split", type=click.Path(), default=None,
+              help="Also keep the per-letter files (re-zeroed on the sheet's baseline) in this directory.")
+@click.pass_context
+def font_import_sheet(ctx, sheet, chars, name, output_dir, size_mm, ttf, description, keywords, keep_split):
+    """One digitized alphabet sheet -> an Ink/Stitch font, stitch for stitch (Bobby 2026-11-17).
+
+    Splits the sheet at its trims, groups letters into rows, takes each row's baseline from its flat-bottomed
+    letters (round letters keep their overshoot below it), re-zeroes each letter on that baseline and imports
+    them with --stitch-mode manual --baseline-method origin (every needle point kept, trims between letters,
+    scale range 0.9-1.1). Add --ttf to space the letters like the type they were digitized from.
+    """
+    import contextlib
+    import io
+    import statistics
+    import tempfile
+    import pyembroidery
+
+    pattern = _read_embroidery(Path(sheet))
+    letters = _split_sheet(pattern)
+    chars = chars.replace(" ", "")
+    if len(letters) != len(chars):
+        raise UserError(f"the sheet has {len(letters)} letters but --chars names {len(chars)}: "
+                        f"{len(letters)} pieces after joining overlaps")
+    # rows: consecutive letters whose vertical ranges overlap
+    rows, row = [], [0]
+    for i in range(1, len(letters)):
+        a, b = letters[row[-1]]["box"], letters[i]["box"]
+        if min(a[3], b[3]) - max(a[1], b[1]) > 0:
+            row.append(i)
+        else:
+            rows.append(row); row = [i]
+    rows.append(row)
+    base = {}
+    for r in rows:
+        flat = [letters[i]["box"][3] for i in r if chars[i] in _FLAT_BOTTOM] or [letters[i]["box"][3] for i in r]
+        b = statistics.median(flat)
+        for i in r:
+            base[i] = b
+    if size_mm is None:
+        hs = [(base[i] - letters[i]["box"][1]) / 10 for i in range(len(chars)) if chars[i] == "H"]
+        hs = hs or [(base[i] - letters[i]["box"][1]) / 10 for i in range(len(chars)) if chars[i] in _FLAT_BOTTOM]
+        size_mm = round(max(hs) if hs else 10.0, 2)
+    work = Path(keep_split) if keep_split else Path(tempfile.mkdtemp(prefix="import_sheet_"))
+    work.mkdir(parents=True, exist_ok=True)
+    below = {}
+    for i, ch in enumerate(chars):
+        x0 = letters[i]["box"][0]
+        out = pyembroidery.EmbPattern()
+        for j, pc in enumerate(letters[i]["pieces"]):
+            if j:
+                out.add_command(pyembroidery.TRIM)
+            for x, y, k in pc:
+                out.add_stitch_absolute(k, x - x0, y - base[i])
+        out.add_command(pyembroidery.END)
+        stem = ch if ch.isalnum() else f"U{ord(ch):04X}"
+        if ch.isalpha():
+            stem = ("Cap" if ch.isupper() else "Low") + ch
+        pyembroidery.write_dst(out, str(work / f"{stem}.dst"))
+        below[ch] = round((letters[i]["box"][3] - base[i]) / 10, 2)
+    with contextlib.redirect_stdout(io.StringIO()):
+        ctx.invoke(font_import, name=name, source_dirs=(str(work),), output_dir=output_dir, size_mm=size_mm,
+                   description=description, keywords=keywords, baseline_method="origin", stitch_mode="manual")
+    odir = Path(output_dir)
+    fj = json.loads((odir / "font.json").read_text(encoding="utf-8"))
+    spaced = False
+    if ttf:
+        from fontTools.ttLib import TTFont
+        from fontTools.pens.boundsPen import BoundsPen
+        tt = TTFont(ttf); gs = tt.getGlyphSet(); cmap = tt.getBestCmap(); hm = tt["hmtx"]
+
+        def bounds(c):
+            bp = BoundsPen(gs); gs[cmap[ord(c)]].draw(bp); return bp.bounds
+        hb = bounds("H") if ord("H") in cmap else None
+        if hb:
+            k = size_mm / (hb[3] - hb[1])                   # mm per font unit at this cap height
+            known = [c for c in chars if ord(c) in cmap and bounds(c)]
+            mean_lsb = statistics.mean(bounds(c)[0] for c in known) if known else 0
+            for i, ch in enumerate(chars):
+                if ord(ch) not in cmap or not bounds(ch):
+                    continue
+                b = bounds(ch); rsb = hm[cmap[ord(ch)]][0] - b[2]
+                ink = (letters[i]["box"][2] - letters[i]["box"][0]) / 10
+                fj["horiz_adv_x"][ch] = round((ink + (rsb + mean_lsb) * k) / _SVG_MM_PER_PX, 1)
+            if 32 in cmap:
+                fj["horiz_adv_x_space"] = round(hm[cmap[32]][0] * k / _SVG_MM_PER_PX, 1)
+            spaced = True
+    fj["source_sheet"] = Path(sheet).name
+    (odir / "font.json").write_text(json.dumps(fj, indent=4, ensure_ascii=False), encoding="utf-8")
+    emit(ctx, {"font_dir": str(odir), "glyphs": len(chars), "rows": len(rows), "size_mm": size_mm,
+               "joined_pieces": {chars[i]: len(l["pieces"]) for i, l in enumerate(letters) if len(l["pieces"]) > 1},
+               "below_baseline_mm": {c: v for c, v in below.items() if abs(v) >= 0.25},
+               "spacing": "ttf side bearings" if spaced else "stitched width + 2 px",
+               "split_dir": str(work) if keep_split else None})

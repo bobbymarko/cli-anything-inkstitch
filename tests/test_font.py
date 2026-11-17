@@ -1410,3 +1410,47 @@ class TestComposeTrims:
         from cli_anything_inkstitch.embroidery.lettering import compose
         f = self._font(runner, tmp_path)                                   # manual import -> trim: glyph
         assert len(self._trims(compose(f, "ABC"))) == 2
+
+
+class TestImportSheet:
+    """font import-sheet: one digitized alphabet sheet -> a font (2026-11-17, ES Avenir sheets)."""
+
+    def _sheet(self, path: Path) -> None:
+        """Row 1: H, O (dips 0.4 mm), K in two pieces; row 2 (30 mm lower): E. Each letter ends in a trim and
+        travel jumps lead into the next, like an ES export."""
+        import pyembroidery
+        p = pyembroidery.EmbPattern()
+
+        def letter(x0, base, dip=0, w=40):
+            for i in range(20):
+                p.add_stitch_absolute(pyembroidery.STITCH, x0 + (w if i % 2 else 0), base + dip - i * 5)
+            p.add_command(pyembroidery.TRIM)
+            p.add_stitch_absolute(pyembroidery.JUMP, x0 + 200, base - 50)     # travel toward the next letter
+        letter(0, 0)                       # H
+        letter(100, 0, dip=4)              # O, 0.4 mm below the line
+        letter(200, 0, w=20)               # K stem
+        letter(205, 0, w=30)               # K leg: overlaps the stem -> same letter
+        letter(0, 300)                     # E on the second row
+        p.add_command(pyembroidery.END)
+        pyembroidery.write_dst(p, str(path))
+
+    def test_sheet_to_font(self, runner, tmp_path):
+        sheet = tmp_path / "sheet.dst"
+        self._sheet(sheet)
+        out = tmp_path / "font"
+        data = jrun(runner, "font", "import-sheet", "--sheet", str(sheet), "--chars", "HOKE",
+                    "--name", "Sheet", "--output-dir", str(out))
+        assert data["glyphs"] == 4 and data["rows"] == 2
+        assert data["joined_pieces"] == {"K": 2}
+        assert data["below_baseline_mm"] == {"O": 0.4}
+        fj = json.loads((out / "font.json").read_text())
+        assert set(fj["glyphs"]) == set("HOKE")
+        assert fj["trim"] == "glyph" and (fj["min_scale"], fj["max_scale"]) == (0.9, 1.1)
+        assert 'stroke_method="manual_stitch"' in (out / "ltr.svg").read_text()
+
+    def test_count_mismatch_is_an_error(self, runner, tmp_path):
+        sheet = tmp_path / "sheet.dst"
+        self._sheet(sheet)
+        r = runner.invoke(root, ["--json", "font", "import-sheet", "--sheet", str(sheet), "--chars", "HOKEX",
+                                 "--name", "S", "--output-dir", str(tmp_path / "f")])
+        assert r.exit_code != 0 and "4 letters" in r.output
