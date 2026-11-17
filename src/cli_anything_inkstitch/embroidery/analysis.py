@@ -29,12 +29,17 @@ def _emb_to_svg_paths(
     pattern,
     stroke_color: str = "#231f20",
     stitch_length_mm: float = 1.5,
+    manual: bool = False,
 ) -> list[etree._Element]:
     """Convert a pyembroidery pattern to a list of lxml <path> elements.
 
     Each contiguous run of STITCH commands between TRIM/COLOR_CHANGE/END
     becomes one <path> element with running-stitch inkstitch attributes.
     pyembroidery normalises all formats to SVG Y-down, so no Y-flip is applied.
+
+    manual=True keeps the file's own needle points: each path is a MANUAL stitch (every node one stitch, no
+    minimum length) and a JUMP also ends a path, so a jump is never sewn as a stitch. Without it a satin's
+    zig-zag was re-stitched as a 1.5 mm running stitch (2010 ES stitches became 15,400, 2026-11-17).
     """
     import pyembroidery
 
@@ -65,8 +70,12 @@ def _emb_to_svg_paths(
         el.set("d", d)
         el.set("style", f"fill:none;stroke:{color};stroke-width:1")
         el.set(f"{{{INKSTITCH_NS}}}color_sort_index", str(cidx))
-        el.set(f"{{{INKSTITCH_NS}}}running_stitch_length_mm", str(stitch_length_mm))
-        el.set(f"{{{INKSTITCH_NS}}}min_stitch_length_mm", "0.5")
+        if manual:
+            el.set(f"{{{INKSTITCH_NS}}}stroke_method", "manual_stitch")
+            el.set(f"{{{INKSTITCH_NS}}}min_stitch_length_mm", "0")
+        else:
+            el.set(f"{{{INKSTITCH_NS}}}running_stitch_length_mm", str(stitch_length_mm))
+            el.set(f"{{{INKSTITCH_NS}}}min_stitch_length_mm", "0.5")
         el.set(f"{{{INKSTITCH_NS}}}min_jump_stitch_length_mm", "3.0")
         el.set("id", f"path_{secrets.token_hex(4)}")
         elements.append(el)
@@ -74,7 +83,7 @@ def _emb_to_svg_paths(
     for x, y, cmd in pattern.stitches:
         if cmd == STITCH:
             current.append((x, y))
-        elif cmd in (TRIM, COLOR_CHANGE, END):
+        elif cmd in (TRIM, COLOR_CHANGE, END) or (manual and cmd == pyembroidery.JUMP):
             _flush(current, color_idx)
             current = []
             if cmd == COLOR_CHANGE:
@@ -82,6 +91,18 @@ def _emb_to_svg_paths(
 
     _flush(current, color_idx)
     return elements
+
+
+def _stitch_extents(pattern):
+    """(min_x, min_y, max_x, max_y) of the STITCH points only: travel jumps into and out of a letter cut from a
+    sheet reach far outside it and made every advance width wrong (pattern.extents() counts them)."""
+    import pyembroidery
+    pts = [(x, y) for x, y, c in pattern.stitches if (c & pyembroidery.COMMAND_MASK) == pyembroidery.STITCH]
+    if not pts:
+        return pattern.extents()
+    xs = [p[0] for p in pts]
+    ys = [p[1] for p in pts]
+    return (min(xs), min(ys), max(xs), max(ys))
 
 
 # ---------------------------------------------------------------------------

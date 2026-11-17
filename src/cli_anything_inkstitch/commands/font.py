@@ -29,6 +29,7 @@ from cli_anything_inkstitch.svg.attrs import INKSCAPE_NS, SVG_NS
 from cli_anything_inkstitch.embroidery.analysis import (
     _detect_exit_advance,
     _emb_to_svg_paths,
+    _stitch_extents,
     _exit_advance_at_connection_y,
     _last_stitch_svg_y,
     _rotate_coords,  # noqa: F401  (re-exported for back-compat)
@@ -624,7 +625,7 @@ def _generate_preview_png(
               help="Comma-separated keywords for the font (e.g. 'script,handwriting,latin').")
 @click.option("--dry-run", is_flag=True, help="Parse filenames only; don't write anything.")
 @click.option("--baseline-method", "baseline_method",
-              type=click.Choice(["bbox-bottom", "last-stitch", "reference-letter"],
+              type=click.Choice(["bbox-bottom", "last-stitch", "reference-letter", "origin"],
                                 case_sensitive=False),
               default="bbox-bottom", show_default=True,
               help="How to determine each glyph's baseline when no BX file is supplied. "
@@ -633,7 +634,14 @@ def _generate_preview_png(
                    "last stitch — best for script fonts whose exit connector tip is the "
                    "natural connection point.  'reference-letter' normalises all glyphs "
                    "relative to a chosen letter so every glyph lands on a consistent baseline "
-                   "regardless of individual height variation.")
+                   "regardless of individual height variation.  'origin' takes y=0 of each "
+                   "source file as its baseline (files cut from one digitized sheet and zeroed on "
+                   "that sheet's baseline: round letters keep their overshoot below it).")
+@click.option("--stitch-mode", "stitch_mode", type=click.Choice(["manual", "running"]), default="manual",
+              show_default=True,
+              help="'manual' keeps every needle point of the source file (right for files digitized "
+                   "in ES/Wilcom etc.: satins stay satins). 'running' re-stitches each path as a "
+                   "running stitch at --stitch-length-mm (outline/redwork sources only).")
 @click.option("--reference-letter", "reference_letter", default=None,
               help="Single character used as the baseline anchor when "
                    "--baseline-method=reference-letter.  All other glyphs are shifted so "
@@ -643,7 +651,7 @@ def _generate_preview_png(
 def font_import(ctx, name, source_dirs, output_dir, pick_ext, size_mm, stitch_length_mm,
                 baseline_from_bottom_mm, skip_alts, is_script, bx_file, advance_padding,
                 per_char, sortable, description, keywords, dry_run,
-                baseline_method, reference_letter):
+                baseline_method, reference_letter, stitch_mode):
     """Create an Inkstitch font by importing per-letter embroidery files (DST, PES, etc.).
 
     Each file in SOURCE_DIR is matched to a character via its filename. Supported
@@ -851,6 +859,9 @@ def font_import(ctx, name, source_dirs, output_dir, pick_ext, size_mm, stitch_le
     font_data = _default_font_json(name, units_per_em, actual_size_mm, leading,
                                     description=description, keywords=kw_list)
     font_data["baseline_y"] = baseline_svg_y
+    if stitch_mode == "manual":
+        # the file's own stitches don't regenerate: density and pull comp are fixed for the size digitized
+        font_data["min_scale"], font_data["max_scale"] = 0.9, 1.1
     if sortable:
         font_data["sortable"] = True
 
@@ -867,7 +878,7 @@ def font_import(ctx, name, source_dirs, output_dir, pick_ext, size_mm, stitch_le
             # Visual baseline: height beyond calibration = swash or descender below baseline.
             svg_bottom = _visual_baseline_y(pattern, height_svg)
 
-            ex = pattern.extents()
+            ex = _stitch_extents(pattern)
             svg_min_x = ex[0] * _DST_TO_SVG
             svg_width = (ex[2] - ex[0]) * _DST_TO_SVG
             glyph_height_svg = (ex[3] - ex[1]) * _DST_TO_SVG
@@ -952,6 +963,8 @@ def font_import(ctx, name, source_dirs, output_dir, pick_ext, size_mm, stitch_le
                     # letter.  Letters with descenders extend below this level
                     # naturally; x-height and ascender letters sit above it.
                     svg_bottom_for_method = ref_svg_bottom
+                elif baseline_method == "origin":
+                    svg_bottom_for_method = 0.0      # the source file's own y=0 is the baseline
                 else:
                     # bbox-bottom (default) or fallback
                     svg_bottom_for_method = svg_bottom
@@ -1010,7 +1023,8 @@ def font_import(ctx, name, source_dirs, output_dir, pick_ext, size_mm, stitch_le
             if transform_parts:
                 layer.set("transform", " ".join(transform_parts))
 
-            paths = _emb_to_svg_paths(pattern, stitch_length_mm=stitch_length_mm)
+            paths = _emb_to_svg_paths(pattern, stitch_length_mm=stitch_length_mm,
+                                      manual=(stitch_mode == "manual"))
             for p in paths:
                 layer.append(p)
 

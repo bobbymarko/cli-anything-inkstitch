@@ -1313,3 +1313,68 @@ class TestVariantFileNaming:
     def test_new_font_json_uses_modern_default_variant(self):
         from cli_anything_inkstitch.font_format.metadata import _default_font_json
         assert _default_font_json("t", 100, 10, 12)["default_variant"] == "ltr"
+
+
+# ---------------------------------------------------------------------------
+# Importing digitized letters (ES exports) stitch-for-stitch (2026-11-17)
+# ---------------------------------------------------------------------------
+
+def _write_satin_letter(path: Path, x0: int = 0, travel_from: int | None = None, dip: int = 0) -> None:
+    """A tiny 'satin': zig-zag stitches 4 mm wide, 10 mm tall, bottom at y=dip (DST units, y down), optionally
+    preceded by a long travel jump from x=travel_from (like a letter cut from a sheet)."""
+    import pyembroidery
+    p = pyembroidery.EmbPattern()
+    if travel_from is not None:
+        p.add_stitch_absolute(pyembroidery.JUMP, travel_from, -50)
+    for i in range(20):
+        y = dip - i * 5
+        p.add_stitch_absolute(pyembroidery.STITCH, x0 + (40 if i % 2 else 0), y)
+    p.add_command(pyembroidery.END)
+    pyembroidery.write_dst(p, str(path))
+
+
+class TestImportDigitizedStitchForStitch:
+    def _import(self, runner, src, out, *extra):
+        return jrun(runner, "font", "import", "--name", "ES", "--source-dir", str(src),
+                    "--output-dir", str(out), "--size-mm", "10", *extra)
+
+    def test_manual_stitch_keeps_needle_points(self, runner, tmp_path):
+        src = tmp_path / "src"; src.mkdir()
+        _write_satin_letter(src / "A.dst")
+        out = tmp_path / "out"
+        self._import(runner, src, out)
+        svg = (out / "ltr.svg").read_text()
+        assert 'stroke_method="manual_stitch"' in svg
+        assert "running_stitch_length_mm" not in svg
+        assert 'min_stitch_length_mm="0"' in svg
+        fj = json.loads((out / "font.json").read_text())
+        assert (fj["min_scale"], fj["max_scale"]) == (0.9, 1.1)
+
+    def test_running_mode_still_available(self, runner, tmp_path):
+        src = tmp_path / "src"; src.mkdir()
+        _write_satin_letter(src / "A.dst")
+        out = tmp_path / "out"
+        self._import(runner, src, out, "--stitch-mode", "running")
+        assert "running_stitch_length_mm" in (out / "ltr.svg").read_text()
+
+    def test_travel_jump_does_not_widen_advance(self, runner, tmp_path):
+        a, b = tmp_path / "a", tmp_path / "b"; a.mkdir(); b.mkdir()
+        _write_satin_letter(a / "A.dst")
+        _write_satin_letter(b / "A.dst", travel_from=-900)       # 90 mm travel jump in
+        adv_a = json.loads((self._import(runner, a, tmp_path / "oa") and (tmp_path / "oa" / "font.json")).read_text())["horiz_adv_x"]["A"]
+        adv_b = json.loads((self._import(runner, b, tmp_path / "ob") and (tmp_path / "ob" / "font.json")).read_text())["horiz_adv_x"]["A"]
+        assert adv_a == adv_b
+
+    def test_origin_baseline_keeps_overshoot(self, runner, tmp_path):
+        src = tmp_path / "src"; src.mkdir()
+        _write_satin_letter(src / "H.dst")
+        _write_satin_letter(src / "O.dst", dip=5)               # 0.5 mm below the baseline, like a round letter
+        out = tmp_path / "out"
+        self._import(runner, src, out, "--baseline-method", "origin")
+        import re
+        svg = (out / "ltr.svg").read_text()
+        def ty(ch):
+            m = re.search(r'label="GlyphLayer-%s"[^>]*transform="translate\(([-\d.]+),([-\d.]+)\)"' % ch, svg) or \
+                re.search(r'transform="translate\(([-\d.]+),([-\d.]+)\)"[^>]*label="GlyphLayer-%s"' % ch, svg)
+            return float(m.group(2)) if m else 0.0
+        assert abs(ty("H") - ty("O")) < 0.01                    # same shift: O keeps its 0.5 mm dip
