@@ -160,6 +160,36 @@ class TestCli:
         proj2 = ProjectFile.load(str(pp))
         assert proj2.history["entries"][-1]["command"].startswith("font compose")
 
+    def _compose_into(self, tmp_path, font_dir, svg_text):
+        svg = tmp_path / "d.svg"
+        svg.write_text(svg_text)
+        pp = tmp_path / "d.inkstitch-cli.json"
+        proj, _ = ProjectFile.load_or_create(str(pp))
+        proj.svg_path = str(svg); proj.svg_sha256 = sha256_of(svg); proj.save()
+        r = CliRunner().invoke(root, ["--json", "font", "compose", "--project", str(pp),
+                                      "--font", str(font_dir), "--text", "AB", "--height-mm", "15",
+                                      "--at-mm", "5,30"], catch_exceptions=False)
+        assert r.exit_code == 0, r.output
+        tree = etree.parse(str(svg))
+        group = next(g for g in tree.getroot() if isinstance(g.tag, str)
+                     and etree.QName(g.tag).localname == "g"
+                     and (g.get("id") or "").startswith("lettering_"))
+        return group
+
+    def test_mm_unit_document_gets_compensating_scale(self, tmp_path, font_dir):
+        # viewBox 0 0 60 60 at width 60mm => 1 user unit = 1 mm (engine scale ~3.7795). compose places px, so the
+        # group must carry scale(~0.2646) or the lettering sews ~3.78x too big (Thready 2026-11-17).
+        mm_doc = SVG.replace('viewBox="0 0 226.77 226.77"', 'viewBox="0 0 60 60"')
+        group = self._compose_into(tmp_path, font_dir, mm_doc)
+        t = group.get("transform") or ""
+        assert t.startswith("scale("), t
+        factor = float(t[t.index("(") + 1:].split(",")[0])
+        assert abs(factor - 25.4 / 96) < 1e-3, factor     # ~0.2646 px->uu
+
+    def test_px_unit_document_gets_no_transform(self, tmp_path, font_dir):
+        group = self._compose_into(tmp_path, font_dir, SVG)   # viewBox == width/height in px: scale 1
+        assert not (group.get("transform") or "")
+
 
 needs_fonts = pytest.mark.skipif(
     shipped_fonts_dir(discover()) is None,

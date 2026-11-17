@@ -137,6 +137,7 @@ def font_compose(ctx, project_path, font_ref, text, height_mm, at_mm,
         load_font,
         resolve_font,
     )
+    from cli_anything_inkstitch.svg.units import document_scale
     from cli_anything_inkstitch.history import (
         document_replace,
         make_entry,
@@ -166,6 +167,14 @@ def font_compose(ctx, project_path, font_ref, text, height_mm, at_mm,
         group = etree.SubElement(root, f"{{{SVG_NS}}}g")
         gid = "lettering_" + secrets.token_hex(3)
         group.set("id", gid)
+        # compose places geometry in px (1 user unit = 1 px). If the document declares a different user
+        # unit (viewBox 0 0 150 60 at width 150mm => 1 uu = 1 mm), those px coordinates would render about
+        # 3.78x too big (Thready 2026-11-17). Compensate at the group so the lettering is the right
+        # PHYSICAL size whatever the document's unit.
+        _scale = document_scale(root)
+        if _scale is not None and (abs(_scale[0] - 1.0) > 1e-3 or abs(_scale[1] - 1.0) > 1e-3):
+            _sx, _sy = _scale
+            group.set("transform", "scale(%.8g,%.8g)" % (1.0 / _sx, 1.0 / _sy))
         group.set(f"{{{INKSCAPE_NS}}}label",
                   f"lettering: {text[:24]}" + ("…" if len(text) > 24 else ""))
         ids = []
