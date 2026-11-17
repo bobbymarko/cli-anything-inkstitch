@@ -164,6 +164,14 @@ def font_compose(ctx, project_path, font_ref, text, height_mm, at_mm,
     with open_project(ctx, project_path, mutate=True) as (proj, tree):
         root = tree.getroot()
         before_xml = etree.tostring(root).decode("utf-8")
+        # a second compose on a reused SVG stacks another lettering group on the first (Thready 2026-11-17:
+        # two MCKENZIEs = 4018 st). Warn so it isn't sewn twice; compose into a fresh SVG or delete the old group.
+        existing = [g.get("id") for g in root.iter(f"{{{SVG_NS}}}g")
+                    if (g.get("id") or "").startswith("lettering_")]
+        if existing:
+            placement.warnings.append(
+                f"this SVG already has {len(existing)} composed lettering group(s) ({', '.join(existing)}); "
+                "this adds another on top — compose into a fresh SVG or remove the old group to avoid stacking")
         group = etree.SubElement(root, f"{{{SVG_NS}}}g")
         gid = "lettering_" + secrets.token_hex(3)
         group.set("id", gid)
