@@ -1766,6 +1766,38 @@ def _split_sheet(pattern):
     return letters
 
 
+
+def _ttf_kern_pairs(tt, cmap):
+    """Pair kerning from a TTF, as {(left_char, right_char): x_advance_in_ttf_units}. Reads GPOS format-1 pair
+    adjustment (what a spacing library like letterfit writes) and the legacy kern table. Negative = tighter."""
+    g2c = {v: k for k, v in cmap.items()}
+    out = {}
+    try:
+        if "GPOS" in tt and tt["GPOS"].table.LookupList:
+            for lk in tt["GPOS"].table.LookupList.Lookup:
+                for st in lk.SubTable:
+                    st = getattr(st, "ExtSubTable", st)
+                    if getattr(st, "LookupType", None) == 2 and getattr(st, "Format", None) == 1 and st.PairSet:
+                        cov = st.Coverage.glyphs
+                        for i, ps in enumerate(st.PairSet):
+                            g1 = cov[i]
+                            for pvr in ps.PairValueRecord:
+                                v = getattr(pvr.Value1, "XAdvance", 0) or 0
+                                if v and g1 in g2c and pvr.SecondGlyph in g2c:
+                                    out[(chr(g2c[g1]), chr(g2c[pvr.SecondGlyph]))] = v
+    except Exception:
+        pass
+    try:
+        if "kern" in tt:
+            for st in tt["kern"].kernTables:
+                for (l, r), v in st.kernTable.items():
+                    if v and l in g2c and r in g2c:
+                        out.setdefault((chr(g2c[l]), chr(g2c[r])), v)
+    except Exception:
+        pass
+    return out
+
+
 @font.command("import-sheet")
 @click.option("--sheet", "sheet", required=True, type=click.Path(exists=True),
               help="One embroidery file holding the whole alphabet (e.g. an ES DST export), letters in reading "
@@ -1866,6 +1898,25 @@ def font_import_sheet(ctx, sheet, chars, name, output_dir, size_mm, ttf, descrip
                 fj["horiz_adv_x"][ch] = round((ink + (rsb + mean_lsb) * k) / _SVG_MM_PER_PX, 1)
             if 32 in cmap:
                 fj["horiz_adv_x_space"] = round(hm[cmap[32]][0] * k / _SVG_MM_PER_PX, 1)
+            # kerning from the TTF's own pairs (Bob 11/17: use a letter-spacing library, not copy ES) — pass the
+            # optical letterfit TTF as --ttf and its GPOS pairs become kerning_pairs. px per TTF unit = k / mm-per-px;
+            # kerning_pairs is an advance REDUCTION, so a negative (tightening) TTF kern becomes a positive value.
+            px_per_unit = k / _SVG_MM_PER_PX
+            gpos = _ttf_kern_pairs(tt, cmap)
+            kp = {}
+            for a in chars:
+                for b in chars:
+                    if ord(b) not in cmap or not bounds(b):
+                        continue
+                    # our cells bake each glyph at x=0 with a constant (mean) trailing space, so every pair gets the
+                    # same base gap. kerning restores the right glyph's own left bearing (bounds[0] - mean) plus the
+                    # spacing library's optical pair adjustment (letterfit GPOS), as an advance reduction.
+                    adj = (bounds(b)[0] - mean_lsb) + gpos.get((a, b), 0)
+                    r = round(-adj * px_per_unit, 2)
+                    if r:
+                        kp[a + b] = r
+            fj["kerning_pairs"] = kp
+            fj["kerning_source"] = Path(ttf).name
             spaced = True
     fj["source_sheet"] = Path(sheet).name
     (odir / "font.json").write_text(json.dumps(fj, indent=4, ensure_ascii=False), encoding="utf-8")
