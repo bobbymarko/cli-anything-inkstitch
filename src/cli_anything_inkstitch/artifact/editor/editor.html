@@ -3884,8 +3884,17 @@ function renderSatin(o) {
     // Illustrator direct-selection model: click targets the rung, Delete removes it
     p.addEventListener("pointerdown", (ev) => {
       ev.stopPropagation();
+      if (ev.button === 2) return;                // contextmenu handles it
       activeRung = isActive ? null : { objId: o.id, index: ri };
       renderEditLayer();
+    });
+    // Bobby, 2026-11-20: "I right clicked it expecting to have a delete option"
+    p.addEventListener("contextmenu", (ev) => {
+      ev.stopPropagation();
+      activeRung = { objId: o.id, index: ri };
+      renderEditLayer();
+      showContextMenu(ev, [{ label: "Delete rung", danger: true,
+                             run: () => { activeRung = null; deleteRung(o, ri); } }]);
     });
     anchors(segs).forEach((a, ai) => {
       const c = el("circle", { cx: a.x, cy: a.y, r: px(3.5), class: "rungNode" }, editLayer);
@@ -4392,10 +4401,30 @@ async function addFillNode(o, ev) {
   renderEditLayer();
   await postEdit([{ op: "set_path", id: o.id, d: o.d }]);
 }
+/* Alt/Option + double-click on a satin (node tool): add a node to the NEAREST rail at that point,
+   Illustrator-style (Bobby, 2026-11-20: "is there a way for me to add nodes to a shape?"). Plain
+   double-click on a satin still adds a rung. */
+async function addRailNode(o, ev) {
+  const p = clientToSvg(ev);
+  let best = null;
+  o.rails.forEach((r, ri) => {
+    const segs = tokenizePath(r);
+    const hit = nearestSegT(segs, p.x, p.y);
+    if (hit && (!best || hit.d < best.hit.d)) best = { ri, segs, hit };
+  });
+  if (!best) return;
+  splitSegment(best.segs, best.hit.si, best.hit.t);
+  o.rails[best.ri] = serializePath(best.segs);
+  activeNode = null;
+  renderEditLayer();
+  showToast("added a node to the rail — drag it to reshape");
+  await postEdit([{ op: "set_path", id: o.id, d: satinD(o) }]);
+}
 async function addRung(o, ev) {
   if (activeTool !== "node") return;     // adding geometry is a node-tool action
   if (o.kind === "fill") return addFillNode(o, ev);
   if (o.kind !== "satin") return;
+  if (ev.altKey) return addRailNode(o, ev);
   const p = clientToSvg(ev);
   const a = nearestOnPoly(flatten(tokenizePath(o.rails[0])), p.x, p.y);
   const b = nearestOnPoly(flatten(tokenizePath(o.rails[1])), p.x, p.y);
