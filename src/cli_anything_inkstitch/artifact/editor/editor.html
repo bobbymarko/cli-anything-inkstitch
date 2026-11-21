@@ -60,6 +60,7 @@
   #realCanvas, #glCanvas { pointer-events: none; display: none; }
   #canvasWrap.showPlan .artwork { opacity: .12; } /* plan is the truth while shown */
   .planLayer { pointer-events: none; }
+  .routeDot { cursor: grab; }   /* drag = pin the start/end point there */
   #toast { position: absolute; left: 50%; transform: translateX(-50%); bottom: 60px;
            background: var(--raised); border: 1px solid var(--border); box-shadow: var(--shadow-pop);
            border-radius: var(--r-md); corner-shape: squircle; padding: 6px 14px; color: var(--text); display: none;
@@ -717,7 +718,7 @@
         </svg>
       </button>
       <button class="tool" id="toggleRoute" type="button"
-              title="Entry/exit points — where each satin column's sewing starts (green) and ends (red); dashed red = jump across bare fabric">
+              title="Entry/exit points — where each satin column's sewing starts (green) and ends (red); dashed red = jump across bare fabric. Drag a dot to move that start/end point.">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
              stroke="currentColor" stroke-width="1.2" aria-hidden="true">
           <path d="M3 12 L8 5 L13 12"/>
@@ -2626,11 +2627,42 @@ function renderRoute() {
       "fill-opacity": .55, stroke: "none" }, routeLayer);
     el("circle", { cx: c.exit[0], cy: c.exit[1], r: halo, fill: "#0b0f17",
       "fill-opacity": .55, stroke: "none" }, routeLayer);
-    el("circle", { cx: c.exit[0], cy: c.exit[1], r: dot, fill: "#e8564a",
-      stroke: "#fff", "stroke-width": px(0.6) }, routeLayer);
-    el("circle", { cx: c.entry[0], cy: c.entry[1], r: dot, fill: "#3fbf6a",
-      stroke: "#fff", "stroke-width": px(0.6) }, routeLayer);
+    const ex = el("circle", { cx: c.exit[0], cy: c.exit[1], r: dot, fill: "#e8564a",
+      stroke: "#fff", "stroke-width": px(0.6), class: "routeDot" }, routeLayer);
+    const en = el("circle", { cx: c.entry[0], cy: c.entry[1], r: dot, fill: "#3fbf6a",
+      stroke: "#fff", "stroke-width": px(0.6), class: "routeDot" }, routeLayer);
+    ex.addEventListener("pointerdown", (ev) => dragRouteDot(ev, ex, c, "end"));
+    en.addEventListener("pointerdown", (ev) => dragRouteDot(ev, en, c, "start"));
   }
+}
+/* Drag an entry/exit dot (Bob 2026-11-21: "trying to drag them and they won't budge"). The dots are the
+   engine's computed route, so a drop pins it: the element's start/end command moves there, or one is
+   attached (starting_point / ending_point, the same commands the right-click "Add start point here" adds). */
+function dragRouteDot(ev, dotEl, col, role) {
+  if (ev.button !== 0) return;
+  ev.preventDefault(); ev.stopPropagation();
+  const o = byId(col.element_id);
+  if (!o) return;
+  let moved = false, p = null;
+  const move = (e) => {
+    p = clientToSvg(e); moved = true;
+    dotEl.setAttribute("cx", p.x); dotEl.setAttribute("cy", p.y);
+  };
+  const up = async () => {
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointerup", up);
+    if (!moved || !p) { select(o.id); return; }
+    const h = o[role];
+    const op = h && h.use_id
+      ? { op: "move_command", use_id: h.use_id, x: fmt(p.x), y: fmt(p.y) }
+      : { op: "attach_command", id: o.id, command: role === "start" ? "starting_point" : "ending_point",
+          x: fmt(p.x), y: fmt(p.y) };
+    routeData = null;
+    try { await postEdit([op]); } catch (e) { refresh(); }
+    if (routeOn) { await fetchRoute(); renderRoute(); }
+  };
+  window.addEventListener("pointermove", move);
+  window.addEventListener("pointerup", up);
 }
 function renderDensity() {
   if (!densityLayer) return;

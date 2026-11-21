@@ -1465,6 +1465,24 @@ def route_plan(project_file: str) -> dict[str, Any]:
             "is_jump_before": rec["exposed"] > threshold_uu,
             "exposed_mm": round(exposed_mm, 3),
         })
+    # A starting_point / ending_point command wins over nearest-point routing in the engine
+    # (satin_column.py _get_command_point), so the overlay shows the pinned point (checked: the engine's first stitch is the command point)
+    # once Bob drags a dot or adds a start/end point (2026-11-21).
+    try:
+        pins = {o["id"]: o for o in read_design(project_file)["objects"]
+                if (o.get("start") and not o["start"].get("legacy"))
+                or (o.get("end") and not o["end"].get("legacy"))}
+    except Exception:  # noqa: BLE001 — the overlay never fails over a marker
+        pins = {}
+    for col, rec in zip(columns, out):
+        o = pins.get(col["element_id"])
+        if not o:
+            continue
+        for role, key in (("start", "entry"), ("end", "exit")):
+            h = o.get(role)
+            if h and not h.get("legacy"):
+                rec[key] = rnd((h["x"], h["y"]))   # the engine sews from/to the command point itself
+                rec[key + "_pinned"] = True
     return {
         "columns": out,
         "viewBox": root.get("viewBox"),
