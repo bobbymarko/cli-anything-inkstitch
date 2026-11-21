@@ -49,14 +49,34 @@ def run(extension, args, svg):
     return out.getvalue() + raw.getvalue()
 
 
-def serve(path):
+def serve(path, workers=int(os.environ.get('INKSTITCH_WARM_WORKERS', '2'))):
+    """Pre-fork: Ink/Stitch is loaded once, then `workers` processes share the listening socket, so the editor's two
+    parallel engine passes (plan + cut moves) run side by side instead of queueing behind one lock."""
     if os.path.exists(path):
         os.unlink(path)
-    s = socket.socket(socket.AF_UNIX); s.bind(path); os.chmod(path, 0o600); s.listen(8)
-    print('warm ink/stitch ready on', path, flush=True)
+    s = socket.socket(socket.AF_UNIX); s.bind(path); os.chmod(path, 0o600); s.listen(16)
+    kids = []
+    for _ in range(max(1, workers) - 1):
+        pid = os.fork()
+        if pid == 0:
+            _accept_loop(s)
+            os._exit(0)
+        kids.append(pid)
+    print('warm ink/stitch ready on', path, 'workers', max(1, workers), flush=True)
+    try:
+        _accept_loop(s)
+    finally:
+        for k in kids:
+            try:
+                os.kill(k, 15)
+            except OSError:
+                pass
+
+
+def _accept_loop(s):
     while True:
         conn, _ = s.accept()
-        threading.Thread(target=handle, args=(conn,), daemon=True).start()
+        handle(conn)      # one request at a time per process
 
 
 def handle(conn):
