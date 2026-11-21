@@ -112,6 +112,16 @@ def run_extension(
     capture_stdout: bool = False,
     timeout: float = 300,
 ) -> bytes | None:
+    # A warm Ink/Stitch (warm_worker.py, Ink/Stitch run from source and kept loaded) answers the read-only renders
+    # without a new process: ~1.1-1.5 s of startup per call gone (Bob, 2026-11-21: the editor felt slow; measured
+    # 6.4 s -> ~2.6 s per edit on the champ-back design). Any failure falls back to the binary below.
+    sock = os.environ.get("INKSTITCH_WARM_SOCKET")
+    if sock and capture_stdout and extension in _WARM_EXTENSIONS and os.path.exists(sock):
+        try:
+            return _warm_call(sock, extension, args, ids, svg_path, timeout)
+        except Exception as e:  # noqa: BLE001 - the binary is the fallback
+            import sys as _sys
+            print(f"warm engine failed ({e}); using the binary", file=_sys.stderr)
     cmd = [binary, f"--extension={extension}"]
     for k, v in (args or {}).items():
         cmd.append(f"--{k}={v}")
@@ -130,3 +140,28 @@ def run_extension(
     if result.returncode != 0:
         raise BinaryError(extension, result.returncode, result.stderr.decode("utf-8", "replace"))
     return result.stdout if capture_stdout else None
+
+_WARM_EXTENSIONS = {"stitch_plan_preview", "output"}   # read-only: they print a result, never rewrite the SVG
+
+
+def _warm_call(sock_path: str, extension: str, args: dict | None, ids: list[str] | None,
+               svg_path: str, timeout: float) -> bytes:
+    import json as _json
+    import socket as _socket
+    import struct as _struct
+    a = [f"--{k}={v}" for k, v in (args or {}).items()] + [f"--id={i}" for i in (ids or [])]
+    s = _socket.socket(_socket.AF_UNIX)
+    s.settimeout(timeout)
+    try:
+        s.connect(sock_path)
+        s.sendall((_json.dumps({"extension": extension, "args": a, "svg": str(svg_path)}) + "\n").encode())
+        f = s.makefile("rb")
+        (n,) = _struct.unpack(">I", f.read(4))
+        if n == 0xFFFFFFFF:
+            raise BinaryError(extension, 1, f.read().decode("utf-8", "replace"))
+        data = f.read(n)
+        if len(data) != n:
+            raise BinaryError(extension, 1, "warm engine: short read")
+        return data
+    finally:
+        s.close()
