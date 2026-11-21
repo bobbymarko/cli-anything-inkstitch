@@ -5,6 +5,13 @@ render skips the ~1.1-1.5 s process start + imports. Bodo 2026-11-21 for Bob's s
       request:  {"extension": "stitch_plan_preview", "args": ["--foo=1", "--id=x"], "svg": "/path/file.svg"}
       response: 4-byte big-endian length + payload (the extension's stdout bytes), or length 0xFFFFFFFF + error text
   python warm_worker.py bench SVG [N]         # time N in-process runs of stitch_plan_preview
+
+Setup (VPS, 2026-11-21): Ink/Stitch v3.3.0 source in ~/code/ext/inkstitch; a uv venv at
+~/.local/opt/inkstitch-src-venv with its requirements (inkex copied from extensions EXTENSIONS_AT_INKSCAPE_1.4.1
+because its pip metadata doesn't parse; pystitch, shapely, networkx, lxml<6, numpy 2.2.6, ...), and a headless
+stand-in package `wx` in that venv (Ink/Stitch imports its GUI at load; nothing is drawn). Service:
+inkstitch-warm.service (pre-forks INKSTITCH_WARM_WORKERS=2); the editor's inkstitch-artifact.service gets
+INKSTITCH_WARM_SOCKET from a drop-in. Parity: the DST and the editor's stitch sequence are identical to the binary's.
 """
 import io, json, os, socket, struct, sys, threading, time, traceback
 SRC = os.environ.get('INKSTITCH_SRC', os.path.expanduser('~/code/ext/inkstitch'))
