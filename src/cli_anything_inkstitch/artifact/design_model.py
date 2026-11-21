@@ -13,6 +13,7 @@ No Click in this module (repo convention: pure logic outside commands/).
 
 from __future__ import annotations
 
+import os
 import re
 from contextlib import contextmanager
 from pathlib import Path
@@ -1538,6 +1539,10 @@ def _cut_moves(binary: str, svg_path: str,
         return None                      # never let this break the plan
     if not out:
         return None
+    return _cut_from_commands(out)
+
+
+def _cut_from_commands(out: bytes) -> list[bool]:
     seq = [m.group(1) for m in re.finditer(
         r'"\*","\d+","(\w+)"', out.decode("utf-8", "replace"))]
     cut: list[bool] = []
@@ -1603,6 +1608,20 @@ def stitch_sequence(project_file: str, *, binary_override: str | None = None,
     # sequential, 2.2 s parallel, identical plan and trim flags).
     from concurrent.futures import ThreadPoolExecutor
     with engine_snapshot(project_file, binary_override=binary_override) as (binary, path):
+        # warm engine: plan SVG + machine commands from ONE stitch plan in one call (Bob 2026-11-21, "as snappy as
+        # we can"); same bytes as the two separate passes, which stay the fallback
+        if os.environ.get("INKSTITCH_WARM_SOCKET"):
+            try:
+                import struct as _struct
+                from cli_anything_inkstitch.binary import run_extension
+                both = run_extension(binary, "editor_plan", path, args=_PREVIEW_ARGS, ids=list(ids or []),
+                                     capture_stdout=True) or b""
+                (n,) = _struct.unpack(">I", both[:4])
+                out = extract_stitch_blocks(both[4:4 + n])
+                _mark_cut(out["blocks"], _cut_from_commands(both[4 + n:]))
+                return out
+            except Exception:
+                pass
         with ThreadPoolExecutor(max_workers=2) as pool:
             plan = pool.submit(_render_plan, binary, path, ids)
             cut = pool.submit(_cut_moves, binary, path, ids)

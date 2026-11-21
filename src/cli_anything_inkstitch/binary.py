@@ -141,7 +141,8 @@ def run_extension(
         raise BinaryError(extension, result.returncode, result.stderr.decode("utf-8", "replace"))
     return result.stdout if capture_stdout else None
 
-_WARM_EXTENSIONS = {"stitch_plan_preview", "output"}   # read-only: they print a result, never rewrite the SVG
+_WARM_EXTENSIONS = {"stitch_plan_preview", "output", "editor_plan"}   # read-only: they print a result, never rewrite the SVG
+# (editor_plan exists only in the warm worker: plan SVG + machine commands from one stitch plan)
 
 
 def _warm_call(sock_path: str, extension: str, args: dict | None, ids: list[str] | None,

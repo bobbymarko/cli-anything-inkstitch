@@ -1290,7 +1290,7 @@ function scheduleTier2() {
   // the density overlay needs the plan in ANY view mode — outline included
   if (!planOn && !densityOn) { stitchData = null; return; }   // stale after edits
   clearTimeout(tier2Timer);
-  tier2Timer = setTimeout(fetchTier2, 600);
+  tier2Timer = setTimeout(fetchTier2, 250);   // 600 ms when a render took 6 s; the warm engine takes ~1.5 s (2026-11-21)
 }
 /* The binary's stitch-plan SVG parses server-side into ordered per-color
    polylines (every vertex = one needle penetration) in design coordinates.

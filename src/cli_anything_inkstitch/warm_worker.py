@@ -30,6 +30,69 @@ from lib import extensions  # noqa: E402
 sys.argv = _argv
 LOCK = threading.Lock()
 
+# ---------- in-memory cache-key memo -------------------------------------------------------------------------------
+# Ink/Stitch already caches each element's stitches on disk, keyed by a hash of everything that shapes them; on a big
+# design computing those keys (re-parsing every path, style and param) is the biggest per-render cost left. The memo
+# remembers the key for an element whose own XML, and the rest of the document around it, are unchanged since the
+# last render. Anything outside plain shapes (defs, groups, commands, markers, metadata) is folded into one document
+# "context" hash, so a change there drops every memo entry: a full, honest recompute.
+import hashlib  # noqa: E402
+from lxml import etree as _etree  # noqa: E402
+from lib.elements.element import EmbroideryElement as _EE  # noqa: E402
+_KEY_MEMO = {}
+_CTX = {'doc': None, 'hash': None}
+_SHAPES = {'path', 'rect', 'circle', 'ellipse', 'line', 'polygon', 'polyline'}
+
+
+def _plain_shape(el):
+    tag = _etree.QName(el).localname if isinstance(el.tag, str) else ''
+    if tag not in _SHAPES:
+        return False
+    attrs = ' '.join(f'{k}={v}' for k, v in el.attrib.items())
+    return 'marker' not in attrs and 'connector' not in attrs and 'command' not in attrs and el.getparent() is not None \
+        and _etree.QName(el.getparent()).localname not in ('defs', 'symbol', 'clipPath', 'mask', 'pattern', 'marker')
+
+
+def _context_hash(root):
+    if _CTX['doc'] is root:
+        return _CTX['hash']
+    copy = _etree.fromstring(_etree.tostring(root))
+    for el in list(copy.iter()):
+        if _plain_shape(el):
+            keep = el.get('id')
+            el.attrib.clear(); el.text = None
+            for c in list(el):
+                el.remove(c)
+            if keep:
+                el.set('id', keep)
+    h = hashlib.sha1(_etree.tostring(copy)).hexdigest()
+    _CTX.update(doc=root, hash=h)
+    return h
+
+
+_orig_key = _EE.get_cache_key
+
+
+def _memo_key(self, previous_stitch, next_element):
+    try:
+        root = self.node.getroottree().getroot()
+        fp = (_context_hash(root), hashlib.sha1(_etree.tostring(self.node)).hexdigest(), repr(previous_stitch),
+              None if next_element is None else hashlib.sha1(_etree.tostring(next_element.node)).hexdigest(),
+              self.__class__.__name__)
+    except Exception:
+        return _orig_key(self, previous_stitch, next_element)
+    k = _KEY_MEMO.get(fp)
+    if k is None:
+        k = _orig_key(self, previous_stitch, next_element)
+        if len(_KEY_MEMO) > 20000:
+            _KEY_MEMO.clear()
+        _KEY_MEMO[fp] = k
+    return k
+
+
+if os.environ.get('INKSTITCH_WARM_MEMO', '1') == '1':
+    _EE.get_cache_key = _memo_key
+
 
 class _Keep(io.BytesIO):
     """stdout capture that survives an extension closing sys.stdout"""
@@ -37,7 +100,80 @@ class _Keep(io.BytesIO):
         pass
 
 
+def _editor_plan_class():
+    """stitch_plan_preview + the machine command stream (csv) from ONE stitch plan: the editor needs both after every
+    edit (the plan SVG for drawing, the commands for which needle-up moves are trims), and computing the plan twice
+    was half of each /stitches call. Output: 4-byte length + plan SVG, then the csv bytes."""
+    import tempfile
+    from lib.extensions.stitch_plan_preview import StitchPlanPreview
+    from lib.stitch_plan import stitch_groups_to_stitch_plan as _sg2sp
+    from lib.output import write_embroidery_file
+    from lib.threads import ThreadCatalog
+    import lib.extensions.stitch_plan_preview as spp
+
+    class EditorPlan(StitchPlanPreview):
+        def effect(self):
+            captured = {}
+
+            def capture(*a, **k):
+                plan = _sg2sp(*a, **k); captured['plan'] = plan; return plan
+            saved = spp.stitch_groups_to_stitch_plan
+            spp.stitch_groups_to_stitch_plan = capture
+            try:
+                StitchPlanPreview.effect(self)
+            finally:
+                spp.stitch_groups_to_stitch_plan = saved
+            plan = captured.get('plan')
+            csv = b''
+            if plan is not None:
+                csv = _command_lines(plan, self.document.getroot(), self.metadata)
+            self._editor_csv = csv
+    return EditorPlan
+
+
+def _command_lines(plan, svg, metadata):
+    """The machine command stream Ink/Stitch's csv output would list, without formatting a 1.5 MB csv: the same
+    pattern build and pystitch encode as lib/output.write_embroidery_file for '.csv', captured before the writer.
+    Lines look like the csv's command rows ('"*","<i>","<NAME>"'), which is all the editor reads."""
+    import pystitch
+    import lib.output as out
+    from pystitch.EmbPattern import EmbPattern
+    from pystitch.EmbFunctions import get_common_name_dictionary, COMMAND_MASK
+    from lib.threads import ThreadCatalog
+    ThreadCatalog().match_and_apply_palette(plan, metadata['thread-palette'])
+    captured = {}
+
+    class _Capture:
+        @staticmethod
+        def write(pattern, f, settings=None):
+            captured['p'] = pattern
+    real_write = pystitch.write
+
+    def fake_write(pattern, file_path, settings=None):
+        EmbPattern.write_embroidery(_Capture, pattern, file_path, settings)
+    pystitch.write = fake_write
+    try:
+        out.write_embroidery_file('plan.csv', plan, svg, {'rotate': metadata.get('rotate_on_export', 0)})
+    finally:
+        pystitch.write = real_write
+    from pystitch.CsvWriter import decoded_name      # exactly the csv's names ('COLOR_CHANGE t1', ...)
+    names = get_common_name_dictionary()
+    return '\n'.join(f'"*","{i}","{decoded_name(names, c)}"'
+                      for i, (x, y, c) in enumerate(captured['p'].stitches)).encode()
+
+
 def run(extension, args, svg):
+    if extension == 'editor_plan':
+        cls = _editor_plan_class()
+        out = io.BytesIO()
+        with LOCK:
+            ext = cls()
+            try:
+                ext.run(args=list(args) + [svg], output=out)
+            except SystemExit:
+                pass
+        plan = out.getvalue(); csv = getattr(ext, '_editor_csv', b'')
+        return struct.pack('>I', len(plan)) + plan + csv
     cls = getattr(extensions, extension.title().replace('_', ''))
     out = io.BytesIO()
     with LOCK:

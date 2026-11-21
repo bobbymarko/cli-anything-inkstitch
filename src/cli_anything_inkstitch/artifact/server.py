@@ -214,9 +214,14 @@ class ArtifactHandler(BaseHTTPRequestHandler):
         return self.server.state
 
     def _json(self, payload: dict, status: int = 200) -> None:
-        body = json.dumps(payload).encode("utf-8")
+        body = json.dumps(payload, separators=(",", ":")).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
+        # a design's stitch plan is ~0.5 MB of JSON; gzip makes it ~5x smaller on the wire (2026-11-21)
+        if len(body) > 16384 and "gzip" in (self.headers.get("Accept-Encoding") or ""):
+            import gzip as _gzip
+            body = _gzip.compress(body, compresslevel=5)
+            self.send_header("Content-Encoding", "gzip")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
