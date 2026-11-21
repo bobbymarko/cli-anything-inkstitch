@@ -619,15 +619,28 @@ def _apply_one(proj: ProjectFile, tree, op: dict[str, Any]) -> dict[str, Any]:
         elem = find_by_id(tree, op["id"])
         if elem is None:
             raise UserError(f"no element with id={op['id']!r}")
-        parent = elem.getparent()
-        _ensure_id(parent)
         before_id = op.get("before_id")
         target = None
         if before_id:
             target = find_by_id(tree, str(before_id))
-            if target is None or target.getparent() is not parent:
-                raise UserError(
-                    f"before_id={before_id!r} is not a sibling of {op['id']!r}")
+            if target is None:
+                raise UserError(f"no element with id={before_id!r}")
+            if target.getparent() is not elem.getparent():
+                # The Layers panel lists shapes, but a shape often sits in its own group (a satin's
+                # <g elem_..._sat>), so two neighbours in the list need not be SVG siblings (Bob 2026-11-21:
+                # swapping two outline shapes errored). Stitch order is document order, so move the
+                # ancestor of each that are siblings under their nearest common group.
+                anc_t = [target] + list(target.iterancestors())
+                chain = [elem] + list(elem.iterancestors())
+                common = next((a for a in chain[1:] if any(a is x for x in anc_t)), None)
+                if common is None or any(elem is x for x in anc_t):
+                    raise UserError(f"can't move {op['id']!r} before {before_id!r}")
+                elem = next(a for a in chain if a.getparent() is common)
+                target = next(a for a in anc_t if a.getparent() is common)
+                if elem is target:
+                    return {"op": name, "id": op["id"], "changed": False}
+        parent = elem.getparent()
+        _ensure_id(parent)
         old_index = list(parent).index(elem)
         xml = etree.tostring(elem).decode()
         push(proj.history, make_entry(
@@ -642,7 +655,7 @@ def _apply_one(proj: ProjectFile, tree, op: dict[str, Any]) -> dict[str, Any]:
             patch=node_insert(parent_xpath=_xpath(parent.get("id")),
                               index=new_index,
                               after_xml=etree.tostring(elem).decode())))
-        return {"op": name, "id": op["id"], "index": new_index}
+        return {"op": name, "id": op["id"], "moved": elem.get("id"), "index": new_index}
 
     if name == "delete_element":
         from cli_anything_inkstitch.svg import commands as vc

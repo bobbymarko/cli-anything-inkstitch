@@ -4053,9 +4053,10 @@ function objectMenuItems(o, at) {
                    .catch(() => refresh()) });
   if (idx >= 0 && idx < design.objects.length - 1)
     items.push({ label: "Move down (stitches later)",
-                 run: () => postEdit([{ op: "reorder_element", id: o.id,
-                                        before_id: design.objects[idx + 2]
-                                          ? design.objects[idx + 2].id : null }])
+                 // = move the next object up before this one: works across groups, where
+                 // "before the one after next" (or "end of my own group") did nothing or errored
+                 run: () => postEdit([{ op: "reorder_element",
+                                        id: design.objects[idx + 1].id, before_id: o.id }])
                    .catch(() => refresh()) });
   items.push("-", {
     label: "Delete", danger: true,
