@@ -5714,7 +5714,26 @@ function renderColors() {
       ev.stopPropagation();
       openPalettePopover(book, objs);
     });
-    r.append(input, hex, count, book);
+    // hide/show the whole colour at once (Bob 2026-11-22: 'add a way for me to hide a color ... hiding layer by
+    // layer would take forever'). Same editor-local visibility as the Layers eye: view only, still stitches.
+    const allHidden = objs.every(o => hiddenIds.has(o.id));
+    const eye = document.createElement("button");
+    eye.type = "button";
+    eye.className = "eyeBtn" + (allHidden ? " off" : "");
+    eye.innerHTML = icon(allHidden ? "eye-off" : "eye");
+    eye.setAttribute("aria-label", allHidden ? "Show this color" : "Hide this color");
+    eye.title = allHidden ? "Show every object in this color" : "Hide every object in this color (view only — still stitches)";
+    eye.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      if (allHidden) objs.forEach(o => hiddenIds.delete(o.id));
+      else objs.forEach(o => hiddenIds.add(o.id));
+      renderAll();
+      renderLayers();
+      renderColors();
+      scheduleTier2();   // stitch/realistic views re-plan the visible subset
+    });
+    if (allHidden) r.classList.add("hiddenRow");
+    r.append(eye, input, hex, count, book);
     r.addEventListener("click", () => setSelection(objs.map(o => o.id)));
     body.appendChild(r);
   }
