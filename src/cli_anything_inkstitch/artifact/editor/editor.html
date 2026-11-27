@@ -249,6 +249,12 @@
   .layerRow .thumb { flex: none; width: 22px; height: 22px; border-radius: var(--r-xs); corner-shape: squircle;
     background: color-mix(in srgb, var(--text) 5%, transparent); }
   .layerRow .thumb.onLight { background: #e4e4e2; }
+  .layerRow .lockBtn { flex: none; display: inline-flex; padding: 0; border: none; background: none;
+    color: var(--muted); opacity: .35; cursor: pointer; }
+  .layerRow:hover .lockBtn, .layerRow .lockBtn.on { opacity: 1; }
+  .layerRow .lockBtn.on { color: var(--text); }
+  .layerRow.lockedRow .nm { opacity: .6; }
+  .layerRow.lockedRow { cursor: default; }
   .layerRow .thumb.onDark { background: #2a2c30; }
   .layerRow.hiddenRow .thumb { opacity: .4; }
   .colorRow.selColor { background: color-mix(in srgb, var(--accent) 16%, transparent); }
@@ -1180,6 +1186,8 @@ function nearestOnPoly(pts, x, y) {
    License text: THIRD_PARTY_NOTICES.md. Path data copied verbatim from
    @tabler/icons@3.50.0/icons/outline/<name>.svg, bounding box dropped. */
 const ICONS = {
+  "lock": '<path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z"/><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0"/><path d="M8 11v-4a4 4 0 1 1 8 0v4"/>',
+  "lock-open": '<path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z"/><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0"/><path d="M8 11v-5a4 4 0 0 1 8 0"/>',
   "eye": '<path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6"/>',
   "eye-off": '<path d="M10.585 10.587a2 2 0 0 0 2.829 2.828"/><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87"/><path d="M3 3l18 18"/>',
   "chevron-down": '<path d="M6 9l6 6l6 -6"/>',
@@ -3169,6 +3177,21 @@ let artworkLayer, planLayer, editLayer, refLayer, densityLayer, routeLayer;
 // persisted anywhere: hiding is a tracing aid, and the design must stitch
 // identically whether or not something is hidden on screen.
 const hiddenIds = new Set();
+/* Layer locks (Bob 2026-11-27: "a locking feature on layers so i can lock them and they become non-selectable and
+   non-editable"). Editor-local like the eye: never written to the SVG, so a locked shape still stitches. Kept per
+   session in this browser (localStorage), so a lock survives a reload. Enforced in setSelection (a locked id can
+   never be selected, so no edit tool can reach it) and on the canvas (locked shapes take no clicks: clicks fall
+   through to what's underneath, as in Illustrator). */
+const LOCK_KEY = "stitchLocks:" + KEY;
+const lockedIds = new Set((() => { try { return JSON.parse(localStorage.getItem(LOCK_KEY) || "[]"); } catch (e) { return []; } })());
+function saveLocks() { try { localStorage.setItem(LOCK_KEY, JSON.stringify([...lockedIds])); } catch (e) {} }
+function toggleLock(id) {
+  if (lockedIds.has(id)) lockedIds.delete(id);
+  else { lockedIds.add(id); if (selection.includes(id)) { setSelection(selection.filter(x => x !== id)); } }
+  saveLocks();
+  renderAll();
+  renderLayers();
+}
 function _railLen(pts) {
   let s = 0;
   for (let i = 1; i < pts.length; i++)
@@ -3290,7 +3313,8 @@ function renderAll() {
     // otherwise win). Still screen-px via non-scaling-stroke.
     const hit = el("path", { d: displayD, class: "obj-hit", "data-oid": o.id, ...ruleAttr,
       fill: displayFill ? "rgba(0,0,0,0)" : "none",
-      ...(displayFill ? {} : { style: "stroke-width:14" }), ...tAttr }, artworkLayer);
+      ...(displayFill ? {} : { style: "stroke-width:14" }), ...tAttr,
+      ...(lockedIds.has(o.id) ? { "pointer-events": "none" } : {}) }, artworkLayer);
     hit.addEventListener("pointerdown", (ev) => {
       if (spaceHeld) return;                      // hand tool wins
       ev.stopPropagation();
@@ -4129,7 +4153,7 @@ function nodeMenuItems(o, segs, ai, commitD, del) {
 /* ---------- interactions ---------- */
 const byId = (id) => design.objects.find(x => x.id === id);
 function setSelection(ids) {
-  selection = [...new Set(ids)].filter(id => byId(id));
+  selection = [...new Set(ids)].filter(id => byId(id) && !lockedIds.has(id));   // locked shapes never select
   activeRung = null;
   activeNode = null;
   renderPills();
@@ -5601,6 +5625,7 @@ function renderLayers() {
     // first half of a double-click; the second half is caught by the
     // document-level pointerdown below (see lastNameClick)
     nm.addEventListener("click", (ev) => {
+      if (lockedIds.has(o.id)) return;          // locked: no rename either
       lastNameClick = { id: o.id, t: performance.now(), x: ev.clientX, y: ev.clientY };
     });
     const kd = document.createElement("span");
@@ -5625,17 +5650,33 @@ function renderLayers() {
       scheduleTier2();   // stitch/realistic views re-plan the visible subset
     });
     if (hiddenIds.has(o.id)) r.classList.add("hiddenRow");
+    const locked = lockedIds.has(o.id);
+    const lock = document.createElement("button");
+    lock.type = "button";
+    lock.className = "lockBtn" + (locked ? " on" : "");
+    lock.innerHTML = icon(locked ? "lock" : "lock-open");
+    lock.setAttribute("aria-label", locked ? "Unlock" : "Lock");
+    lock.title = locked ? "Unlock (make selectable and editable again)" : "Lock: can't be selected or edited (still stitches)";
+    lock.addEventListener("click", (ev) => { ev.stopPropagation(); toggleLock(o.id); });
+    if (locked) {
+      r.classList.add("lockedRow");
+      r.draggable = false;
+      sw.disabled = true;
+      sw.title = "Locked";
+    }
     if (usesIgnoredMethod(o)) {
       const warn = document.createElement("span");
       warn.className = "warnBadge";
       warn.innerHTML = icon("alert-triangle");
       warn.title = ignoredMethodNote();
-      r.append(eye, sw, th, nm, warn, kd);
-    } else r.append(eye, sw, th, nm, kd);   // visibility first, as in Illustrator
+      r.append(eye, lock, sw, th, nm, warn, kd);
+    } else r.append(eye, lock, sw, th, nm, kd);   // visibility and lock first, as in Illustrator
     r.addEventListener("click", (ev) =>
       select(o.id, ev.shiftKey || ev.metaKey || ev.ctrlKey));
-    r.addEventListener("contextmenu", (ev) =>
-      showContextMenu(ev, objectMenuItems(o)));
+    r.addEventListener("contextmenu", (ev) => {
+      if (lockedIds.has(o.id)) { ev.preventDefault(); return; }
+      showContextMenu(ev, objectMenuItems(o));
+    });
     r.addEventListener("dragstart", (ev) => {
       ev.dataTransfer.setData("text/plain", o.id);
       ev.dataTransfer.effectAllowed = "move";
@@ -5649,7 +5690,7 @@ function renderLayers() {
       ev.preventDefault();
       r.classList.remove("dropTarget");
       const dragged = ev.dataTransfer.getData("text/plain");
-      if (dragged && dragged !== o.id)
+      if (dragged && !lockedIds.has(dragged) && dragged !== o.id)
         await postEdit([{ op: "reorder_element", id: dragged, before_id: o.id }]);
     });
     body.appendChild(r);
@@ -5815,6 +5856,8 @@ function renderColors() {
   }
 }
 function rethreadGroup(objs, hexColor) {
+  objs = objs.filter(o => !lockedIds.has(o.id));   // a whole-thread recolour leaves locked shapes alone
+  if (!objs.length) { showToast("every shape in this colour is locked"); return; }
   postEdit(objs.map(o => ({
     op: "set_svg_attr", id: o.id,
     name: o.kind === "fill" ? "fill" : "stroke", value: hexColor,
