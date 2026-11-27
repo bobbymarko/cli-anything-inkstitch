@@ -2,6 +2,8 @@
 render skips the ~1.1-1.5 s process start + imports. Bodo 2026-11-21 for Bob's stitch editor (msg 2925).
 
   python warm_worker.py serve SOCKET          # line-delimited JSON over a unix socket
+  python warm_worker.py serve tcp:HOST:PORT   # same protocol over TCP (Tailscale only); needs INKSTITCH_WARM_TOKEN,
+                                              # and each request then carries "token" and the SVG itself ("svg_text")
       request:  {"extension": "stitch_plan_preview", "args": ["--foo=1", "--id=x"], "svg": "/path/file.svg"}
       response: 4-byte big-endian length + payload (the extension's stdout bytes), or length 0xFFFFFFFF + error text
   python warm_worker.py bench SVG [N]         # time N in-process runs of stitch_plan_preview
@@ -92,6 +94,116 @@ def _memo_key(self, previous_stitch, next_element):
 
 if os.environ.get('INKSTITCH_WARM_MEMO', '1') == '1':
     _EE.get_cache_key = _memo_key
+
+
+# ---------- parallel element stitching ------------------------------------------------------------------------------
+# Bob 2026-11-27: "support multi-threading on more cores". Ink/Stitch is pure Python (the GIL rules out threads), but
+# every element's stitches land in Ink/Stitch's own on-disk cache (diskcache/SQLite, safe across processes). So before
+# the normal, serial elements_to_stitch_groups runs, the elements it would have to compute are computed in forked
+# processes, wave by wave, and written to that cache; the serial pass then only reads, so the plan is exactly the one
+# the serial code would make. A wave holds every missing element whose inputs are known: an element that starts from
+# the previous element's last stitch waits until that one is done; next_element enters the key as XML, known upfront.
+import multiprocessing as _mp  # noqa: E402
+from lib.extensions.base import InkstitchExtension as _IE  # noqa: E402
+_serial_e2sg = _IE.elements_to_stitch_groups
+_PAR = {'elements': None, 'prev': None, 'nexts': None}
+
+
+def _par_workers():
+    # OFF unless INKSTITCH_WARM_PARALLEL is set (N processes, or 0 = all usable cores). 2026-11-27 bench on the
+    # irish-shoes design: 198 of 212 elements start from the previous element's last stitch, so every changed
+    # element blocks the cache lookups after it and the waves degrade to the serial chain (no gain: 104 s vs 106 s).
+    v = os.environ.get('INKSTITCH_WARM_PARALLEL')
+    if v is None:
+        return 1
+    n = int(v or 0)
+    if n <= 0:
+        try:
+            n = len(os.sched_getaffinity(0))
+        except AttributeError:
+            n = os.cpu_count() or 1
+    return max(1, n)
+
+
+def _child_init():
+    import lib.utils.cache as _c          # a fresh SQLite connection per process, never one inherited across fork
+    setattr(_c, '__stitch_plan_cache', None)
+
+
+def _child_embroider(i):
+    el = _PAR['elements'][i]
+    try:
+        el.embroider(_PAR['prev'][i], _PAR['nexts'][i])
+        return True
+    except BaseException:
+        return False
+
+
+def _last_group(results, i):
+    for j in range(i - 1, -1, -1):
+        if results[j]:
+            return results[j][-1]
+    return None
+
+
+def _parallel_e2sg(self, elements):
+    n = len(elements)
+    workers = _par_workers()
+    if n < 2 or workers < 2:
+        return _serial_e2sg(self, elements)
+    nexts = list(elements[1:]) + [None]
+    results = [None] * n
+    try:
+        while True:
+            missing, prev = [], [None] * n
+            for i, el in enumerate(elements):
+                if results[i] is not None:
+                    continue
+                if el.uses_previous_stitch() and any(results[j] is None for j in range(i)):
+                    continue                                    # its start depends on an element not done yet
+                lg = _last_group(results, i)
+                prev[i] = lg
+                got = el._load_cached_stitch_groups(lg.stitches[-1] if lg else None, nexts[i])
+                if got:
+                    results[i] = got
+                else:
+                    missing.append(i)
+            if not missing:
+                break
+            if len(missing) == 1:                               # a chain link: compute it here, then sweep again
+                i = missing[0]
+                elements[i].embroider(prev[i], nexts[i])
+                lg = prev[i]
+                got = elements[i]._load_cached_stitch_groups(lg.stitches[-1] if lg else None, nexts[i])
+                if not got:
+                    break
+                results[i] = got
+                continue
+            _PAR.update(elements=elements, prev=prev, nexts=nexts)
+            with _mp.get_context('fork').Pool(min(workers, len(missing)), initializer=_child_init) as pool:
+                ok = pool.map(_child_embroider, missing, chunksize=1)
+            _child_init()                                       # reopen the cache in this process too
+            if not any(ok):
+                break
+            # what the children computed is now cached: the next sweep picks it up (and unblocks dependents)
+            done_any = False
+            for i in missing:
+                lg = prev[i]
+                got = elements[i]._load_cached_stitch_groups(lg.stitches[-1] if lg else None, nexts[i])
+                if got:
+                    results[i] = got
+                    done_any = True
+            if not done_any:
+                break                                           # nothing cacheable (cache off?): serial fallback
+    except Exception:
+        traceback.print_exc()
+    finally:
+        _PAR.update(elements=None, prev=None, nexts=None)
+    return _serial_e2sg(self, elements)                         # all cache hits now, or the honest serial compute
+
+
+if _par_workers() > 1:                                          # INKSTITCH_WARM_PARALLEL=1 turns it off
+    _IE.elements_to_stitch_groups = _parallel_e2sg
 
 
 class _Keep(io.BytesIO):
@@ -194,10 +306,19 @@ def run(extension, args, svg):
 
 def serve(path, workers=int(os.environ.get('INKSTITCH_WARM_WORKERS', '2'))):
     """Pre-fork: Ink/Stitch is loaded once, then `workers` processes share the listening socket, so the editor's two
-    parallel engine passes (plan + cut moves) run side by side instead of queueing behind one lock."""
-    if os.path.exists(path):
-        os.unlink(path)
-    s = socket.socket(socket.AF_UNIX); s.bind(path); os.chmod(path, 0o600); s.listen(16)
+    parallel engine passes (plan + cut moves) run side by side instead of queueing behind one lock.
+    `tcp:HOST:PORT` serves over TCP instead (Bob 2026-11-27: run the engine on the MS-01, ~2.5x faster per core than
+    the web server); TCP requires INKSTITCH_WARM_TOKEN and a matching "token" in every request."""
+    if path.startswith('tcp:'):
+        if not os.environ.get('INKSTITCH_WARM_TOKEN'):
+            sys.exit('serve tcp: set INKSTITCH_WARM_TOKEN')
+        host, port = path[4:].rsplit(':', 1)
+        s = socket.socket(socket.AF_INET); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        s.bind((host, int(port))); s.listen(16)
+    else:
+        if os.path.exists(path):
+            os.unlink(path)
+        s = socket.socket(socket.AF_UNIX); s.bind(path); os.chmod(path, 0o600); s.listen(16)
     kids = []
     for _ in range(max(1, workers) - 1):
         pid = os.fork()
@@ -223,11 +344,24 @@ def _accept_loop(s):
 
 
 def handle(conn):
+    import hmac, tempfile
     try:
         f = conn.makefile('rb')
         req = json.loads(f.readline())
+        want = os.environ.get('INKSTITCH_WARM_TOKEN')
+        if conn.family == socket.AF_INET and not (want and hmac.compare_digest(str(req.get('token', '')), want)):
+            conn.sendall(struct.pack('>I', 0xFFFFFFFF) + b'bad token')
+            return
         try:
-            data = run(req['extension'], req.get('args', []), req['svg'])
+            if 'svg_text' in req:
+                # remote caller: the SVG comes in the request (its path means nothing on this machine)
+                with tempfile.TemporaryDirectory(prefix='warm-') as td:
+                    svg = os.path.join(td, os.path.basename(req.get('svg') or 'design.svg') or 'design.svg')
+                    with open(svg, 'w', encoding='utf-8') as fh:
+                        fh.write(req['svg_text'])
+                    data = run(req['extension'], req.get('args', []), svg)
+            else:
+                data = run(req['extension'], req.get('args', []), req['svg'])
             conn.sendall(struct.pack('>I', len(data)) + data)
         except Exception:
             err = traceback.format_exc().encode()

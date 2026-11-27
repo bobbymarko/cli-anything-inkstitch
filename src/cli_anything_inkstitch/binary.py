@@ -115,6 +115,16 @@ def run_extension(
     # A warm Ink/Stitch (warm_worker.py, Ink/Stitch run from source and kept loaded) answers the read-only renders
     # without a new process: ~1.1-1.5 s of startup per call gone (Bob, 2026-11-21: the editor felt slow; measured
     # 6.4 s -> ~2.6 s per edit on the champ-back design). Any failure falls back to the binary below.
+    # Remote warm engine first (Bob 2026-11-27: the MS-01 computes ~2.5x faster per core than this web server), then
+    # the local one, then the binary. A remote that is off or unreachable costs one short connect timeout.
+    remote = os.environ.get("INKSTITCH_WARM_REMOTE")
+    if remote and capture_stdout and extension in _WARM_EXTENSIONS:
+        try:
+            return _warm_call(remote, extension, args, ids, svg_path, timeout,
+                              token=os.environ.get("INKSTITCH_WARM_TOKEN", ""))
+        except Exception as e:  # noqa: BLE001 - the local engine is the fallback
+            import sys as _sys
+            print(f"remote warm engine failed ({e}); trying local", file=_sys.stderr)
     sock = os.environ.get("INKSTITCH_WARM_SOCKET")
     if sock and capture_stdout and extension in _WARM_EXTENSIONS and os.path.exists(sock):
         try:
@@ -146,16 +156,26 @@ _WARM_EXTENSIONS = {"stitch_plan_preview", "output", "editor_plan"}   # read-onl
 
 
 def _warm_call(sock_path: str, extension: str, args: dict | None, ids: list[str] | None,
-               svg_path: str, timeout: float) -> bytes:
+               svg_path: str, timeout: float, token: str | None = None) -> bytes:
+    """sock_path: a unix socket path, or HOST:PORT for a remote warm engine (then the SVG travels in the request)."""
     import json as _json
     import socket as _socket
     import struct as _struct
     a = [f"--{k}={v}" for k, v in (args or {}).items()] + [f"--id={i}" for i in (ids or [])]
-    s = _socket.socket(_socket.AF_UNIX)
+    req = {"extension": extension, "args": a, "svg": str(svg_path)}
+    if token is not None:
+        host, port = sock_path.rsplit(":", 1)
+        s = _socket.create_connection((host, int(port)), timeout=2.0)
+        req["token"] = token
+        req["svg_text"] = open(svg_path, encoding="utf-8").read()
+    else:
+        s = _socket.socket(_socket.AF_UNIX)
+        s.settimeout(timeout)
     s.settimeout(timeout)
     try:
-        s.connect(sock_path)
-        s.sendall((_json.dumps({"extension": extension, "args": a, "svg": str(svg_path)}) + "\n").encode())
+        if token is None:
+            s.connect(sock_path)
+        s.sendall((_json.dumps(req) + "\n").encode())
         f = s.makefile("rb")
         (n,) = _struct.unpack(">I", f.read(4))
         if n == 0xFFFFFFFF:
