@@ -207,7 +207,15 @@
   .panel.closed .panelHead { color: var(--muted); }
   .panel.closed .panelBody, .panel.closed .panelGrip { display: none; }
   .panelBody { padding: 2px 0 var(--sp-2); flex: 1; min-height: 0;
-               overflow-y: auto; overscroll-behavior: contain; }
+               overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+               /* rows bleed --row-bleed past the content edge (hover/selection background to the panel edge);
+                  give the scroller that room inside itself so the bleed is neither clipped nor scrollable */
+               padding-inline: var(--row-bleed, 0px); margin-inline: calc(-1 * var(--row-bleed, 0px)); }
+  /* rows must shrink to the panel: names/hex take the squeeze (ellipsis), nothing else may push the row wider
+     (Bob 2026-11-27: "the layer and color menus in the sidebar both have horizontal scroll") */
+  .layerRow, .colorRow, .histRow { min-width: 0; }
+  .layerRow .nm, .colorRow .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .layerRow .kd, .colorRow .kd { flex: none; white-space: nowrap; }
   /* grip between this panel and the next open one */
   .panelGrip { flex: none; height: 7px; margin: 0 -4px; cursor: ns-resize; position: relative;
                touch-action: none; }
