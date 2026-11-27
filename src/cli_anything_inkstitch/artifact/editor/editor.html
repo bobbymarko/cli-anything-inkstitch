@@ -246,6 +246,13 @@
   .layerRow .nm { flex: 1; overflow: hidden; text-overflow: ellipsis;
                   white-space: nowrap; }
   .layerRow .kd { color: var(--muted); font-size: var(--fs-xs); }
+  .layerRow .thumb { flex: none; width: 22px; height: 22px; border-radius: var(--r-xs); corner-shape: squircle;
+    background: color-mix(in srgb, var(--text) 5%, transparent); }
+  .layerRow .thumb.onLight { background: #e4e4e2; }
+  .layerRow .thumb.onDark { background: #2a2c30; }
+  .layerRow.hiddenRow .thumb { opacity: .4; }
+  .colorRow.selColor { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+  .colorRow.selColor .colorSw { outline: 2px solid var(--accent); outline-offset: 1px; }
   .layerRow .nmEdit { min-width: 0; font: inherit; color: inherit;
                       background: var(--field); border: 1px solid var(--accent);
                       border-radius: var(--r-xs); corner-shape: squircle; padding: 0 4px; margin: -1px 0; outline: none; }
@@ -3168,6 +3175,56 @@ function _railLen(pts) {
     s += Math.hypot(pts[i][0] - pts[i-1][0], pts[i][1] - pts[i-1][1]);
   return s;
 }
+/* How an object shows on the canvas (and in the Layers thumbnails): satins as the filled band between their
+   rails, fills evenodd, runs as strokes. Returns {d, fill, stroke, rule}. */
+function displayGeometry(o) {
+  let displayD = o.d, displayFill = o.fill, displayStroke = o.stroke;
+  let displayRule = o.kind === "fill" ? "evenodd" : null;
+  if (o.kind === "satin" && o.rails && o.rails.length === 2) {
+    const a = flatten(tokenizePath(o.rails[0]));
+    const b = flatten(tokenizePath(o.rails[1]));
+    const closed = (r) => r.length > 2 &&
+      Math.hypot(r[0][0] - r[r.length-1][0], r[0][1] - r[r.length-1][1]) < 0.05;
+    const pts = (r) => r.map(p => fmt(p[0]) + "," + fmt(p[1])).join(" ");
+    if (a.length > 1 && b.length > 1 && closed(a) && closed(b)) {
+      // CLOSED-RING column (a b's bowl, the border): two subpaths +
+      // evenodd. Concatenating the rings into one subpath threads a
+      // seam segment through the band — it self-intersects, and the
+      // "hole" wound solid ("b renders as a disc with a spike").
+      displayD = "M" + pts(a) + "Z M" + pts(b.slice().reverse()) + "Z";
+      displayRule = "evenodd";
+      displayFill = o.stroke || o.fill || "#888";
+      displayStroke = null;
+    } else if (a.length > 1 && b.length > 1 &&
+               _railLen(a) < _railLen(b) * 4 &&
+               _railLen(b) < _railLen(a) * 4) {
+      // open column with COMPARABLE rails: rail A out, rail B back =
+      // the thread band. Rails aren't guaranteed parallel (the engine
+      // reorients internally) — close the band across the short edges.
+      const dd = (p, q) => Math.hypot(p[0]-q[0], p[1]-q[1]);
+      const parallel = dd(a[a.length-1], b[b.length-1]) +
+                       dd(a[0], b[0])
+                     <= dd(a[a.length-1], b[0]) +
+                        dd(a[0], b[b.length-1]);
+      const back = parallel ? b.slice().reverse() : b;
+      displayD = "M" + [...a, ...back]
+        .map(p => fmt(p[0]) + "," + fmt(p[1])).join(" ") + "Z";
+      displayFill = o.stroke || o.fill || "#888";
+      displayStroke = null;
+    } else {
+      // pathological topology (hand-digitized ring bowls: one rail is a
+      // 2-point seam edge, the other the ENTIRE bowl outline looping
+      // outer+inner arcs — measured on small_font's b). Its stitched
+      // region has no fillable band polygon; every fill rule lies (solid
+      // disc under nonzero, bitten ring under evenodd). Render the rails
+      // as strokes — an honest outline beats a wrong fill.
+      displayD = o.rails.join(" ");
+      displayFill = null;
+      displayStroke = o.stroke || o.fill || "#888";
+    }
+  }
+  return { d: displayD, fill: displayFill, stroke: displayStroke, rule: displayRule };
+}
 function renderAll() {
   canvas.textContent = "";
   parseViewBox();
@@ -3214,51 +3271,7 @@ function renderAll() {
     // mass they become — not as hairline rail strokes (and never with the
     // rungs, which are editing scaffolding). Rail A + rail B reversed forms
     // the closed band polygon; works for open columns and closed rings.
-    let displayD = o.d, displayFill = o.fill, displayStroke = o.stroke;
-    let displayRule = o.kind === "fill" ? "evenodd" : null;
-    if (o.kind === "satin" && o.rails && o.rails.length === 2) {
-      const a = flatten(tokenizePath(o.rails[0]));
-      const b = flatten(tokenizePath(o.rails[1]));
-      const closed = (r) => r.length > 2 &&
-        Math.hypot(r[0][0] - r[r.length-1][0], r[0][1] - r[r.length-1][1]) < 0.05;
-      const pts = (r) => r.map(p => fmt(p[0]) + "," + fmt(p[1])).join(" ");
-      if (a.length > 1 && b.length > 1 && closed(a) && closed(b)) {
-        // CLOSED-RING column (a b's bowl, the border): two subpaths +
-        // evenodd. Concatenating the rings into one subpath threads a
-        // seam segment through the band — it self-intersects, and the
-        // "hole" wound solid ("b renders as a disc with a spike").
-        displayD = "M" + pts(a) + "Z M" + pts(b.slice().reverse()) + "Z";
-        displayRule = "evenodd";
-        displayFill = o.stroke || o.fill || "#888";
-        displayStroke = null;
-      } else if (a.length > 1 && b.length > 1 &&
-                 _railLen(a) < _railLen(b) * 4 &&
-                 _railLen(b) < _railLen(a) * 4) {
-        // open column with COMPARABLE rails: rail A out, rail B back =
-        // the thread band. Rails aren't guaranteed parallel (the engine
-        // reorients internally) — close the band across the short edges.
-        const dd = (p, q) => Math.hypot(p[0]-q[0], p[1]-q[1]);
-        const parallel = dd(a[a.length-1], b[b.length-1]) +
-                         dd(a[0], b[0])
-                       <= dd(a[a.length-1], b[0]) +
-                          dd(a[0], b[b.length-1]);
-        const back = parallel ? b.slice().reverse() : b;
-        displayD = "M" + [...a, ...back]
-          .map(p => fmt(p[0]) + "," + fmt(p[1])).join(" ") + "Z";
-        displayFill = o.stroke || o.fill || "#888";
-        displayStroke = null;
-      } else {
-        // pathological topology (hand-digitized ring bowls: one rail is a
-        // 2-point seam edge, the other the ENTIRE bowl outline looping
-        // outer+inner arcs — measured on small_font's b). Its stitched
-        // region has no fillable band polygon; every fill rule lies (solid
-        // disc under nonzero, bitten ring under evenodd). Render the rails
-        // as strokes — an honest outline beats a wrong fill.
-        displayD = o.rails.join(" ");
-        displayFill = null;
-        displayStroke = o.stroke || o.fill || "#888";
-      }
-    }
+    const { d: displayD, fill: displayFill, stroke: displayStroke, rule: displayRule } = displayGeometry(o);
     // engine-emitted elements can carry a transform; honor it for display
     // (selection flattens it into the geometry so editing stays in root
     // coordinates)
@@ -4122,6 +4135,11 @@ function setSelection(ids) {
   renderPills();
   renderEditLayer();
   if (typeof renderLayers === "function") renderLayers();
+  if (typeof renderColors === "function") {
+    renderColors();
+    const hit = document.querySelector("#colorsBody .colorRow.selColor");
+    if (hit) hit.scrollIntoView({ block: "nearest" });
+  }
 }
 /* Illustrator model: plain click replaces the selection, shift-click (or
    cmd/ctrl-click) toggles membership. Selecting an element that carries a
@@ -5498,6 +5516,60 @@ function startLayerRename(o, nm, row) {
   for (const t of ["click", "dblclick", "pointerdown", "contextmenu"])
     input.addEventListener(t, (ev) => ev.stopPropagation());
 }
+/* Layers thumbnails (Bob 2026-11-27: "show a thumbnail of the shape in the layer panel to make it easier to
+   understand what it is"): each row draws its own shape, the same geometry the canvas shows, fitted to a small
+   square. The fitted viewBox is cached per object and geometry, so a re-render after a selection change is cheap. */
+const thumbCache = new Map();   // id -> {key, vb}
+let thumbProbe = null;          // detached <path> used only to read a transform's matrix
+function thumbViewBox(o, g) {
+  const key = g.d + "|" + (o.transform || "");
+  const hit = thumbCache.get(o.id);
+  if (hit && hit.key === key) return hit.vb;
+  let pts = flatten(tokenizePath(g.d), 4);
+  if (o.transform) {
+    thumbProbe = thumbProbe || document.createElementNS("http://www.w3.org/2000/svg", "path");
+    thumbProbe.setAttribute("transform", o.transform);
+    const t = thumbProbe.transform.baseVal.consolidate();
+    if (t) { const m = t.matrix; pts = pts.map(([x, y]) => [m.a*x + m.c*y + m.e, m.b*x + m.d*y + m.f]); }
+  }
+  let vb = null;
+  if (pts.length) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+    const s = Math.max(x1 - x0, y1 - y0, 1e-3), pad = s * 0.08;
+    // square box centred on the shape, so a long bar stays a bar and a dot stays a dot
+    vb = [(x0 + x1) / 2 - s / 2 - pad, (y0 + y1) / 2 - s / 2 - pad, s + 2 * pad, s + 2 * pad];
+  }
+  thumbCache.set(o.id, { key, vb });
+  return vb;
+}
+function layerThumb(o) {
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("class", "thumb");
+  svg.setAttribute("aria-hidden", "true");
+  if (!o.d) return svg;
+  const g = displayGeometry(o);
+  const vb = thumbViewBox(o, g);
+  if (!vb) return svg;
+  svg.setAttribute("viewBox", vb.map(v => fmt(v)).join(" "));
+  // dark threads (most outlines are near-black) vanish on a dark panel: give each thumb the backdrop that
+  // contrasts with its own colour
+  const hx = normalizeHex(g.fill || g.stroke || "#000000");
+  const lum = (0.2126 * parseInt(hx.slice(1, 3), 16) + 0.7152 * parseInt(hx.slice(3, 5), 16) +
+               0.0722 * parseInt(hx.slice(5, 7), 16)) / 255;
+  svg.classList.add(lum < 0.45 ? "onLight" : "onDark");
+  const p = document.createElementNS(NS, "path");
+  p.setAttribute("d", g.d);
+  p.setAttribute("fill", g.fill || "none");
+  if (g.rule) p.setAttribute("fill-rule", g.rule);
+  p.setAttribute("stroke", g.stroke || "none");
+  p.setAttribute("stroke-width", "1.2");
+  p.setAttribute("vector-effect", "non-scaling-stroke");
+  if (o.transform) p.setAttribute("transform", o.transform);
+  svg.appendChild(p);
+  return svg;
+}
 function renderLayers() {
   if (layerRenaming) { layersDirty = true; return; }
   const body = $("layersBody");
@@ -5521,6 +5593,7 @@ function renderLayers() {
                   name: o.kind === "fill" ? "fill" : "stroke",
                   value: sw.value }]).catch(() => refresh());
     });
+    const th = layerThumb(o);
     const nm = document.createElement("span");
     nm.className = "nm";
     nm.textContent = o.label || o.id;
@@ -5557,8 +5630,8 @@ function renderLayers() {
       warn.className = "warnBadge";
       warn.innerHTML = icon("alert-triangle");
       warn.title = ignoredMethodNote();
-      r.append(eye, sw, nm, warn, kd);
-    } else r.append(eye, sw, nm, kd);   // visibility first, as in Illustrator
+      r.append(eye, sw, th, nm, warn, kd);
+    } else r.append(eye, sw, th, nm, kd);   // visibility first, as in Illustrator
     r.addEventListener("click", (ev) =>
       select(o.id, ev.shiftKey || ev.metaKey || ev.ctrlKey));
     r.addEventListener("contextmenu", (ev) =>
@@ -5733,6 +5806,9 @@ function renderColors() {
       scheduleTier2();   // stitch/realistic views re-plan the visible subset
     });
     if (allHidden) r.classList.add("hiddenRow");
+    // highlight the thread the selection uses (Bob 2026-11-27: "when i select a layer - its color should
+    // highlight in the color panel")
+    if (objs.some(o => selection.includes(o.id))) r.classList.add("selColor");
     r.append(eye, input, hex, count, book);
     r.addEventListener("click", () => setSelection(objs.map(o => o.id)));
     body.appendChild(r);
