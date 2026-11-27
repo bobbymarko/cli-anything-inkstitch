@@ -3809,6 +3809,17 @@ function renderTransformGizmo(objs) {
   const box = el("rect", { ...attrs, class: "gizmoBox" }, editLayer);
   const startMove = (ev) => {
     if (spaceHeld) return;
+    // shift/cmd/ctrl-click inside the selection box toggles the object under the pointer, as in Illustrator
+    // (Bob 2026-11-27: "when i shift click an already selected object it unselects"). The box sits on top of
+    // the shapes, so look beneath it for the topmost object hit target.
+    if (ev.shiftKey || ev.metaKey || ev.ctrlKey) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const under = document.elementsFromPoint(ev.clientX, ev.clientY)
+        .find(t => t.classList && t.classList.contains("obj-hit") && t.dataset.oid);
+      if (under) select(under.dataset.oid, true);
+      return;
+    }
     startDrag(ev, { type: "g-move", snap: snapshotObjs(objs), tx: 0, ty: 0 });
   };
   fillRect.addEventListener("pointerdown", startMove);
