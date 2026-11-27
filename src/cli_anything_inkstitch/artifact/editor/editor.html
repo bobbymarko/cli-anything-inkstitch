@@ -823,6 +823,18 @@ let selection = [];             // selected object ids (Illustrator model:
                                 // click replaces, shift-click adds/removes)
 let activeRung = null;          // {objId, index} — rung targeted for Delete
 let activeNode = null;          // {objId, index} — fill boundary node targeted for Delete
+/* Multi-node selection (Bob 2026-11-27: shift-click several nodes, Illustrator-style). nodeSel holds every selected
+   anchor; activeNode stays the single-node target (bezier handles, the old single-node paths) and is set only when
+   exactly one node is selected. Keys: objId|rail|index (rail "-" for fill/run outlines). */
+const nodeSel = new Map();
+const nodeKey = (objId, rail, index) => objId + "|" + (rail === undefined ? "-" : rail) + "|" + index;
+const nodeIsSel = (objId, rail, index) => nodeSel.has(nodeKey(objId, rail, index));
+function syncActiveNode() {
+  if (nodeSel.size === 1) { const [n] = nodeSel.values(); activeNode = n.rail === undefined
+    ? { objId: n.objId, index: n.index } : { objId: n.objId, index: n.index, rail: n.rail }; }
+  else activeNode = null;
+}
+let nodeNudge = null;
 let activeTool = "select";      // select (V: move/scale gizmo) | node (A: direct editing)
 let vb = null;                  // current viewBox {x,y,w,h}
 let baseVb = null;
@@ -3261,6 +3273,7 @@ function renderAll() {
   // capture handler stops them).
   bg.addEventListener("pointerdown", (ev) => {
     if (activeTool === "select" && !spaceHeld) return startMarquee(ev);
+    if (activeTool === "node" && selection.length && !spaceHeld) return startNodeMarquee(ev);
     return startPan(ev);
   });
   // empty canvas: our menu instead of the browser's
@@ -3919,12 +3932,11 @@ function renderSatin(o) {
   o.rails.forEach((d, ri) => {
     el("path", { d, class: "rail" }, editLayer);
     anchors(railSegs[ri]).forEach((a, ai) => {
-      const isActive = activeNode && activeNode.objId === o.id &&
-                       activeNode.rail === ri && activeNode.index === ai;
+      const isActive = nodeIsSel(o.id, ri, ai);
       const c = el("circle", { cx: a.x, cy: a.y, r: px(isActive ? 6 : 4.5),
                                class: "node" + (isActive ? " nodeActive" : "") }, editLayer);
       c.addEventListener("pointerdown", (ev) =>
-        startDrag(ev, { type: "rail-node", obj: o, rail: ri, anchor: ai, segs: railSegs }));
+        nodeDown(ev, { type: "rail-node", obj: o, rail: ri, anchor: ai, segs: railSegs }));
       c.addEventListener("dblclick", (ev) => {
         ev.stopPropagation();
         const changed = ev.altKey ? retractAnchor(railSegs[ri], ai)
@@ -3978,8 +3990,15 @@ function renderSatin(o) {
     });
     anchors(segs).forEach((a, ai) => {
       const c = el("circle", { cx: a.x, cy: a.y, r: px(3.5), class: "rungNode" }, editLayer);
-      c.addEventListener("pointerdown", (ev) =>
-        startDrag(ev, { type: "rung-node", obj: o, rung: ri, anchor: ai, segs: [segs] }));
+      c.addEventListener("pointerdown", (ev) => {
+        // a rung end drawn on top of a rail node: node-selection gestures (shift/cmd/ctrl, or dragging a
+        // multi-node selection) belong to the rail node underneath; a plain drag still moves the rung end
+        const under = railNodeAt(railSegs, a.x, a.y);
+        if (under && (ev.shiftKey || ev.metaKey || ev.ctrlKey ||
+                      (nodeSel.size > 1 && nodeIsSel(o.id, under.rail, under.index))))
+          return nodeDown(ev, { type: "rail-node", obj: o, rail: under.rail, anchor: under.index, segs: railSegs });
+        startDrag(ev, { type: "rung-node", obj: o, rung: ri, anchor: ai, segs: [segs] });
+      });
     });
   });
 }
@@ -3988,12 +4007,11 @@ function renderFill(o) {
   // boundary anchor nodes — drag to reshape, click + Delete to remove
   const boundarySegs = tokenizePath(o.d);
   anchors(boundarySegs).forEach((a, ai) => {
-    const isActive = activeNode && activeNode.objId === o.id &&
-                     activeNode.rail === undefined && activeNode.index === ai;
+    const isActive = nodeIsSel(o.id, undefined, ai);
     const c = el("circle", { cx: a.x, cy: a.y, r: px(isActive ? 6 : 4.5),
                              class: "node" + (isActive ? " nodeActive" : "") }, editLayer);
     c.addEventListener("pointerdown", (ev) =>
-      startDrag(ev, { type: "fill-node", obj: o, anchor: ai, segs: boundarySegs }));
+      nodeDown(ev, { type: "fill-node", obj: o, anchor: ai, segs: boundarySegs }));
     c.addEventListener("dblclick", (ev) => {
       ev.stopPropagation();
       const changed = ev.altKey ? retractAnchor(boundarySegs, ai)
@@ -4166,7 +4184,7 @@ const byId = (id) => design.objects.find(x => x.id === id);
 function setSelection(ids) {
   selection = [...new Set(ids)].filter(id => byId(id) && !lockedIds.has(id));   // locked shapes never select
   activeRung = null;
-  activeNode = null;
+  activeNode = null; nodeSel.clear();
   renderPills();
   renderEditLayer();
   if (typeof renderLayers === "function") renderLayers();
@@ -4263,6 +4281,150 @@ function startPan(ev) {
    move. As a backstop, every drag ends if the pointer moves with no button
    held (a release we never saw). */
 const notPrimary = (ev) => ev.button !== undefined && ev.button !== 0;
+function railNodeAt(railSegs, x, y) {
+  const tol = px(5);   // the two circles overlap on screen (node r 4.5 px, rung end r 3.5 px)
+  for (let r = 0; r < railSegs.length; r++) {
+    const as = anchors(railSegs[r]);
+    for (let i = 0; i < as.length; i++)
+      if (Math.hypot(as[i].x - x, as[i].y - y) <= tol) return { rail: r, index: i };
+  }
+  return null;
+}
+/* the selected nodes, grouped per path: [{obj, rail|rung, segs, indices}] (fresh parses, so a drag owns its
+   copy). A satin rung whose end sits on a selected rail node rides along, so rung pairs stay on their nodes. */
+function nodeGroup() {
+  const by = new Map();
+  for (const n of nodeSel.values()) {
+    const o = byId(n.objId);
+    if (!o) continue;
+    const k = n.objId + "|" + (n.rail === undefined ? "-" : n.rail);
+    if (!by.has(k)) {
+      const d = n.rail === undefined ? o.d : (o.rails || [])[n.rail];
+      if (!d) continue;
+      by.set(k, { obj: o, rail: n.rail, segs: tokenizePath(d), indices: [] });
+    }
+    by.get(k).indices.push(n.index);
+  }
+  const groups = [...by.values()];
+  for (const g of groups.filter(g => g.rail !== undefined && g.obj.rungs)) {
+    const pts = anchors(g.segs).filter((a, i) => g.indices.includes(i));
+    g.obj.rungs.forEach((d, ri) => {
+      const k = g.obj.id + "|rung" + ri;
+      const rs = by.get(k) ? by.get(k).segs : tokenizePath(d);
+      const hit = anchors(rs).map((a, i) => pts.some(q => Math.hypot(q.x - a.x, q.y - a.y) < px(1.5)) ? i : -1)
+        .filter(i => i >= 0);
+      if (!hit.length) return;
+      if (!by.has(k)) { by.set(k, { obj: g.obj, rung: ri, segs: rs, indices: [] }); groups.push(by.get(k)); }
+      for (const i of hit) if (!by.get(k).indices.includes(i)) by.get(k).indices.push(i);
+    });
+  }
+  return groups;
+}
+function moveNodeGroup(group, dx, dy) {
+  for (const g of group) {
+    for (const i of g.indices) moveAnchor(g.segs, i, dx, dy);
+    if (g.rung !== undefined) g.obj.rungs[g.rung] = serializePath(g.segs);
+    else if (g.rail === undefined) g.obj.d = serializePath(g.segs);
+    else g.obj.rails[g.rail] = serializePath(g.segs);
+  }
+}
+function nodeGroupOps(group) {
+  const seen = new Set(), ops = [];
+  for (const g of group) {
+    if (seen.has(g.obj.id)) continue;
+    seen.add(g.obj.id);
+    ops.push({ op: "set_path", id: g.obj.id, d: g.obj.kind === "satin" ? satinD(g.obj) : g.obj.d });
+  }
+  return ops;
+}
+/* node pointerdown: shift/cmd/ctrl toggles the node in the selection (no drag); dragging a node that is part of
+   a multi-node selection moves all of them; anything else is the old single-node drag/click */
+function nodeDown(ev, desc) {
+  if (notPrimary(ev)) return;
+  const rail = desc.type === "rail-node" ? desc.rail : undefined;
+  const key = nodeKey(desc.obj.id, rail, desc.anchor);
+  if (ev.shiftKey || ev.metaKey || ev.ctrlKey) {
+    ev.stopPropagation();
+    ev.preventDefault();
+    if (nodeSel.has(key)) nodeSel.delete(key);
+    else nodeSel.set(key, { objId: desc.obj.id, rail, index: desc.anchor });
+    syncActiveNode();
+    renderEditLayer();
+    return;
+  }
+  if (nodeSel.has(key) && nodeSel.size > 1) desc.group = nodeGroup();
+  startDrag(ev, desc);
+}
+async function deleteSelectedNodes() {
+  const group = nodeGroup().filter(g => g.rung === undefined);
+  nodeSel.clear(); syncActiveNode();
+  let kept = 0;
+  for (const g of group) {
+    const floor = g.rail !== undefined ? 2 : g.obj.kind === "fill" ? 3 : 2;
+    for (const i of [...g.indices].sort((x, y) => y - x))
+      if (!deleteAnchor(g.segs, i, floor)) kept++;
+    if (g.rail === undefined) g.obj.d = serializePath(g.segs);
+    else g.obj.rails[g.rail] = serializePath(g.segs);
+  }
+  if (kept) showToast(`kept ${kept} node${kept > 1 ? "s" : ""}: a shape needs its minimum number of nodes`, true);
+  renderEditLayer();
+  await postEdit(nodeGroupOps(group)).catch(() => refresh());
+}
+function nudgeNodes(dxDir, dyDir, big) {
+  if (!nodeNudge) { nodeNudge = { group: nodeGroup(), timer: null }; dragging = { type: "node-nudge" }; }
+  const step = (big ? NUDGE_BIG_MM : NUDGE_MM) * uuPerMm();
+  moveNodeGroup(nodeNudge.group, dxDir * step, dyDir * step);
+  renderEditLayer();
+  clearTimeout(nodeNudge.timer);
+  nodeNudge.timer = setTimeout(() => {
+    const g = nodeNudge.group;
+    nodeNudge = null;
+    if (dragging && dragging.type === "node-nudge") dragging = null;
+    postEdit(nodeGroupOps(g)).catch(() => refresh());
+  }, 350);
+}
+/* Node tool marquee: drag on empty canvas picks the selected shapes' nodes inside the box (shift adds);
+   a plain click still deselects, as before */
+function startNodeMarquee(ev0) {
+  if (notPrimary(ev0)) return;
+  const from = clientToSvg(ev0);
+  let rect = null, moved = false;
+  const move = (e) => {
+    if (e.buttons === 0) { up(e); return; }
+    if (Math.hypot(e.clientX - ev0.clientX, e.clientY - ev0.clientY) > 4) moved = true;
+    if (!moved) return;
+    const p = clientToSvg(e);
+    if (!rect) rect = el("rect", { class: "selMarquee" }, canvas);
+    rect.setAttribute("x", Math.min(from.x, p.x));
+    rect.setAttribute("y", Math.min(from.y, p.y));
+    rect.setAttribute("width", Math.abs(p.x - from.x) || 0.001);
+    rect.setAttribute("height", Math.abs(p.y - from.y) || 0.001);
+  };
+  const up = (e) => {
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointerup", up);
+    if (rect) rect.remove();
+    if (!moved) { nodeSel.clear(); setSelection([]); return; }
+    const p = clientToSvg(e);
+    const x0 = Math.min(from.x, p.x), x1 = Math.max(from.x, p.x);
+    const y0 = Math.min(from.y, p.y), y1 = Math.max(from.y, p.y);
+    if (!e.shiftKey) nodeSel.clear();
+    for (const o of selection.map(byId).filter(Boolean)) {
+      const paths = o.kind === "satin" && o.rails ? o.rails.map((d, ri) => [d, ri]) : [[o.d, undefined]];
+      for (const [d, ri] of paths) {
+        if (!d) continue;
+        anchors(tokenizePath(d)).forEach((a, ai) => {
+          if (a.x >= x0 && a.x <= x1 && a.y >= y0 && a.y <= y1)
+            nodeSel.set(nodeKey(o.id, ri, ai), { objId: o.id, rail: ri, index: ai });
+        });
+      }
+    }
+    syncActiveNode();
+    renderEditLayer();
+  };
+  window.addEventListener("pointermove", move);
+  window.addEventListener("pointerup", up);
+}
 function startDrag(ev, desc) {
   if (notPrimary(ev)) return;
   ev.stopPropagation();
@@ -4342,6 +4504,8 @@ function startDrag(ev, desc) {
       applyAffine(desc.snap, desc.axis === "x"
         ? M_SCALE(k, 1, anchorV, desc.anchor[1])
         : M_SCALE(1, k, desc.anchor[0], anchorV));
+    } else if (desc.group) {
+      moveNodeGroup(desc.group, dx, dy);
     } else if (desc.type === "fill-node") {
       moveAnchor(desc.segs, desc.anchor, dx, dy);
       desc.obj.d = serializePath(desc.segs);
@@ -4368,17 +4532,14 @@ function startDrag(ev, desc) {
       settleReload();
       // click, not a drag — node clicks target the anchor: Delete removes
       // it, and its bezier handles (if any) become visible and draggable
-      if (desc.type === "fill-node") {
-        const same = activeNode && activeNode.objId === desc.obj.id &&
-                     activeNode.rail === undefined &&
-                     activeNode.index === desc.anchor;
-        activeNode = same ? null : { objId: desc.obj.id, index: desc.anchor };
-      } else if (desc.type === "rail-node") {
-        const same = activeNode && activeNode.objId === desc.obj.id &&
-                     activeNode.rail === desc.rail &&
-                     activeNode.index === desc.anchor;
-        activeNode = same ? null
-          : { objId: desc.obj.id, index: desc.anchor, rail: desc.rail };
+      if (desc.type === "fill-node" || desc.type === "rail-node") {
+        // plain click: this node alone (clicking the only selected node again clears it)
+        const rail = desc.type === "rail-node" ? desc.rail : undefined;
+        const key = nodeKey(desc.obj.id, rail, desc.anchor);
+        const only = nodeSel.size === 1 && nodeSel.has(key);
+        nodeSel.clear();
+        if (!only) nodeSel.set(key, { objId: desc.obj.id, rail, index: desc.anchor });
+        syncActiveNode();
       }
       renderEditLayer();
       return;
@@ -4395,6 +4556,8 @@ function startDrag(ev, desc) {
       } else if (desc.type === "g-move" || desc.type === "g-scale" ||
                  desc.type === "g-rotate" || desc.type === "g-squish") {
         await postEdit(transformOps(desc.snap));
+      } else if (desc.group) {
+        await postEdit(nodeGroupOps(desc.group));
       } else if (desc.type === "fill-node") {
         await postEdit([{ op: "set_path", id: desc.obj.id, d: desc.obj.d }]);
       } else if (desc.type === "bez") {
@@ -4418,12 +4581,11 @@ function renderRun(o) {
   el("path", { d: o.d, class: "fillBoundary" }, editLayer);
   const segs = tokenizePath(o.d);
   anchors(segs).forEach((a, ai) => {
-    const isActive = activeNode && activeNode.objId === o.id &&
-                     activeNode.rail === undefined && activeNode.index === ai;
+    const isActive = nodeIsSel(o.id, undefined, ai);
     const c = el("circle", { cx: a.x, cy: a.y, r: px(isActive ? 6 : 4.5),
                              class: "node" + (isActive ? " nodeActive" : "") }, editLayer);
     c.addEventListener("pointerdown", (ev) =>
-      startDrag(ev, { type: "fill-node", obj: o, anchor: ai, segs }));
+      nodeDown(ev, { type: "fill-node", obj: o, anchor: ai, segs }));
     c.addEventListener("dblclick", (ev) => {
       ev.stopPropagation();
       const changed = ev.altKey ? retractAnchor(segs, ai) : smoothAnchor(segs, ai);
@@ -4483,7 +4645,7 @@ async function addFillNode(o, ev) {
   if (!hit) return;
   splitSegment(segs, hit.si, hit.t);
   o.d = serializePath(segs);
-  activeNode = null;
+  activeNode = null; nodeSel.clear();
   renderEditLayer();
   await postEdit([{ op: "set_path", id: o.id, d: o.d }]);
 }
@@ -4501,7 +4663,7 @@ async function addRailNode(o, ev) {
   if (!best) return;
   splitSegment(best.segs, best.hit.si, best.hit.t);
   o.rails[best.ri] = serializePath(best.segs);
-  activeNode = null;
+  activeNode = null; nodeSel.clear();
   renderEditLayer();
   showToast("added a node to the rail — drag it to reshape");
   await postEdit([{ op: "set_path", id: o.id, d: satinD(o) }]);
@@ -4600,10 +4762,13 @@ document.addEventListener("keydown", (ev) => {
     const idx = activeRung.index;
     activeRung = null;
     if (o) deleteRung(o, idx);
+  } else if ((ev.key === "Delete" || ev.key === "Backspace") && nodeSel.size > 1) {
+    ev.preventDefault();
+    deleteSelectedNodes();
   } else if ((ev.key === "Delete" || ev.key === "Backspace") && activeNode) {
     const o = byId(activeNode.objId);
     const idx = activeNode.index, rail = activeNode.rail;
-    activeNode = null;
+    activeNode = null; nodeSel.clear();
     if (o) (rail !== undefined ? deleteRailNode(o, rail, idx)
             : o.kind === "fill" ? deleteFillNode(o, idx)
                                 : deleteRunNode(o, idx));
@@ -4612,6 +4777,11 @@ document.addEventListener("keydown", (ev) => {
     const ids = [...selection];
     setSelection([]);
     postEdit(ids.map(id => ({ op: "delete_element", id })));
+  } else if (ev.key.startsWith("Arrow") && nodeSel.size && !mod && !penDraft && !knifeDraft) {
+    ev.preventDefault();
+    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0],
+                ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key];
+    if (d) nudgeNodes(d[0], d[1], ev.shiftKey);
   } else if (ev.key.startsWith("Arrow") && selection.length && !mod
              && !penDraft && !knifeDraft && !activeNode && !activeRung) {
     ev.preventDefault();
@@ -5193,7 +5363,7 @@ function setTool(t) {
   $("markChip").classList.toggle("show", t === "markup");
   if (t !== "markup") markDraft = null;
   activeRung = null;
-  activeNode = null;
+  activeNode = null; nodeSel.clear();
   if (t !== "pen") { penDraft = null; penSel = null; penHover = null; }
   if (t !== "knife") { knifeDraft = null; knifeHover = null; knifeDragging = false; }
   canvas.style.cursor = t === "pen" || t === "knife" || t === "markup" ? "crosshair"
