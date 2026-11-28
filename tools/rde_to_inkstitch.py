@@ -125,7 +125,10 @@ FILL_EXPAND_MM = 0.2
 # 2871 non-fills: at 0.25 no real fill is rejected.
 FILL_DENSITY_MIN = 0.25
 # Share of a filled object's thread that is fill rows rather than underlay/travel.
-FILL_THREAD_SHARE = 0.85
+# Re-calibrated 2026-11-28 (0.85 -> 0.68) when the fill-angle mirror was fixed: with rows at Chroma's real angle,
+# 0.85 sewed 1.29x Chroma's thread on both Lake Superior and Lake Minnetonka; 0.68 gives 1.05x thread and 1.04x
+# stitches on both. Only two designs: re-check on the wider corpus when it's at hand.
+FILL_THREAD_SHARE = 0.68
 
 
 def read_design(path):
@@ -334,6 +337,21 @@ def _row_spacing_mm(area, stitches):
     # narrowing below it over-stitched them to 1.25x-1.45x. The real defect was
     # sparse fills, where the default packed rows several times too tightly.
     return derived
+
+
+def _max_stitch_mm(stitches):
+    """Chroma's fill stitch length, carried over as inkstitch:max_stitch_length_mm.
+
+    Thready, 2026-11-28: Lake Superior's converted fills sewed ~4 mm stitches (median 3.9) where Chroma's are
+    3.0 mm (p90 3.5). A fill's top stitches are its long ones, so take the 90th percentile of the object's
+    stitches between 1.5 and 7 mm. Read by lib/elements/fill_stitch.py, get_float_param("max_stitch_length_mm").
+    None (attribute left out, Ink/Stitch's default) when there are too few to judge.
+    """
+    lens = sorted(d for d in (math.hypot(b[0] - a[0], b[1] - a[1]) * 0.1 for a, b in zip(stitches, stitches[1:]))
+                  if 1.5 <= d <= 7.0)
+    if len(lens) < 20:
+        return None
+    return round(lens[int(0.9 * (len(lens) - 1))], 1)
 
 
 def _stitched_as_fill(area, stitches):
@@ -628,6 +646,18 @@ def _dominant_angle(points):
     return math.degrees((math.atan2(sy, sx) / 2) % math.pi)
 
 
+def _inkstitch_angle(points):
+    """The inkstitch:angle for a fill whose stitches are `points`.
+
+    _dominant_angle measures in the stitch frame, which is also the SVG frame here (x right, y DOWN: Y() doesn't
+    flip). Ink/Stitch's angle is the visual counter-clockwise angle (Thready, 2026-11-28: angle=30 on a square
+    sews rows at +29.5 deg ccw in the exported DST). Measured in a y-down frame, ccw comes out as cw, so the raw
+    value mirrored every fill. Lake Superior: all 43 fills came out at 180 minus Chroma's angle in the exported
+    DST (median 1-3 deg from the mirror, 13-23 deg from the original). Negate it.
+    """
+    return (180.0 - _dominant_angle(points)) % 180.0
+
+
 def _esc(text):
     return (str(text).replace('&', '&amp;').replace('<', '&lt;')
             .replace('>', '&gt;').replace('"', '&quot;'))
@@ -670,6 +700,9 @@ def convert(path):
             shapes, holes, details = [], [], shapes + holes + details
         rs = _row_spacing_mm(area, stitches)
         rsa = f' inkstitch:row_spacing_mm="{rs:.2f}"' if rs else ''
+        msl = _max_stitch_mm(stitches)
+        if msl:
+            rsa += f' inkstitch:max_stitch_length_mm="{msl:.1f}"'
         # Counters ride along as subpaths of their parent so fill-rule evenodd
         # cuts them out; _group_contours pairs each one with the shape it sits
         # in by nesting depth.
@@ -682,7 +715,7 @@ def convert(path):
             add(obj['color'],
                 f'<path id="rde{uid[0]}" d="{" ".join(subpaths)}" '
                 f'style="fill:{color};fill-rule:evenodd;stroke:none" '
-                f'inkstitch:angle="{_dominant_angle(stitches):.1f}" '
+                f'inkstitch:angle="{_inkstitch_angle(stitches):.1f}" '
                 f'inkstitch:expand_mm="{FILL_EXPAND_MM}"{rsa}/>')
             counts['fill'] += 1
         for c in details:

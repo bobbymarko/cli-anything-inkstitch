@@ -271,3 +271,33 @@ class TestAgainstTheEngine:
         solid = share_inside_the_counter("solid.rde", [outer])
         assert solid > 0.03, "the solid control is not stitching the middle"
         assert holed == 0, f"the engine stitched into the counter ({holed:.3f})"
+
+
+class TestFillAngle:
+    """inkstitch:angle is the visual counter-clockwise angle; the stitch frame is y-down (Thready, 11-28)."""
+
+    @staticmethod
+    def _slanted_rows(angle_deg_visual_ccw, n=12, length=80.0, spacing=5.0):
+        import math
+        # In a y-down frame a visual ccw slope goes UP the screen: y decreases as x increases.
+        t = math.radians(angle_deg_visual_ccw)
+        ux, uy = math.cos(t), -math.sin(t)
+        nx, ny = -uy, ux
+        pts = []
+        for k in range(n):
+            ox, oy = 100 + k * spacing * nx, 100 + k * spacing * ny
+            a, b = (ox, oy), (ox + length * ux, oy + length * uy)
+            pts += [a, b] if k % 2 == 0 else [b, a]
+        return pts
+
+    @pytest.mark.parametrize("visual", [16.5, 30.0, 135.0])
+    def test_angle_is_not_mirrored(self, tmp_path, visual):
+        rows = self._slanted_rows(visual)
+        xs, ys = [p[0] for p in rows], [p[1] for p in rows]
+        box = rect(min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys))
+        design = build(tmp_path / f"slant{int(visual)}.rde", CYAN, [object_payload(0, rows, [box])])
+        svg, counts = convert(str(design))
+        assert counts['fill'] == 1
+        got = float(re.search(r'inkstitch:angle="([0-9.]+)"', svg).group(1))
+        diff = abs(got - visual) % 180
+        assert min(diff, 180 - diff) < 1.0, f"visual {visual} came out as {got} (mirrored would be {180 - visual})"
