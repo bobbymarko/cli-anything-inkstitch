@@ -556,6 +556,7 @@ class TestShapesToSatinEngine:
 
 
 class TestElementTransform:
+    @needs_binary
     def test_eps_style_path_transform_keeps_size(self, tmp_path):
         """An EPS export: the path itself carries matrix(.1,0,0,-.1,0,H) over 10x coordinates
         (North Stars, Thready's overfit check 11/15: planned at 640 mm for a 70 mm emblem)."""
