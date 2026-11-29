@@ -19,7 +19,9 @@ from cli_anything_inkstitch.artifact.gate import require_gate, run_gate  # noqa:
 from cli_anything_inkstitch.binary import discover  # noqa: E402
 from cli_anything_inkstitch.errors import UserError  # noqa: E402
 
-from tests.test_artifact_gate import GOOD_SATIN, make_project  # noqa: E402
+# tests/ has no __init__.py: pytest puts tests/ itself on sys.path (rootdir-relative import mode), so import the
+# sibling module by name; 'tests.test_artifact_gate' only worked where the repo root was on sys.path (CI broke 11-16).
+from test_artifact_gate import GOOD_SATIN, make_project  # noqa: E402
 
 
 # -- synthetic columns ---------------------------------------------------------

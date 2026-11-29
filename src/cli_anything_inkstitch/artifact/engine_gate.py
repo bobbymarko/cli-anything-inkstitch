@@ -18,7 +18,10 @@ so renders from other processes never overlap (8 GB shared host).
 
 from __future__ import annotations
 
-import fcntl
+try:
+    import fcntl          # POSIX; the render lock is a no-op on Windows, where the CLI renders one at a time
+except ImportError:       # pragma: no cover
+    fcntl = None
 import hashlib
 import json
 import math
@@ -87,6 +90,9 @@ class EngineCheckUnavailable(RuntimeError):
 def render_lock():
     """Exclusive host-wide lock around any Ink/Stitch binary run."""
     path = os.environ.get(LOCK_ENV, DEFAULT_LOCK)
+    if fcntl is None:
+        yield
+        return
     fd = os.open(path, os.O_CREAT | os.O_RDWR, 0o666)
     try:
         fcntl.flock(fd, fcntl.LOCK_EX)
