@@ -13,6 +13,7 @@ No Click in this module (repo convention: pure logic outside commands/).
 
 from __future__ import annotations
 
+from cli_anything_inkstitch.artifact.naming import display_name
 import os
 import re
 from contextlib import contextmanager
@@ -316,6 +317,7 @@ def read_design(project_file: str) -> dict[str, Any]:
         return {
             "origin": _origin_command_point(root),
             "svg_path": proj.svg_path,
+            "name": display_name(proj.svg_path, proj.data),
             "width": root.get("width"),
             "height": root.get("height"),
             "viewBox": root.get("viewBox"),

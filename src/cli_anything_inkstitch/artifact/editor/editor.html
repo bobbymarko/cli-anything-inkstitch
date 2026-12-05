@@ -6351,8 +6351,21 @@ async function refresh() {
   // the header IS the filename — with several designs open, "which file am
   // I editing" should never need a hover. Full path stays in the tooltip,
   // and the tab title matches so the right tab is findable too.
+  // same rule as artifact/naming.py, for a server that doesn't send design.name yet
+  function nameFromPath(path) {
+    const GENERIC = new Set(["art","artwork","design","untitled","output","out","preview","main","index","drawing",
+      "image","temp","tmp","new","file","p","project"]);
+    const parts = path.split("/").filter(Boolean);
+    const stem = (parts.pop() || "").replace(/\.[^.]+$/, "");
+    if (!GENERIC.has(stem.toLowerCase())) return stem;
+    const SKIP = new Set([...GENERIC, "inkstitch", "svg", "designs", "work"]);
+    while (parts.length) { const d = parts.pop(); if (!SKIP.has(d.toLowerCase())) return d; }
+    return stem;
+  }
   if (design.svg_path) {
-    const base = design.svg_path.split("/").pop();
+    // Bob 2026-12-05: every project was "art.svg"; the server names it (title, else a non-generic
+    // file name, else its folder)
+    const base = design.name || nameFromPath(design.svg_path);
     $("brand").textContent = base;
     $("brand").title = design.svg_path;
     document.title = base + " — Digitizing Artifact";
