@@ -38,7 +38,7 @@ def _commands(svg):
 def test_start_and_end_land_on_the_first_and_last_stitch(tmp_path):
     design, stitches = _design(tmp_path)
     svg_path = tmp_path / "d.svg"
-    svg, _ = convert(str(design))
+    svg, _ = convert(str(design), start_end=False)
     svg_path.write_text(svg)
 
     assert apply(str(design), str(svg_path)) == 1
@@ -59,7 +59,7 @@ def test_a_scaled_design_gets_them_in_scaled_places(tmp_path):
     recovered from the document rather than remembered by the caller."""
     design, stitches = _design(tmp_path)
     full = tmp_path / "full.svg"
-    svg, _ = convert(str(design))
+    svg, _ = convert(str(design), start_end=False)
     full.write_text(svg)
     half = tmp_path / "half.svg"
     half.write_text(scale_svg(svg, 0.5))
@@ -69,3 +69,22 @@ def test_a_scaled_design_gets_them_in_scaled_places(tmp_path):
     a, b = _commands(full.read_text()), _commands(half.read_text())
     for cmd in ("starting_point", "ending_point"):
         assert b[cmd] == pytest.approx((a[cmd][0] / 2, a[cmd][1] / 2), abs=0.05)
+
+
+def test_convert_attaches_them_by_default(tmp_path):
+    """Bob (via four-threads, 12-07): the converter does this by default, so a
+    fill never sews out and back from an entry Ink/Stitch picked itself."""
+    stitches = fill_rows(0, 0, 100, 100)
+    design = build(tmp_path / "f.rde", CYAN,
+                   [object_payload(0, stitches, [rect(0, 0, 100, 100)])])
+    svg, counts = convert(str(design))
+    assert counts["fill"] == 1
+    cmds = _commands(svg)
+    assert set(cmds) == {"starting_point", "ending_point"}
+    px = 0.1 * 96 / 25.4
+    xs = [s[0] for s in stitches]
+    ys = [s[1] for s in stitches]
+    for cmd, stitch in (("starting_point", stitches[0]), ("ending_point", stitches[-1])):
+        want = ((stitch[0] - min(xs)) * px, (stitch[1] - min(ys)) * px)
+        assert cmds[cmd] == pytest.approx(want, abs=0.05)
+    assert _commands(convert(str(design), start_end=False)[0]) == {}
