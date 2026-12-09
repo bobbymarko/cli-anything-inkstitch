@@ -11,7 +11,7 @@ of 2026-12-09. For Ruky's decision at the P0-6 gate.
 | #27 | Satin lettering closer to EmbroideryStudio: corner wrap, one plan per glyph, small-text underlay | Draft, 40 commits, ~5100 lines, conflicts in 17 files | **Don't merge; mine for P1-10** — fixes our twisted "B" but makes "N" worse |
 | #26 | Satin rail simplify keeps rung crossings (letters vanished from the preview) | Draft, stacked, conflicts in 17 files | **Skip the code, port its 2 regression tests** — the bug is already fixed on our main |
 | #25 | `--end-style ease\|path\|engine` for slanted column ends | Draft "for a decision", built on an old branch | **Defer** to Phase 4 (P4-6, stitch angle flow); decision for Ruky |
-| #6 | ODI: an intermediate design format; the Chroma `.rde` converter routed through it | Open, 2 commits, ~2300 lines, conflicts in the converter | **Skip for now** — only useful if you use Chroma `.rde` files / want ODI |
+| #6 | ODI: an intermediate design format; the Chroma `.rde` converter routed through it | Open, 2 commits, ~2300 lines, conflicts in the converter | **Defer** — Ruky will use Chroma, but the existing converter already covers `.rde`; ODI only helps for more formats |
 | #57 | Lettering B bowl wrap | Draft, "DO NOT MERGE" | **Skip** — rejected by its own author on review |
 
 The other 56 upstream PRs are closed; our `main` already contains upstream
@@ -114,8 +114,10 @@ The other 56 upstream PRs are closed; our `main` already contains upstream
   and patches unless you import Chroma `.rde` designs; our converter has had
   many fixes since (179 commits on main, e.g. mirrored fill angles), so the PR
   would have to be re-done, not merged.
-- **Question for Ruky:** do you use Chroma `.rde` files? If yes, revisit; if
-  no, close the question.
+- **Ruky (2026-12-09):** will use Chroma in the future. So: keep the existing
+  `.rde` converter (`tools/rde_to_inkstitch.py`) maintained and its tests green;
+  #6 stays deferred (it adds a format layer, not better `.rde` conversion) —
+  revisit if other brands' native files need importing.
 
 ### #57 — lettering B bowl wrap — **Skip**
 
