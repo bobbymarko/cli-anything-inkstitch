@@ -108,3 +108,21 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
   - `preview stats` counts are right (they match the CSV plan); a surprising 4760 during probing came from my own `-1` row-spacing test, not a stats bug.
 - Follow-up tasks added to ROADMAP: P1-11 (JSON errors for Click usage errors), P1-12 (README: libwayland-server0), P1-13 (Needs Ruky: relative paths), P1-14 (Needs Ruky: enable CI). Recommended P1-6 top 3: H1 unknown ids, H3 range checks, H4 engine warnings at export.
 - Needs Ruky to test on a machine?: no. Needs Ruky to read AUDIT.md for the P0-6 gate.
+
+### P0-5 — Upstream PR review
+- Date / agent: 2026-12-09 / Claude Code (cloud session 01TBisgkDngJeUEA18NxKjV6)
+- Branch / PR: `claude/inkstitch-cli-setup-99ou31` / no PR yet
+- Status: done
+- What changed: `docs/UPSTREAM_PRS.md` (6 open upstream PRs, each with a merge/skip recommendation and the evidence); `docs/evidence/P0-5/` (#27 vs main lettering renders). No code.
+- How it was verified:
+  - Open list + descriptions from the GitHub PR pages (6 open: #6, #19, #25, #26, #27, #57; 56 closed). Our `main` already contains upstream `main` (ef46565).
+  - Every PR: `git merge-tree` against our main (all conflict except #57), `git cherry` (no commit already applied), `git grep` for each PR's key functions on main (none present).
+  - #19: merged into a scratch worktree, resolved the one SPEC.md conflict, full suite 1037 passed / 0 failed.
+  - #26: its own two regression tests pass on our main and fail on the code just before its fix — the bug is already fixed here.
+  - #27: "Brooklyn NY" at 6 mm with main vs #27, decoded and drawn: B much better, N worse (fan wedges piling at junctions), Y similar.
+- Lessons / gotchas for future agents:
+  - **The checkout is shallow.** `git merge-base` against PR refs silently returned nonsense (my own claim commit) until `git fetch --unshallow origin`. Unshallow before any history comparison.
+  - The GitHub API is not available for the upstream repo from this sandbox; `git ls-remote <url> 'refs/pull/*'` gives every PR's head (a `refs/pull/N/merge` ref means open and mergeable at last check), and the web-fetch agent reads titles/descriptions.
+  - To test whether an old PR's fix is still needed, run its tests against both our main and the PR's base — a test that fails on the base and passes on main means "already fixed".
+- Follow-up tasks added to ROADMAP: none yet — proposed P1-1a (merge #19) and P1-1b (port #26's tests) are in UPSTREAM_PRS.md for Ruky to approve at P0-6; #27 is input for P1-10, #25 for P4-6.
+- Needs Ruky to test on a machine?: no. Needs Ruky's decisions at P0-6: approve #19 / #26-tests; #25 end style (can wait for P4-6); do you use Chroma `.rde` files (#6)?
