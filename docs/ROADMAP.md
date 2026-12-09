@@ -17,7 +17,7 @@ Status key: `[ ]` open · `[~]` in progress · `[x]` done · `⚠` blocked
 
 ## Phase 0 — Foundation (understand before changing)
 
-- [~] **P0-1** Set up the dev environment, install Ink/Stitch, run the full test suite. Record versions and any failures in `AGENT_LOG.md`. *Needs: —* — claimed by claude session_01TBisgkDngJeUEA18NxKjV6, branch claude/inkstitch-cli-setup-99ou31
+- [x] **P0-1** Set up the dev environment, install Ink/Stitch, run the full test suite. Record versions and any failures in `AGENT_LOG.md`. *Needs: —* — done by claude session_01TBisgkDngJeUEA18NxKjV6, branch claude/inkstitch-cli-setup-99ou31
 - [ ] **P0-2** Create the reference test designs (WHITEPAPER §6) in `tests/fixtures/reference/` and a script that renders previews + exports DST for all of them. *Needs: P0-1*
 - [ ] **P0-3** Save baseline outputs (previews, stitch counts, color changes, trims, jumps) to `docs/evidence/baseline/`. *Needs: P0-2*
 - [ ] **P0-4** Write `docs/AUDIT.md`: how the pipeline works, bugs, crashes, CLI usability issues, code-quality issues, ranked by impact. No code changes. *Needs: P0-1*
@@ -33,6 +33,8 @@ Status key: `[ ]` open · `[~]` in progress · `[x]` done · `⚠` blocked
 - [ ] **P1-5** Verify trims and color changes survive export to DST, PES, and JEF by decoding each file. Fix or document any loss. *Needs: P0-3*
 - [ ] **P1-6** Fix the top 3 bugs from AUDIT.md (one sub-task each). *Needs: P0-6*
 - [ ] **P1-7** ✅ **Gate:** Re-run reference designs; compare to baseline; record results. *Needs: P1-1 … P1-6*
+- [ ] **P1-8** `vtracer>=0.6` has no upper bound; vtracer 1.0.0 (current PyPI) removed `convert_image_to_svg_py`, so `trace/lineart.py` crashes on a fresh install (`tests/test_lineart.py::TestDigitizeLineartEndToEnd` fails). Either cap the pin `<1.0` or port to the 1.0 API (`convert_file`/`convert_bytes`) — dependency change, ask Ruky which. Found in P0-1. *Needs: P0-6*
+- [ ] **P1-9** `embroidery/lettering.py shipped_fonts_dir` only looks for the macOS layout (`Resources/fonts/src`); the Linux (and likely Windows) release ships fonts at `inkstitch/fonts/src`, so `font fonts` lists 0 of 140 shipped fonts and `font compose --font small_font` can't resolve them. Two `tests/test_lettering.py::TestShippedFonts` tests skip on Linux for this reason. Found in P0-1. *Needs: P0-6*
 
 ## Phase 2 — Quality gates (so every later change is measurable)
 
