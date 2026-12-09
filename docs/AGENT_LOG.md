@@ -94,3 +94,17 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
   - DST jump counts in the baseline (e.g. wide_shape 298) are mostly long stitches split by the format, not travel — use the `plan` row.
 - Follow-up tasks added to ROADMAP: none.
 - Needs Ruky to test on a machine?: no.
+
+### P0-4 — Audit
+- Date / agent: 2026-12-09 / Claude Code (cloud session 01TBisgkDngJeUEA18NxKjV6)
+- Branch / PR: `claude/inkstitch-cli-setup-99ou31` / no PR yet
+- Status: done
+- What changed: `docs/AUDIT.md` only (no code). Pipeline overview, 8 High / 7 Medium / 7 Low findings each with a reproduction, "checked and fine", a recommended top 3 for P1-6, and what wasn't covered.
+- How it was verified: every High finding was reproduced by driving the CLI and decoding its output (probe dir in the session scratchpad); the density and pull-comp skill claims checked against SKILL.md line numbers and the 3.3 schema. No code changed, so the test suite is unaffected (last full run: P0-3, 1056 passed).
+- Lessons / gotchas for future agents:
+  - The worst bugs here are *silent*: unknown `--id` exports the whole design (H1); out-of-range values are clamped by the engine (`row_spacing -1` → 0.1 mm, 2.5× density, H3); broken satins export with exit 0 (H4). Always decode the output file and compare to a known answer.
+  - SPEC.md §2.9 promises `validate static` range checks; they don't exist. Don't trust SPEC as a description of behavior without trying it.
+  - **Correction to my P0-2 entry:** the `.xz` font files are *not* a second cause of P1-9 — `lettering.py` reads them (`_read_maybe_xz`); only the folder-layout lookup is wrong.
+  - `preview stats` counts are right (they match the CSV plan); a surprising 4760 during probing came from my own `-1` row-spacing test, not a stats bug.
+- Follow-up tasks added to ROADMAP: P1-11 (JSON errors for Click usage errors), P1-12 (README: libwayland-server0), P1-13 (Needs Ruky: relative paths), P1-14 (Needs Ruky: enable CI). Recommended P1-6 top 3: H1 unknown ids, H3 range checks, H4 engine warnings at export.
+- Needs Ruky to test on a machine?: no. Needs Ruky to read AUDIT.md for the P0-6 gate.
