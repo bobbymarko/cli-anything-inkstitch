@@ -126,3 +126,17 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
   - To test whether an old PR's fix is still needed, run its tests against both our main and the PR's base — a test that fails on the base and passes on main means "already fixed".
 - Follow-up tasks added to ROADMAP: none yet — proposed P1-1a (merge #19) and P1-1b (port #26's tests) are in UPSTREAM_PRS.md for Ruky to approve at P0-6; #27 is input for P1-10, #25 for P4-6.
 - Needs Ruky to test on a machine?: no. Needs Ruky's decisions at P0-6: approve #19 / #26-tests; #25 end style (can wait for P4-6); do you use Chroma `.rde` files (#6)?
+
+### P0-6 — Gate: Ruky's decisions
+- Date / agent: 2026-12-09 / recorded by Claude Code (cloud session 01TBisgkDngJeUEA18NxKjV6); decisions by Ruky
+- Branch / PR: `claude/inkstitch-cli-setup-99ou31` / PR #4
+- Status: done
+- Decisions (Ruky's words in brackets):
+  - Upstream PRs ["do what you think is best"] → as recommended in UPSTREAM_PRS.md: P1-1a merge #19; P1-1b port #26's tests only; #27 is input for P1-10; #57 skip.
+  - Chroma ["I will touch chroma in the future"] → keep `tools/rde_to_inkstitch.py` maintained; #6 (ODI) deferred, revisit only for other brands' native formats.
+  - P1-6 top 3 ["so far yes"] → P1-6a unknown ids (H1), P1-6b range checks (H3), P1-6c engine warnings at export (H4).
+  - P1-13 / P1-14 ["use best judgement"] → P1-13 relative paths approved (backward compatible). P1-14 stays with Ruky: only the repo owner can enable Actions; do it after P1-8 + new P1-15 so the first run is green.
+  - #25 slanted column ends ["wait"] → parked in P4-6; ask Ruky when it starts.
+- Found while deciding: CI pins Ink/Stitch source v3.2.2 vs the 3.3.0 binary (→ P1-15). The Actions settings API is blocked from this sandbox, so whether Actions is disabled was inferred from "workflow active, zero runs ever".
+- Follow-up tasks added to ROADMAP: P1-1a, P1-1b, P1-6a–c, P1-15; P1-13 un-gated; P1-14 now needs P1-8 + P1-15.
+- Phase 1 is open. Next task by the rules: P1-1a.

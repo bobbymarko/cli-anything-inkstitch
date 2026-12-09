@@ -22,24 +22,30 @@ Status key: `[ ]` open · `[~]` in progress · `[x]` done · `⚠` blocked
 - [x] **P0-3** Save baseline outputs (previews, stitch counts, color changes, trims, jumps) to `docs/evidence/baseline/`. *Needs: P0-2* — done by claude session_01TBisgkDngJeUEA18NxKjV6, branch claude/inkstitch-cli-setup-99ou31
 - [x] **P0-4** Write `docs/AUDIT.md`: how the pipeline works, bugs, crashes, CLI usability issues, code-quality issues, ranked by impact. No code changes. *Needs: P0-1* — done by claude session_01TBisgkDngJeUEA18NxKjV6, branch claude/inkstitch-cli-setup-99ou31
 - [x] **P0-5** Review the open pull requests on upstream bobbymarko/cli-anything-inkstitch; summarize each with a merge/skip recommendation in `docs/UPSTREAM_PRS.md`. *Needs: P0-1* — done by claude session_01TBisgkDngJeUEA18NxKjV6, branch claude/inkstitch-cli-setup-99ou31
-- [ ] **P0-6** ✅ **Gate (Needs Ruky):** Ruky reviews AUDIT.md and UPSTREAM_PRS.md and approves which PRs to merge and any reprioritization. *Needs: P0-3, P0-4, P0-5*
+- [x] **P0-6** ✅ **Gate (Needs Ruky):** Ruky reviews AUDIT.md and UPSTREAM_PRS.md and approves which PRs to merge and any reprioritization. *Needs: P0-3, P0-4, P0-5* — decided by Ruky 2026-12-09: upstream PRs as recommended (P1-1a/b); P1-6 top 3 = AUDIT H1/H3/H4; P1-13 approved; #6 deferred (Chroma will be used: keep the `.rde` converter maintained); #25 end style waits for P4-6. See AGENT_LOG P0-6.
 
 ## Phase 1 — Correctness fixes
 
-- [ ] **P1-1** Merge the upstream PRs Ruky approved, one PR per task entry (add sub-tasks P1-1a, P1-1b… as needed). *Needs: P0-6*
+- [ ] **P1-1** Merge the upstream PRs Ruky approved, one PR per task entry (add sub-tasks P1-1a, P1-1b… as needed). *Needs: P0-6* — done when P1-1a and P1-1b are done
+  - [ ] **P1-1a** Merge upstream #19 (editor: square pairing rungs for hand-edited satins). One conflict: combine both versions of the SPEC.md `gate` row. Add starting-point comments to its 2.5 mm / 20° numbers; before/after evidence on a hand-edited satin. See UPSTREAM_PRS.md. *Needs: P0-6*
+  - [ ] **P1-1b** Port upstream #26's two regression tests (`test_rung_at_a_small_kink_still_crosses_both_rails`, `test_simplified_kinked_satin_still_renders`, with its `_crossings` helper) into `tests/test_satin_simplify.py`; not its code — the bug is already fixed on main. *Needs: P0-6*
 - [ ] **P1-2** Audit every place the CLI calls Ink/Stitch; judge success from output content, not exit codes. Add tests for silent failures. *Needs: P0-6*
 - [ ] **P1-3** Verify fill pull compensation params (`pull_compensation_mm`, `pull_compensation_percent`) in the installed Ink/Stitch; expose them in the schema and replace any negative-`expand_mm` workarounds. *Needs: P0-6*
 - [ ] **P1-4** Measure density on the reference designs and resolve the conflicting density guidance in the digitization skill. *Needs: P0-3*
 - [ ] **P1-5** Verify trims and color changes survive export to DST, PES, and JEF by decoding each file. Fix or document any loss. *Needs: P0-3*
-- [ ] **P1-6** Fix the top 3 bugs from AUDIT.md (one sub-task each). *Needs: P0-6*
+- [ ] **P1-6** Fix the top 3 bugs from AUDIT.md (one sub-task each). *Needs: P0-6* — done when P1-6a–c are done
+  - [ ] **P1-6a** AUDIT H1: reject unknown `--id` values (export, preview generate/stats, anywhere ids reach the engine) with a UserError, as `params set` does. *Needs: P0-6*
+  - [ ] **P1-6b** AUDIT H3: range-check param values at `params set` and in `validate static` (SPEC §2.9 already promises it); use engine-side minimums where the engine clamps, citing the reader (e.g. `lib/elements/fill_stitch.py row_spacing`). Warn on legal-but-unusual values. *Needs: P0-6*
+  - [ ] **P1-6c** AUDIT H4: surface engine warnings at export (troubleshoot pass or the existing gate) in the export payload, without blocking. *Needs: P0-6*
 - [ ] **P1-7** ✅ **Gate:** Re-run reference designs; compare to baseline; record results. *Needs: P1-1 … P1-6*
 - [ ] **P1-8** `vtracer>=0.6` has no upper bound; vtracer 1.0.0 (current PyPI) removed `convert_image_to_svg_py`, so `trace/lineart.py` crashes on a fresh install (`tests/test_lineart.py::TestDigitizeLineartEndToEnd` fails). Either cap the pin `<1.0` or port to the 1.0 API (`convert_file`/`convert_bytes`) — dependency change, ask Ruky which. Found in P0-1. *Needs: P0-6*
 - [ ] **P1-9** `embroidery/lettering.py shipped_fonts_dir` only looks for the macOS layout (`Resources/fonts/src`); the Linux (and likely Windows) release ships fonts at `inkstitch/fonts/src`, so `font fonts` lists 0 of 140 shipped fonts and `font compose --font small_font` can't resolve them. Two `tests/test_lettering.py::TestShippedFonts` tests skip on Linux for this reason. Found in P0-1. *Needs: P0-6*
 - [ ] **P1-10** `tools text-to-satin` (DejaVu Sans Bold, 6 mm) sews a twisted, criss-crossing column in the lower bowl of "B" and a stray zigzag at the top of "r" — see `small_lettering` reference render. Diagnose and fix; the reference design is the regression check. Found in P0-2. *Needs: P0-6*
 - [ ] **P1-11** `--json` mode: Click usage errors (missing file for a `click.Path(exists=True)` option, missing required option) print plain usage text and exit 2, which SPEC reserves for project/SVG errors. Wrap them in the JSON error shape with exit 1 (AUDIT M4). *Needs: P0-6*
 - [ ] **P1-12** README install notes: the Ink/Stitch Linux binary needs `libwayland-server0` (AUDIT M7, P0-1 log). *Needs: P0-6*
-- [ ] **P1-13** **(Needs Ruky)** Accept relative paths (resolve against the working directory) instead of refusing them — backward compatible, but changes SPEC §2.1 (AUDIT M5). *Needs: P0-6*
-- [ ] **P1-14** **(Needs Ruky)** Enable GitHub Actions on the fork so `ci.yml` runs on PRs; no runs are recorded today (AUDIT M6). *Needs: P0-6*
+- [ ] **P1-13** Accept relative paths (resolve against the working directory) instead of refusing them — backward compatible; update SPEC §2.1 and the CLI skill (AUDIT M5). Approved by Ruky at P0-6. *Needs: P0-6*
+- [ ] **P1-14** **(Needs Ruky)** Enable GitHub Actions on the fork so `ci.yml` runs on PRs; no runs are recorded today (AUDIT M6). Agents can't change this setting. Ruky: on GitHub open the repo → **Actions** tab → "I understand my workflows, go ahead and enable them". Best done after P1-8 and P1-15 so the first run is green. *Needs: P1-8, P1-15*
+- [ ] **P1-15** CI checks out Ink/Stitch source **v3.2.2** for the schema extractor (`.github/workflows/ci.yml`), but the installed binary everywhere else is 3.3.0 — bump the pin to v3.3.0 so CI tests the schema we use. Found at P0-6. *Needs: P0-6*
 
 ## Phase 2 — Quality gates (so every later change is measurable)
 
@@ -68,7 +74,7 @@ Status key: `[ ]` open · `[~]` in progress · `[x]` done · `⚠` blocked
 - [ ] **P4-3** Decision logic for wide shapes: satin vs split satin vs fill, written into the skill and `element describe` suggestions. *Needs: P4-2*
 - [ ] **P4-4** Automatic rung generation (curvature-adaptive, perpendicular to local axis) with a preview for approval before conversion. *Needs: P3-7*
 - [ ] **P4-5** Short stitches on tight curves. *Needs: P4-1*
-- [ ] **P4-6** Stitch angle flow using guided fill / turning satin. *Needs: P4-4*
+- [ ] **P4-6** Stitch angle flow using guided fill / turning satin. Includes Ruky's decision on slanted column ends (upstream #25 `--end-style ease|path|engine`, see UPSTREAM_PRS.md) — ask him when this starts. *Needs: P4-4*
 - [ ] **P4-7** ✅ **Gate:** Before/after evidence on all reference designs. *Needs: P4-1 … P4-6*
 
 ## Phase 5 — Image input
