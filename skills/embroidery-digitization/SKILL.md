@@ -105,6 +105,30 @@ Auto-fill defaults to angle 0° (horizontal rows). This is rarely the best choic
 
 ## 4. Spacing and density
 
+### Two density numbers — don't mix them up
+
+"Density" is quoted two ways, and they differ by ~10×:
+
+- **Average** = penetrations ÷ stitched area (whole element). Depends mostly on stitch *type and width*, not on whether the design is too dense.
+- **Peak** = penetrations in the busiest 0.5 mm cell (`tools density-map`'s `peak_per_mm2`). Row turns and satin edges concentrate penetrations, so it is always far above the average.
+
+Measured on the reference designs at Ink/Stitch defaults plus their underlay (P1-4, `docs/evidence/P1-4/`). These designs are not over-stitched; they are what normal looks like:
+
+| Element (reference design) | Average /mm² | Peak /mm² (0.5 mm cell) |
+| --- | --- | --- |
+| Tatami fill, 0.25 mm rows, no underlay (37 mm square) | 1.6 | 24 |
+| Tatami fill + underlay (cap_logo disc, round_patch, 14 mm band) | 2.0–2.6 | 24–32 |
+| Small tatami fill, tight curves (six-petal) | 3.4 | 24 |
+| Satin 3–4 mm, 0.4 mm spacing + underlay (borders, snake) | 1.9–2.6 | 16–28 |
+| Satin 14 mm, plain (no split) | 0.6 | 12 |
+| Same band, engine split satin (7 mm) | 1.35 | 32 |
+| Satin lettering 4–6 mm cap height (~1 mm columns) | ~7.6 | 24 |
+
+How to read it:
+- **A satin's average rises as it narrows**: it puts the same penetrations per mm of length at any width, so a 1 mm letter stroke averages ~4× a 4 mm border. High average lettering is normal; it is not a reason to open up spacing.
+- **No `tools density-map` hotspot on any of these designs.** Its thresholds (warn 20, error 35 per mm², warnings only for regions ≥ 1 mm²) sit above single-layer peaks; a hotspot means real stacking (e.g. satin over satin over fill).
+- An old rule of thumb here ("stitch count / area 0.6–1.5, > 2.0 over-stitched") was wrong for Ink/Stitch: every fill above is at Ink/Stitch's own default spacing and measures > 2.0. Don't use it. (These designs haven't been test-sewn yet — P3-7 does; the density-map thresholds come from a sew-out that peaked at 32/mm² and stitched clean.)
+
 ### Row spacing (auto_fill)
 
 - **Default**: `row_spacing_mm = 0.25` (Ink/Stitch's default — dense, nearly opaque coverage with 40wt thread)
@@ -292,7 +316,7 @@ engine reads it from the SVG metadata rather than any project setting.
 
 You cannot have all three. Measured on a 55 mm crest:
 
-| collapse | trims | stitched-through links | density |
+| collapse | trims | stitched-through links | density (`density-map` peak) |
 | --- | --- | --- | --- |
 | 3.0 mm (default) | 13 | 46 | 32/mm², no hotspots |
 | 0.6 mm + trims | 40 | 19 (letters that genuinely touch) | 44/mm², 7 cells |
@@ -491,7 +515,7 @@ A: `_mm` is a fixed amount applied to every stitch regardless of width. `_percen
 A: Yes, almost always. Inkstitch handles `<text>` poorly (it's a TextTypeWarning in `validate run`). Convert text to paths in Inkscape (Path > Object to Path) before opening with this CLI. Or use Ink/Stitch's lettering extension first.
 
 **Q: How do I know if my design is "too dense"?**
-A: Use `preview stats --project $PROJ`. Heuristic: stitch count / area in mm² should be roughly 0.6–1.5 for most designs. > 2.0 is over-stitched (will damage fabric); < 0.4 is sparse (will show through).
+A: Don't judge it by one "stitches per mm²" average — see §4 "Two density numbers". Check the spacing params themselves (fills `row_spacing_mm`, satins `zigzag_spacing_mm`, §4), then run `tools density-map` and look at its `hotspots`: a flagged **region** means layers are stacking where they shouldn't. Its `peak_per_mm2` alone is not a problem below ~35 — a single default fill already peaks at 24–32.
 
 **Q: Why are my colors all wrong in the DST preview?**
 A: DST format doesn't store RGB — only color-stop indices. Whatever previewer you're using is assigning arbitrary palette colors. There's nothing to fix in the DST itself; three options:

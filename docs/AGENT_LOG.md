@@ -222,3 +222,20 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
   - Any non-zero fill pull comp adds ~row_spacing/2 per row end by itself (shape rebuild) — `0.01` is not "almost nothing", it's ~0.14 mm.
 - Follow-up tasks added to ROADMAP: none. (The bootstrap schema lacking these params is by design — CLAUDE.md rule 2 forbids hand-extending engine facts.)
 - Needs Ruky to test on a machine?: optional, worth doing when convenient — sew a tatami fill block butted against a satin border on cap twill with `pull_compensation_mm` 0 vs 0.15 and check whether the fill rows reach the border along the stitch direction. That gives the skill's starting number a real measurement.
+
+### P1-4 — Density guidance from measurement
+- Date / agent: 2026-12-09 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` (stacked on P1-3, not yet merged) / no PR
+- Status: done
+- What changed: docs only. `skills/embroidery-digitization/SKILL.md`: new §4 "Two density numbers" (average vs density-map peak, measured table by element type, how to read it); removed the "stitch count / area 0.6–1.5, > 2.0 over-stitched" rule (FAQ now points to spacing params + density-map hotspots); crest table's density column labelled as a density-map peak. `docs/evidence/P1-4/` (script, controls, results, area check picture).
+- How it was verified:
+  - Controls first: 37 mm tatami square area exact (1369 mm²), 1.62/mm² vs P0-1's 1.67; 30 × 4 mm satin 120 mm², 1.33/mm² vs ~1.25 estimated. Per-element renders sum to the baseline plan totals for all five designs.
+  - Results: tatami + underlay 2.0–2.6/mm² average; 3–4 mm satins 1.9–2.6; satin lettering ~7.6 (narrow columns); plain 14 mm satin 0.6. Peaks 24–32 everywhere, including a single-layer default fill; `tools density-map` found zero hotspots on all five.
+  - Looked at the lettering area polygons over the stitches before trusting the 7.6.
+  - No code changed; last full suite (P1-3) 1093 passed.
+- Lessons / gotchas for future agents:
+  - "Density" means two different numbers here — say which. Average depends on stitch type and width; peak depends on cell size (0.5 mm) and is always ~10× the average.
+  - A satin's average rises as it narrows (fixed penetrations per mm of length), so lettering always looks "dense" by average.
+  - The reference designs have not been test-sewn; the skill says so next to the table. The only sew-out evidence for thresholds is the celtic patch (peak 32, clean).
+- Follow-up tasks added to ROADMAP: none.
+- Needs Ruky to test on a machine?: optional — if any reference design gets sewn (P3-7 plans the cap one), note whether any area puckers or cuts; that would put a real limit next to these numbers.
