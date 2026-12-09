@@ -64,7 +64,7 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - How it was verified:
   - Looked at every whole-design render, then zoomed only on what looked wrong. Sizes match the drawn geometry (cap_logo 50.0 × 50.0 mm, round_patch 75.0 × 75.0 mm). Renders are byte-identical across two runs (md5 of every CSV/DST). Rebuild reproduces 4/5 fixtures byte-for-byte; `small_lettering` differs only in the random ids auto_satin assigns.
   - Plan stats (engine CSV): cap_logo 4874 st / 6 jumps / 3 trims / 2 color changes; small_lettering 1529 / 18 / 16 / 0; round_patch 9104 / 2 / 0 / 1; wide_shape 2627 / 3 / 0 / 2 (longest 14.01 mm = the plain satin, as designed); tight_curves 1668 / 2 / 0 / 1.
-  - Full suite: **1054 passed, 0 failed, 13 skipped, 2 xfailed** in 188 s (P0-1 setup, incl. the vtracer 0.6.15 workaround for P1-8). The 10 new tests are in that count; the skips are the same 13 as P0-1.
+  - Full suite: **1054 passed, 0 failed, 13 skipped, 2 xfailed** in 188 s (P0-1 setup, incl. the vtracer 0.6.15 workaround for P1-8). vs P0-1: +9 new tests, +1 the lineart test now passing on vtracer 0.6.15; the skips are the same 13 as P0-1.
   - No stitch output of the CLI changed, so no `docs/evidence/P0-2/` (P0-3 stores the baseline).
 - Lessons / gotchas for future agents:
   - **DST stats lie about long stitches.** DST caps a stitch at ~12.1 mm; pyembroidery writes each longer stitch as JUMP-to-midpoint + STITCH. wide_shape: plan 3 jumps / longest 14 mm, DST 360 "jumps" / longest 7 mm — same sewing. Measure the engine's decisions from the CSV export; use DST only for "what the machine file holds". Relevant to P1-5 and P2-1.
