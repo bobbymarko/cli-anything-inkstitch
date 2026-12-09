@@ -239,3 +239,16 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
   - The reference designs have not been test-sewn; the skill says so next to the table. The only sew-out evidence for thresholds is the celtic patch (peak 32, clean).
 - Follow-up tasks added to ROADMAP: none.
 - Needs Ruky to test on a machine?: optional — if any reference design gets sewn (P3-7 plans the cap one), note whether any area puckers or cuts; that would put a real limit next to these numbers.
+
+### P1-5 — Trims and color changes through DST / PES / JEF
+- Date / agent: 2026-12-09 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` (stacked on P1-4, not yet merged) / no PR
+- Status: done — no loss found, so nothing to fix; documented and pinned
+- What changed: `tests/test_export_formats.py` (6 binary-backed tests on cap_logo: every planned trim/color change present in DST, PES, JEF at the same sequence point; JEF trims are 3 zero-jumps in the bytes; the default JEF reader's misreport pinned). `docs/evidence/P1-5/` (script, results, README). CLI skill export row: format notes + how to decode JEF. ROADMAP P2-1: JEF reader settings note.
+- How it was verified: all five reference designs exported via the CLI to CSV/DST/PES/JEF and decoded; events matched by stitch index, not coordinates. Raw JEF byte count of `\x80\x02\x00\x00`×3 equals the plan's trim count (3, 16). Full suite **1099 passed, 0 failed, 13 skipped, 2 xfailed** (+6).
+- Lessons / gotchas for future agents:
+  - **Compare machine files by sequence position, not (x, y)**: PES uses its own origin; a coordinate match "lost" every PES event.
+  - **pyembroidery's default JEF reader is wrong for Ink/Stitch files**: it drops the 3-zero-jump trim code and calls every jump > 3 mm a trim (279 phantom trims on wide_shape). Read with `{"trims": True, "trim_at": 3, "trim_distance": None}`.
+  - PES adds a trim before each color change; all formats add one trim at small_lettering's untrimmed NY→EST travel.
+- Follow-up tasks added to ROADMAP: none new (note added to P2-1).
+- Needs Ruky to test on a machine?: **yes, when convenient** — sew `wide_shape` (the 14 mm plain satin) from DST and from JEF on your machine. Long stitches are stored as jump + stitch; if the machine is set to trim on long jumps it may cut the thread mid-satin. Tell us whether it did, and which machine/setting.

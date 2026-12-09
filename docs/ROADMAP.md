@@ -32,7 +32,7 @@ Status key: `[ ]` open · `[~]` in progress · `[x]` done · `⚠` blocked
 - [x] **P1-2** Audit every place the CLI calls Ink/Stitch; judge success from output content, not exit codes. Add tests for silent failures. *Needs: P0-6* — done by claude session_01TBisgpV3oh4rCq2wWo73Z4, branch claude/eshu-ruky-cli-setup-9c4pes
 - [x] **P1-3** Verify fill pull compensation params (`pull_compensation_mm`, `pull_compensation_percent`) in the installed Ink/Stitch; expose them in the schema and replace any negative-`expand_mm` workarounds. *Needs: P0-6* — done by claude session_01TBisgpV3oh4rCq2wWo73Z4, branch claude/eshu-ruky-cli-setup-9c4pes
 - [x] **P1-4** Measure density on the reference designs and resolve the conflicting density guidance in the digitization skill. *Needs: P0-3* — done by claude session_01TBisgpV3oh4rCq2wWo73Z4, branch claude/eshu-ruky-cli-setup-9c4pes
-- [~] **P1-5** Verify trims and color changes survive export to DST, PES, and JEF by decoding each file. Fix or document any loss. *Needs: P0-3* — claimed by claude session_01TBisgpV3oh4rCq2wWo73Z4, branch claude/eshu-ruky-cli-setup-9c4pes
+- [x] **P1-5** Verify trims and color changes survive export to DST, PES, and JEF by decoding each file. Fix or document any loss. *Needs: P0-3* — done by claude session_01TBisgpV3oh4rCq2wWo73Z4, branch claude/eshu-ruky-cli-setup-9c4pes
 - [ ] **P1-6** Fix the top 3 bugs from AUDIT.md (one sub-task each). *Needs: P0-6* — done when P1-6a–c are done
   - [ ] **P1-6a** AUDIT H1: reject unknown `--id` values (export, preview generate/stats, anywhere ids reach the engine) with a UserError, as `params set` does. *Needs: P0-6*
   - [ ] **P1-6b** AUDIT H3: range-check param values at `params set` and in `validate static` (SPEC §2.9 already promises it); use engine-side minimums where the engine clamps, citing the reader (e.g. `lib/elements/fill_stitch.py row_spacing`). Warn on legal-but-unusual values. *Needs: P0-6*
@@ -52,7 +52,7 @@ Status key: `[ ]` open · `[~]` in progress · `[x]` done · `⚠` blocked
 
 ## Phase 2 — Quality gates (so every later change is measurable)
 
-- [ ] **P2-1** `validate decode`: decode an exported file and report stitch count, color changes, trims, jumps, longest stitch, bounding box. *Needs: P1-7*
+- [ ] **P2-1** `validate decode`: decode an exported file and report stitch count, color changes, trims, jumps, longest stitch, bounding box. Read JEF with `{"trims": True, "trim_at": 3, "trim_distance": None}` — the default reader misreports trims (P1-5). *Needs: P1-7*
 - [ ] **P2-2** `preview density`: density heat map (low/ok/high) over the design. *Needs: P1-7*
 - [ ] **P2-3** `validate lint`: physical-constraint checks (satin too narrow/wide, text too small, stitches too short/long, tiny objects, design exceeds hoop). *Needs: P1-7*
 - [ ] **P2-4** `tools cleanup` improvements: remove tiny/empty objects that cause thread breaks, with dry-run. *Needs: P2-3*
