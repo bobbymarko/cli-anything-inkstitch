@@ -20,7 +20,7 @@ Status key: `[ ]` open · `[~]` in progress · `[x]` done · `⚠` blocked
 - [x] **P0-1** Set up the dev environment, install Ink/Stitch, run the full test suite. Record versions and any failures in `AGENT_LOG.md`. *Needs: —* — done by claude session_01TBisgkDngJeUEA18NxKjV6, branch claude/inkstitch-cli-setup-99ou31
 - [x] **P0-2** Create the reference test designs (WHITEPAPER §6) in `tests/fixtures/reference/` and a script that renders previews + exports DST for all of them. *Needs: P0-1* — done by claude session_01TBisgkDngJeUEA18NxKjV6, branch claude/inkstitch-cli-setup-99ou31 (`tools/reference_designs.py`)
 - [x] **P0-3** Save baseline outputs (previews, stitch counts, color changes, trims, jumps) to `docs/evidence/baseline/`. *Needs: P0-2* — done by claude session_01TBisgkDngJeUEA18NxKjV6, branch claude/inkstitch-cli-setup-99ou31
-- [~] **P0-4** Write `docs/AUDIT.md`: how the pipeline works, bugs, crashes, CLI usability issues, code-quality issues, ranked by impact. No code changes. *Needs: P0-1* — claimed by claude session_01TBisgkDngJeUEA18NxKjV6, branch claude/inkstitch-cli-setup-99ou31
+- [x] **P0-4** Write `docs/AUDIT.md`: how the pipeline works, bugs, crashes, CLI usability issues, code-quality issues, ranked by impact. No code changes. *Needs: P0-1* — done by claude session_01TBisgkDngJeUEA18NxKjV6, branch claude/inkstitch-cli-setup-99ou31
 - [ ] **P0-5** Review the open pull requests on upstream bobbymarko/cli-anything-inkstitch; summarize each with a merge/skip recommendation in `docs/UPSTREAM_PRS.md`. *Needs: P0-1*
 - [ ] **P0-6** ✅ **Gate (Needs Ruky):** Ruky reviews AUDIT.md and UPSTREAM_PRS.md and approves which PRs to merge and any reprioritization. *Needs: P0-3, P0-4, P0-5*
 
@@ -36,6 +36,10 @@ Status key: `[ ]` open · `[~]` in progress · `[x]` done · `⚠` blocked
 - [ ] **P1-8** `vtracer>=0.6` has no upper bound; vtracer 1.0.0 (current PyPI) removed `convert_image_to_svg_py`, so `trace/lineart.py` crashes on a fresh install (`tests/test_lineart.py::TestDigitizeLineartEndToEnd` fails). Either cap the pin `<1.0` or port to the 1.0 API (`convert_file`/`convert_bytes`) — dependency change, ask Ruky which. Found in P0-1. *Needs: P0-6*
 - [ ] **P1-9** `embroidery/lettering.py shipped_fonts_dir` only looks for the macOS layout (`Resources/fonts/src`); the Linux (and likely Windows) release ships fonts at `inkstitch/fonts/src`, so `font fonts` lists 0 of 140 shipped fonts and `font compose --font small_font` can't resolve them. Two `tests/test_lettering.py::TestShippedFonts` tests skip on Linux for this reason. Found in P0-1. *Needs: P0-6*
 - [ ] **P1-10** `tools text-to-satin` (DejaVu Sans Bold, 6 mm) sews a twisted, criss-crossing column in the lower bowl of "B" and a stray zigzag at the top of "r" — see `small_lettering` reference render. Diagnose and fix; the reference design is the regression check. Found in P0-2. *Needs: P0-6*
+- [ ] **P1-11** `--json` mode: Click usage errors (missing file for a `click.Path(exists=True)` option, missing required option) print plain usage text and exit 2, which SPEC reserves for project/SVG errors. Wrap them in the JSON error shape with exit 1 (AUDIT M4). *Needs: P0-6*
+- [ ] **P1-12** README install notes: the Ink/Stitch Linux binary needs `libwayland-server0` (AUDIT M7, P0-1 log). *Needs: P0-6*
+- [ ] **P1-13** **(Needs Ruky)** Accept relative paths (resolve against the working directory) instead of refusing them — backward compatible, but changes SPEC §2.1 (AUDIT M5). *Needs: P0-6*
+- [ ] **P1-14** **(Needs Ruky)** Enable GitHub Actions on the fork so `ci.yml` runs on PRs; no runs are recorded today (AUDIT M6). *Needs: P0-6*
 
 ## Phase 2 — Quality gates (so every later change is measurable)
 
