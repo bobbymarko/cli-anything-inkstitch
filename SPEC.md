@@ -753,7 +753,7 @@ For extensions that *modify* the SVG in place (auto-satin, convert-to-satin, tro
 
 | Exception | Exit | When |
 |---|---|---|
-| `UserError` | 1 | Bad flag, unknown id, invalid stitch_type for geometry |
+| `UserError` | 1 | Bad flag, unknown id, invalid stitch_type for geometry. Every id given to `export`, `preview` or an engine `tools` command must exist in the SVG — Ink/Stitch would treat a missing one as no selection and act on the whole document — so all missing ids are named and nothing runs. |
 | `ProjectError` | 2 | Project JSON missing/corrupt, SVG parse fail, sha256 mismatch |
 | `BinaryError` | 3 | inkstitch binary not found, returns non-zero, times out |
 | `EngineOutputError` | 3 | binary exited 0 but its output is missing or wrong: empty machine file, not decodable / 0 stitches, zip missing a requested format, preview without a stitch plan, troubleshoot returned nothing. The message ends with the engine's own stderr text (`Ink/Stitch says: …`) — Ink/Stitch reports these failures with `inkex.errormsg` and still exits 0 (`inkstitch.py`, `lib/extensions/base.py no_elements_error`). Subclass of `BinaryError`. |

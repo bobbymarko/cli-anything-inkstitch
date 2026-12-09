@@ -252,3 +252,17 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
   - PES adds a trim before each color change; all formats add one trim at small_lettering's untrimmed NY→EST travel.
 - Follow-up tasks added to ROADMAP: none new (note added to P2-1).
 - Needs Ruky to test on a machine?: **yes, when convenient** — sew `wide_shape` (the 14 mm plain satin) from DST and from JEF on your machine. Long stitches are stored as jump + stitch; if the machine is set to trim on long jumps it may cut the thread mid-satin. Tell us whether it did, and which machine/setting.
+
+### P1-6a — Refuse unknown ids (AUDIT H1)
+- Date / agent: 2026-12-09 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` (stacked on P1-5, not yet merged) / no PR
+- Status: done
+- What changed: `commands/_helpers.py require_ids` (names every missing id, `UserError`, exit 1; empty list still = whole design), called before the engine in `export file`, `preview generate`, `preview stats` and `tools.run_tool_core` (every engine tool: auto-satin, auto-run, convert-to-satin, satin-to-stroke, flip-satin, fill-to-satin…). SPEC §4.7 and the CLI skill note it. `tests/test_unknown_ids.py` (11 tests).
+- Before (probed on wide_shape): `export file --id nope` → whole design (2627 st); `--id wide_fill --id nope` → nope silently dropped; `preview generate/stats` same; **`tools auto-satin --ids nope` re-routed the whole document (`changed: true`)**; other tools "no changes". Engine reason: `lib/extensions/base.py get_nodes` — no selection = every node.
+- Already fine and left alone: `params set --id`, `element *`, `commands attach`, `suggest-rungs`, `shapes-to-satin` refuse; `params set --ids` reports bad ids per element in its payload (documented bulk behavior).
+- How it was verified: probe before/after (all refuse after); tests patch the engine call to fail if reached and check the SVG is byte-identical; differential with the real binary: whole 2627 vs `--id wide_fill` 1473 stitches. On old code 10/11 tests fail. Full suite: 1109 passed + 1 flaky failure, then **1110 passed, 0 failed** on re-run.
+- Lessons / gotchas for future agents:
+  - Any engine call with ids: a missing id isn't an error to Ink/Stitch, it's "no selection" → whole document. For auto_satin/auto_run that means a full re-route.
+  - `git stash push -- <paths>` including an untracked file fails (stashes nothing) — check `git stash list` before assuming old code is checked out.
+- Follow-up tasks added to ROADMAP: P1-19 (flaky `test_dense_and_simplified_rails_stitch_the_same`).
+- Needs Ruky to test on a machine?: no.

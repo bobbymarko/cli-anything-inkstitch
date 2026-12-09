@@ -7,7 +7,7 @@ from pathlib import Path
 import click
 
 from cli_anything_inkstitch.binary import require, run_extension_full
-from cli_anything_inkstitch.commands._helpers import open_project
+from cli_anything_inkstitch.commands._helpers import open_project, require_ids
 from cli_anything_inkstitch.engine_output import check_machine_file, check_zip
 from cli_anything_inkstitch.errors import UserError
 from cli_anything_inkstitch.output import emit
@@ -55,6 +55,7 @@ def file_cmd(ctx, project_path, fmt, out, ids, require_gate):
         _require(get_project_path(ctx, project_path),
                  engine_binary=ctx.obj.get("binary_override"))
     with open_project(ctx, project_path) as (proj, _tree):
+        require_ids(_tree, ids)
         binary = require(ctx.obj.get("binary_override"), proj.session)
         stdout, stderr = run_extension_full(binary, "output", proj.svg_path,
                                             args={"format": fmt}, ids=list(ids),

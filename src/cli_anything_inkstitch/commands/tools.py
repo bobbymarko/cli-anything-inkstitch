@@ -8,7 +8,7 @@ import click
 from lxml import etree
 
 from cli_anything_inkstitch.binary import require, run_extension
-from cli_anything_inkstitch.commands._helpers import open_project
+from cli_anything_inkstitch.commands._helpers import open_project, require_ids
 from cli_anything_inkstitch.errors import UserError
 from cli_anything_inkstitch.history import document_replace, make_entry, push
 from cli_anything_inkstitch.output import emit
@@ -391,6 +391,7 @@ def run_tool_core(ctx, project_path, extension_name, ids, args, *,
         unit_scale_warning,
     )
     with open_project(ctx, project_path, mutate=False) as (proj, _tree):
+        require_ids(_tree, ids)          # a missing id = no selection = whole document
         binary = require(ctx.obj.get("binary_override"), proj.session)
         # snapshot for history BEFORE any pre-processing mutates the tree,
         # so undo restores the document exactly as it was

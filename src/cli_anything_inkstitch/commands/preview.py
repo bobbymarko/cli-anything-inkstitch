@@ -9,7 +9,7 @@ import click
 
 from cli_anything_inkstitch.binary import require, run_extension_full
 from cli_anything_inkstitch.engine_output import check_plan_svg
-from cli_anything_inkstitch.commands._helpers import open_project
+from cli_anything_inkstitch.commands._helpers import open_project, require_ids
 from cli_anything_inkstitch.errors import UserError
 from cli_anything_inkstitch.output import emit
 from cli_anything_inkstitch.project import require_absolute
@@ -91,6 +91,7 @@ def preview():
 def generate(ctx, project_path, out, ids, render_mode, needle_points, visual_commands, render_jumps, insensitive, raster, dpi):
     out = require_absolute(out, "out")
     with open_project(ctx, project_path) as (proj, _tree):
+        require_ids(_tree, ids)
         binary = require(ctx.obj.get("binary_override"), proj.session)
         args = {
             "render-mode": render_mode,
@@ -302,6 +303,7 @@ def stitch_sim(ctx, dst_path, out, img_width, img_height,
 def stats(ctx, project_path, ids, spm):
     """Run stitch_plan_preview and parse counts out of the generated SVG."""
     with open_project(ctx, project_path) as (proj, _tree):
+        require_ids(_tree, ids)
         binary = require(ctx.obj.get("binary_override"), proj.session)
         stdout, stderr = run_extension_full(binary, "stitch_plan_preview", proj.svg_path,
                                             args={"render-mode": "simple"},
