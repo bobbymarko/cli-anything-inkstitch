@@ -114,10 +114,15 @@ def test_render_wide_shape_split_satin_is_read_by_the_engine(tmp_path):
     assert stats["plan"]["stitches"] > 1000
     assert stats["plan"]["longest_stitch_mm"] == pytest.approx(14.0, abs=0.5)
     assert stats["plan"]["color_changes"] == 2
-    for f in ("wide_shape.dst", "wide_shape.csv", "wide_shape.plan.svg", "wide_shape.sim.png"):
+    kept = sorted(p.name for p in (tmp_path / "wide_shape").iterdir())
+    assert kept == sorted(f.format(n="wide_shape") for f in rd.OUTPUTS)   # no project/lock files
+    for f in kept:
         assert (tmp_path / "wide_shape" / f).stat().st_size > 0
 
-    proj = tmp_path / "wide_shape" / "wide_shape.json"
+    import shutil
+    svg, proj = tmp_path / "w.svg", tmp_path / "w.json"
+    shutil.copy(rd.FIXTURES / "wide_shape.svg", svg)
+    rd.cli("document", "open", "--svg", str(svg), "--project", str(proj))
     longest = {}
     for id_ in ("wide_satin", "wide_split"):
         out = tmp_path / f"{id_}.csv"
@@ -125,3 +130,32 @@ def test_render_wide_shape_split_satin_is_read_by_the_engine(tmp_path):
         longest[id_] = rd.decode(out)["longest_stitch_mm"]
     assert longest["wide_satin"] > 13.0
     assert longest["wide_split"] <= 7.5
+
+
+def test_normalize_ids_renumbers_generated_ids_and_their_references():
+    svg = ('<svg><path id="object7309"/><use id="use45" href="#object7309"/>'
+           '<g id="logo_fill" style="clip-path:url(#path12)"/><clipPath id="path12"/></svg>')
+    out = rd.normalize_ids(svg)
+    assert 'id="object-n1"' in out and 'href="#object-n1"' in out
+    assert 'id="path-n3"' in out and "url(#path-n3)" in out
+    assert 'id="logo_fill"' in out                  # fixture ids keep their names
+    assert rd.normalize_ids(out) == out             # idempotent
+    etree.fromstring(out)                            # still well-formed
+
+
+BASELINE = rd.REPO / "docs" / "evidence" / "baseline"
+
+
+@pytest.mark.skipif(not (BASELINE / "manifest.json").exists(), reason="no baseline recorded")
+def test_baseline_was_taken_from_the_current_fixtures():
+    """A fixture edit silently invalidates every comparison against the baseline.
+
+    If this fails: either revert the fixture, or re-record the baseline
+    (`render --out docs/evidence/baseline`) in its own commit and say why in
+    AGENT_LOG.md -- every later comparison then starts from the new one.
+    """
+    manifest = json.loads((BASELINE / "manifest.json").read_text())
+    assert set(manifest["fixtures"]) == set(rd.DESIGNS)
+    for name, digest in manifest["fixtures"].items():
+        assert rd.fixture_sha256(name) == digest, f"{name}.svg changed since the baseline"
+        assert (BASELINE / name / "stats.json").exists()

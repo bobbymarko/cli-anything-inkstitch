@@ -352,6 +352,71 @@ def decode(path: Path) -> dict:
     }
 
 
+def fixture_sha256(name: str) -> str:
+    import hashlib
+    return hashlib.sha256((FIXTURES / f"{name}.svg").read_bytes()).hexdigest()
+
+
+def environment() -> dict:
+    """What produced a render: a baseline is only comparable under the same versions."""
+    import pyembroidery
+    from cli_anything_inkstitch.binary import detect_binary_version, discover
+    try:
+        commit = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--short", "HEAD"],
+                                capture_output=True, text=True).stdout.strip() or None
+    except OSError:
+        commit = None
+    return {
+        "inkstitch_version": detect_binary_version(discover()),
+        "pyembroidery_version": getattr(pyembroidery, "__version__", None)
+        or _dist_version("pyembroidery"),
+        "cli_version": _dist_version("cli-anything-inkstitch"),
+        "cli_commit": commit,
+        "python": sys.version.split()[0],
+    }
+
+
+def _dist_version(dist: str):
+    from importlib.metadata import PackageNotFoundError, version
+    try:
+        return version(dist)
+    except PackageNotFoundError:
+        return None
+
+
+_GENERATED_ID = None
+
+
+def normalize_ids(svg_text: str) -> str:
+    """Renumber ids the engine/inkex generate at random (object7309, path123, use45...).
+
+    Without this the stitch-plan SVG differs on every run though the stitches are
+    identical, and before/after diffs drown in id noise. References (#id,
+    url(#id)) are rewritten with their targets. Ids from the fixture itself
+    keep their names unless they match the generated pattern.
+    """
+    import re
+    global _GENERATED_ID
+    if _GENERATED_ID is None:
+        _GENERATED_ID = re.compile(r'\bid="((?:object|path|use|g|text|title|tspan|defs|svg)\d+)"')
+    mapping = {}
+    for m in _GENERATED_ID.finditer(svg_text):
+        old = m.group(1)
+        if old not in mapping:
+            prefix = re.match(r"[a-z]+", old).group(0)
+            mapping[old] = f"{prefix}-n{len(mapping) + 1}"
+    if not mapping:
+        return svg_text
+    pat = re.compile(r'(?<=id=")(' + "|".join(map(re.escape, mapping)) + r')(?=")'
+                     r'|(?<=#)(' + "|".join(map(re.escape, mapping)) + r')(?=[")\s])')
+    return pat.sub(lambda m: mapping[m.group(1) or m.group(2)], svg_text)
+
+
+# Files `render` keeps per design. The project JSON and the copy of the fixture
+# stay in a temp dir: they hold absolute paths and add nothing to the evidence.
+OUTPUTS = ("{n}.dst", "{n}.csv", "{n}.plan.svg", "{n}.sim.png", "stats.json")
+
+
 def render(names, out: Path):
     out.mkdir(parents=True, exist_ok=True)
     summary = {}
@@ -363,21 +428,25 @@ def render(names, out: Path):
         if d.exists():
             shutil.rmtree(d)
         d.mkdir()
-        svg, proj = d / f"{name}.svg", d / f"{name}.json"
-        shutil.copy(src, svg)
-        cli("document", "open", "--svg", str(svg), "--project", str(proj))
-        dst, csv = d / f"{name}.dst", d / f"{name}.csv"
-        for f in (dst, csv):
-            cli("export", "file", "--project", str(proj), "--format", f.suffix[1:], "--out", str(f))
-            # Exit codes prove nothing (WHITEPAPER §3.2): check the file is there and decodes.
-            if not f.exists() or f.stat().st_size == 0:
-                raise SystemExit(f"{name}: export produced no {f.suffix}")
-        # Previews: the engine's stitch plan as SVG (real thread colors, vector),
-        # and the needle path as PNG. The PNG is drawn from the CSV, not the
-        # DST: the DST splits stitches over ~12 mm and stitch-sim draws those
-        # halves as dashed jumps, which made the plain 14 mm satin look like
-        # bare travel. (stitch-sim draws every thread in the first color.)
-        cli("preview", "generate", "--project", str(proj), "--out", str(d / f"{name}.plan.svg"))
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            svg, proj = td / f"{name}.svg", td / f"{name}.json"
+            shutil.copy(src, svg)
+            cli("document", "open", "--svg", str(svg), "--project", str(proj))
+            dst, csv = d / f"{name}.dst", d / f"{name}.csv"
+            for f in (dst, csv):
+                cli("export", "file", "--project", str(proj), "--format", f.suffix[1:], "--out", str(f))
+                # Exit codes prove nothing (WHITEPAPER §3.2): check the file is there and decodes.
+                if not f.exists() or f.stat().st_size == 0:
+                    raise SystemExit(f"{name}: export produced no {f.suffix}")
+            # Previews: the engine's stitch plan as SVG (real thread colors, vector),
+            # and the needle path as PNG. The PNG is drawn from the CSV, not the
+            # DST: the DST splits stitches over ~12 mm and stitch-sim draws those
+            # halves as dashed jumps, which made the plain 14 mm satin look like
+            # bare travel. (stitch-sim draws every thread in the first color.)
+            plan_svg = d / f"{name}.plan.svg"
+            cli("preview", "generate", "--project", str(proj), "--out", str(plan_svg))
+            plan_svg.write_text(normalize_ids(plan_svg.read_text()))
         cli("preview", "stitch-sim", "--dst", str(csv), "--out", str(d / f"{name}.sim.png"))
         stats = {"plan": decode(csv), "dst": decode(dst)}
         if stats["plan"]["stitches"] == 0:
@@ -387,7 +456,34 @@ def render(names, out: Path):
         for src_name, st in stats.items():
             print(f"{name:16s} {src_name:4s} " + "  ".join(f"{k}={v}" for k, v in st.items()))
     (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    manifest = {"environment": environment(),
+                "fixtures": {n: fixture_sha256(n) for n in names}}
+    (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    (out / "summary.md").write_text(summary_md(summary, manifest))
     print(f"wrote {out}")
+
+
+def summary_md(summary: dict, manifest: dict) -> str:
+    env = manifest["environment"]
+    lines = [
+        "# Reference design stats",
+        "",
+        f"Ink/Stitch {env['inkstitch_version']}, CLI {env['cli_version']} @ {env['cli_commit']}, "
+        f"pyembroidery {env['pyembroidery_version']}. Generated by `tools/reference_designs.py render`.",
+        "",
+        "**plan** = the engine's stitch plan (CSV export). **dst** = the machine file, where every",
+        "stitch over ~12.1 mm is stored as jump + stitch, so its jump count and longest stitch",
+        "are not the engine's (see `tests/fixtures/reference/README.md`).",
+        "",
+        "| design | source | stitches | jumps | trims | color changes | longest stitch mm | size mm |",
+        "|---|---|---:|---:|---:|---:|---:|---|",
+    ]
+    for name, by_src in summary.items():
+        for src, st in by_src.items():
+            lines.append(f"| {name} | {src} | {st['stitches']} | {st['jumps']} | {st['trims']} | "
+                         f"{st['color_changes']} | {st['longest_stitch_mm']} | "
+                         f"{st['width_mm']} × {st['height_mm']} |")
+    return "\n".join(lines) + "\n"
 
 
 def main(argv=None):
