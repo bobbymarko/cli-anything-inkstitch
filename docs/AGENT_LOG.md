@@ -161,3 +161,23 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
   - Evidence scripts must pass absolute paths to the CLI until P1-13 lands.
 - Follow-up tasks added to ROADMAP: none.
 - Needs Ruky to test on a machine?: optional — only matters if you hand-edit satins in the artifact editor. Drag/insert nodes on one side of a satin column, then check the stitch-plan overlay sews straight across instead of leaning; on fabric, a sewn edited column should look like an unedited one.
+
+### P1-1b — Port upstream #26's regression tests
+- Date / agent: 2026-12-09 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR (open one only when Ruky asks)
+- Status: done (P1-1 is now done too: P1-1a and P1-1b)
+- What changed: `tests/test_satin_simplify.py` only — `KINKED_D` (a routed Lora "H" stem with a 0.1 mm rail kink and the rung auto_satin synthesized on it), `_crossings` helper, `test_rung_at_a_small_kink_still_crosses_both_rails`, `test_simplified_kinked_satin_still_renders` (binary-backed). From upstream 97b4fb1; none of its code.
+- Adapted, not copied verbatim:
+  - #26's `_subpaths` parsed raw M/L numbers; main's `simplify_satin_d` refits rails as beziers (`C`), so the helper now flattens through `artifact/gate.py flatten_path`. Without that the test would read control points as rail points.
+  - #26 imported `_crossings` from `trace/satinize.py`, which main doesn't have; it lives in the test file, so the check is independent of the code under test.
+  - Skipped #26's third test (`test_rails_still_simplified_away_from_rungs`) — not in the task, and main's `test_dense_arc_rails_shed_most_nodes` asserts the same thing.
+- How it was verified:
+  - Both tests pass on main. On main the kinked satin passes through **unchanged** (6 → 6 nodes): the guard that keeps it is `_rung_crossings_kept` (falls back to the original `d` when any rung/rail crossing count changes).
+  - Mutation check: with `_rung_crossings_kept` forced to `True` (pytest plugin from the scratchpad, no source edit), the simplifier drops the kink node and **both tests fail** — the rung crosses a rail 0 times, and the engine returns an empty document (`XMLSyntaxError: Document is empty`), the exact upstream symptom. So the tests catch the bug on our code, not just on upstream's.
+  - Full suite: **1066 passed, 0 failed, 13 skipped, 2 xfailed** (+2).
+  - No stitch output changed (tests only), so no evidence folder or reference render.
+- Lessons / gotchas for future agents:
+  - When porting a test from an older branch, check the function it calls still returns the same shape of output (here: polylines → beziers). A test that parses the wrong format can pass for the wrong reason.
+  - To prove a regression test still bites after the fix moved, mutate the current guard from a throwaway pytest plugin (`PYTHONPATH=<dir> pytest -p <module>`) instead of editing the source.
+- Follow-up tasks added to ROADMAP: none.
+- Needs Ruky to test on a machine?: no — tests only.
