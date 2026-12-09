@@ -52,3 +52,45 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
     ```
 - Follow-up tasks added to ROADMAP: P1-8 (vtracer 1.0 breaks line-art tracing), P1-9 (shipped Ink/Stitch fonts not found on Linux/Windows).
 - Needs Ruky to test on a machine?: no — setup only, no stitch output changed. (Worth knowing: if your own machine is Linux or Windows, `font fonts` / shipped-font lettering likely doesn't work there either — P1-9.)
+
+### P0-2 — Reference test designs + render script
+- Date / agent: 2026-12-09 / Claude Code (cloud session 01TBisgkDngJeUEA18NxKjV6)
+- Branch / PR: `claude/inkstitch-cli-setup-99ou31` / no PR yet
+- Status: done
+- What changed:
+  - `tests/fixtures/reference/`: five px-unit, already-digitized SVGs per WHITEPAPER §6 — `cap_logo` (50 mm: tatami disc, 3 mm satin ring, 9 mm "CAPS" satin text), `small_lettering` (6 mm and 4 mm cap height), `round_patch` (75 mm, 4 mm satin border), `wide_shape` (14 mm band as plain satin / engine split satin / tatami), `tight_curves` (3.5 mm satin through 4 mm-radius turns; six-petal fill). README lists what each exercises.
+  - `tools/reference_designs.py`: `build` regenerates the fixtures through the public CLI (geometry here, every param via `params set` / `tools text-to-satin`); `render [--out DIR]` exports DST + CSV, the engine stitch-plan SVG, a needle-path PNG, and `stats.json` (stitches, jumps, trims, color changes, longest stitch, size), decoded from the files. ~30 s for all five.
+  - `tests/test_reference_designs.py`: fixture contract (px units, the params each design exists to test), a control pattern for the decoder (known 14 mm stitch: CSV keeps it, DST splits it), and a binary-backed differential test — the same band sews >13 mm stitches as plain satin and ≤7.5 mm with split satin.
+- How it was verified:
+  - Looked at every whole-design render, then zoomed only on what looked wrong. Sizes match the drawn geometry (cap_logo 50.0 × 50.0 mm, round_patch 75.0 × 75.0 mm). Renders are byte-identical across two runs (md5 of every CSV/DST). Rebuild reproduces 4/5 fixtures byte-for-byte; `small_lettering` differs only in the random ids auto_satin assigns.
+  - Plan stats (engine CSV): cap_logo 4874 st / 6 jumps / 3 trims / 2 color changes; small_lettering 1529 / 18 / 16 / 0; round_patch 9104 / 2 / 0 / 1; wide_shape 2627 / 3 / 0 / 2 (longest 14.01 mm = the plain satin, as designed); tight_curves 1668 / 2 / 0 / 1.
+  - Full suite: **1054 passed, 0 failed, 13 skipped, 2 xfailed** in 188 s (P0-1 setup, incl. the vtracer 0.6.15 workaround for P1-8). vs P0-1: +9 new tests, +1 the lineart test now passing on vtracer 0.6.15; the skips are the same 13 as P0-1.
+  - No stitch output of the CLI changed, so no `docs/evidence/P0-2/` (P0-3 stores the baseline).
+- Lessons / gotchas for future agents:
+  - **DST stats lie about long stitches.** DST caps a stitch at ~12.1 mm; pyembroidery writes each longer stitch as JUMP-to-midpoint + STITCH. wide_shape: plan 3 jumps / longest 14 mm, DST 360 "jumps" / longest 7 mm — same sewing. Measure the engine's decisions from the CSV export; use DST only for "what the machine file holds". Relevant to P1-5 and P2-1.
+  - **Engine split satin doesn't split its zigzag underlay.** `max_stitch_length_mm=7` on a 14 mm satin still left 62 underlay stitches at 13.7 mm; `zigzag_underlay_max_stitch_length_mm` (read in `lib/elements/satin_column.py`) must be set too — text-to-satin already pairs them (`commands/tools.py` ~l.1207). For P4-2/P4-3; the digitization skill's "> 10 mm: don't satin" advice doesn't mention split satin at all (left for P4-3).
+  - `small_lettering` shows a real text-to-satin defect at 6 mm (twisted lower bowl of "B", stray zigzag on "r") — kept as is; it's what the reference is for.
+  - `preview stitch-sim` paints every thread in the first color; the stitch-plan SVG from `preview generate` has the real colors but needs Inkscape to rasterize (not installed).
+  - Small extra items for P0-4: `skills/cli-anything-inkstitch/SKILL.md` lists `text-to-satin` twice (two identical table rows); Ink/Stitch 3.3 ships fonts as `font.json.xz` / `*.svg.xz`, which may be a second cause of P1-9.
+- Follow-up tasks added to ROADMAP: P1-10 (text-to-satin twisted "B"/"r" at 6 mm), P2-7 (stitch-sim colors and DST long-stitch display).
+- Needs Ruky to test on a machine?: not yet — P3-7 is the planned test-stitch. Optional now: stitch `build/reference/wide_shape/wide_shape.dst` on scrap twill to see plain vs split satin vs fill at 14 mm side by side.
+
+### P0-3 — Baseline outputs
+- Date / agent: 2026-12-09 / Claude Code (cloud session 01TBisgkDngJeUEA18NxKjV6)
+- Branch / PR: `claude/inkstitch-cli-setup-99ou31` (stacked on P0-2, not yet merged) / no PR yet
+- Status: done
+- What changed:
+  - `docs/evidence/baseline/`: the five reference designs rendered at commit `aec56d5` with Ink/Stitch 3.3.0 — per design `.dst`, `.csv` (engine plan), `.plan.svg`, `.sim.png`, `stats.json`; plus `summary.md` (table), `summary.json`, `manifest.json` (versions + sha256 of each fixture), `README.md` (how to compare, known issues, when to re-record). 2.5 MB.
+  - `tools/reference_designs.py render`: project/lock/svg work files now go to a temp dir; writes `manifest.json` and `summary.md`; renumbers the random ids the engine puts in the stitch-plan SVG (`object7309` → `object-n1`, references rewritten) so renders are byte-identical.
+  - `tests/test_reference_designs.py`: `normalize_ids` unit test; `test_baseline_was_taken_from_the_current_fixtures` fails if a fixture changes without re-recording the baseline.
+- How it was verified:
+  - Two full renders compared file by file: all 27 output files byte-identical (manifest excluded — it carries the commit).
+  - Numbers identical to the P0-2 render (plan: cap_logo 4874/6/3/2, small_lettering 1529/18/16/0, round_patch 9104/2/0/1, wide_shape 2627/3/0/2, tight_curves 1668/2/0/1 — stitches/jumps/trims/color changes).
+  - Guard test fails when one color in `round_patch.svg` is changed by one digit (then restored).
+  - Full suite: **1056 passed, 0 failed, 13 skipped, 2 xfailed** in 199 s (+2 vs P0-2: the id-normalizing test and the baseline guard).
+- Lessons / gotchas for future agents:
+  - The stitch-plan SVG from `preview generate` gets fresh random ids every run (`object…`, `use…`); without renumbering, every comparison shows the whole file as changed.
+  - **For P1-5:** in `small_lettering` the engine's plan travels from "NY" to "EST" with an untrimmed jump, and the DST writer inserts a trim there on its own (plan 16 trims → DST 17, `sJs` → `sTJJJs`). So trim counts depend on the export format, not just the engine; check PES/JEF the same way.
+  - DST jump counts in the baseline (e.g. wide_shape 298) are mostly long stitches split by the format, not travel — use the `plan` row.
+- Follow-up tasks added to ROADMAP: none.
+- Needs Ruky to test on a machine?: no.
