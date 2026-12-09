@@ -283,7 +283,7 @@ The digitizing-artifact correction loop (see `docs/digitizing-artifact-spec.md`)
 | `reply` | Send a chat reply into the editor without polling |
 | `ask` | Ask the user a question IN the artifact chat with clickable answer buttons (`--text`, repeatable `--option`). Clicking an option sends it back through the normal feedback queue — follow with `poll`. RULE: any question arising from artifact work MUST go through `ask` (optionally mirrored in the agent's own app) — a decision prompt that renders only agent-side while the artifact sits at "working" reads as a hang to the user, who cannot see that a question exists. |
 | `status` | Send a transient progress line to the editor's working indicator ("recomputing the stitch plan…"). Send one before each substantial step while handling feedback — the human sees live narration instead of a static spinner. Not stored in chat. |
-| `gate` | Stitchability audit: desynced satin rungs, width limits, self-crossing rails, misplaced fill handles. Fix `errors` before handback; `warnings` are advisory. |
+| `gate` | Stitchability audit: desynced satin rungs, width limits, self-crossing rails, twist risk (rung-less satin whose rails differ in node count), misplaced fill handles. Fix `errors` before handback; `warnings` are advisory. An editor path edit that leaves a rung-less satin's rails at different node counts gets square pairing rungs added automatically (every 2.5 mm, rails untouched; the edit result reports `rungs_added`), so that twist risk clears without hand-drawn rungs. |
 | `end` | End the session (agent-initiated; a plain `open` can revive it) |
 | `stop` | Shut down the background artifact server |
 

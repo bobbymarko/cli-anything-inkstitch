@@ -237,10 +237,22 @@ def suggest_rungs(d: str, *, spacing: float = 30.0, turn_deg: float = 20.0,
 
 # ---------------------------------------------------------------- pairing rails of an edited satin
 
-PAIR_RUNG_STEP_MM = 2.5        # one rung per this much column length (14 on a 35 mm hand-edited band)
+# Starting points, not laws (WHITEPAPER §4.7) — tune by measuring, not by feel. Upstream #19 chose
+# them on a 40 x 4 mm synthetic column and one real 63/70-node band; P1-1a re-checked them on a
+# 4 mm arch (docs/evidence/P1-1a/), not yet on a sewn sample.
+PAIR_RUNG_STEP_MM = 2.5        # one rung per this much column length (14 on a 35 mm hand-edited band).
+                               # Rungs only fix the pairing; the engine interpolates between them, so
+                               # spacing barely matters on a gently curving column. Shorter keeps the
+                               # pairing tight on tighter curves at the cost of more subpaths to edit;
+                               # much longer lets a mismatch between two rungs lean the zigzag again.
 PAIR_RUNG_OVERSHOOT_MM = 0.3   # each rung end runs this far past its rail, so it surely crosses it
+                               # (the engine itself scales its synthesized rungs by 1.1 for the same
+                               # reason, lib/elements/satin_column.py _synthesize_rungs). Small enough
+                               # that a rung never reaches a neighbouring column's rail.
 PAIR_RUNG_SQUARE_DEG = 20.0    # a rung crosses each rail within this of square (and the rails run within
-                               # this of parallel there), or it isn't placed
+                               # this of parallel there), or it isn't placed. This is what leaves a
+                               # slanted or tapered end to the engine's own fan; raise it and rungs creep
+                               # onto end cuts, lower it and a tapering column (lettering) gets none.
 
 
 def pairing_rungs(rail_a, rail_b, units_per_mm: float, step_mm: float = PAIR_RUNG_STEP_MM,
