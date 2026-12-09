@@ -19,7 +19,7 @@ Status key: `[ ]` open · `[~]` in progress · `[x]` done · `⚠` blocked
 
 - [x] **P0-1** Set up the dev environment, install Ink/Stitch, run the full test suite. Record versions and any failures in `AGENT_LOG.md`. *Needs: —* — done by claude session_01TBisgkDngJeUEA18NxKjV6, branch claude/inkstitch-cli-setup-99ou31
 - [x] **P0-2** Create the reference test designs (WHITEPAPER §6) in `tests/fixtures/reference/` and a script that renders previews + exports DST for all of them. *Needs: P0-1* — done by claude session_01TBisgkDngJeUEA18NxKjV6, branch claude/inkstitch-cli-setup-99ou31 (`tools/reference_designs.py`)
-- [~] **P0-3** Save baseline outputs (previews, stitch counts, color changes, trims, jumps) to `docs/evidence/baseline/`. *Needs: P0-2* — claimed by claude session_01TBisgkDngJeUEA18NxKjV6, branch claude/inkstitch-cli-setup-99ou31
+- [x] **P0-3** Save baseline outputs (previews, stitch counts, color changes, trims, jumps) to `docs/evidence/baseline/`. *Needs: P0-2* — done by claude session_01TBisgkDngJeUEA18NxKjV6, branch claude/inkstitch-cli-setup-99ou31
 - [ ] **P0-4** Write `docs/AUDIT.md`: how the pipeline works, bugs, crashes, CLI usability issues, code-quality issues, ranked by impact. No code changes. *Needs: P0-1*
 - [ ] **P0-5** Review the open pull requests on upstream bobbymarko/cli-anything-inkstitch; summarize each with a merge/skip recommendation in `docs/UPSTREAM_PRS.md`. *Needs: P0-1*
 - [ ] **P0-6** ✅ **Gate (Needs Ruky):** Ruky reviews AUDIT.md and UPSTREAM_PRS.md and approves which PRs to merge and any reprioritization. *Needs: P0-3, P0-4, P0-5*

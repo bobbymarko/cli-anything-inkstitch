@@ -74,3 +74,23 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
   - Small extra items for P0-4: `skills/cli-anything-inkstitch/SKILL.md` lists `text-to-satin` twice (two identical table rows); Ink/Stitch 3.3 ships fonts as `font.json.xz` / `*.svg.xz`, which may be a second cause of P1-9.
 - Follow-up tasks added to ROADMAP: P1-10 (text-to-satin twisted "B"/"r" at 6 mm), P2-7 (stitch-sim colors and DST long-stitch display).
 - Needs Ruky to test on a machine?: not yet — P3-7 is the planned test-stitch. Optional now: stitch `build/reference/wide_shape/wide_shape.dst` on scrap twill to see plain vs split satin vs fill at 14 mm side by side.
+
+### P0-3 — Baseline outputs
+- Date / agent: 2026-12-09 / Claude Code (cloud session 01TBisgkDngJeUEA18NxKjV6)
+- Branch / PR: `claude/inkstitch-cli-setup-99ou31` (stacked on P0-2, not yet merged) / no PR yet
+- Status: done
+- What changed:
+  - `docs/evidence/baseline/`: the five reference designs rendered at commit `aec56d5` with Ink/Stitch 3.3.0 — per design `.dst`, `.csv` (engine plan), `.plan.svg`, `.sim.png`, `stats.json`; plus `summary.md` (table), `summary.json`, `manifest.json` (versions + sha256 of each fixture), `README.md` (how to compare, known issues, when to re-record). 2.5 MB.
+  - `tools/reference_designs.py render`: project/lock/svg work files now go to a temp dir; writes `manifest.json` and `summary.md`; renumbers the random ids the engine puts in the stitch-plan SVG (`object7309` → `object-n1`, references rewritten) so renders are byte-identical.
+  - `tests/test_reference_designs.py`: `normalize_ids` unit test; `test_baseline_was_taken_from_the_current_fixtures` fails if a fixture changes without re-recording the baseline.
+- How it was verified:
+  - Two full renders compared file by file: all 27 output files byte-identical (manifest excluded — it carries the commit).
+  - Numbers identical to the P0-2 render (plan: cap_logo 4874/6/3/2, small_lettering 1529/18/16/0, round_patch 9104/2/0/1, wide_shape 2627/3/0/2, tight_curves 1668/2/0/1 — stitches/jumps/trims/color changes).
+  - Guard test fails when one color in `round_patch.svg` is changed by one digit (then restored).
+  - Full suite: see result line below.
+- Lessons / gotchas for future agents:
+  - The stitch-plan SVG from `preview generate` gets fresh random ids every run (`object…`, `use…`); without renumbering, every comparison shows the whole file as changed.
+  - **For P1-5:** in `small_lettering` the engine's plan travels from "NY" to "EST" with an untrimmed jump, and the DST writer inserts a trim there on its own (plan 16 trims → DST 17, `sJs` → `sTJJJs`). So trim counts depend on the export format, not just the engine; check PES/JEF the same way.
+  - DST jump counts in the baseline (e.g. wide_shape 298) are mostly long stitches split by the format, not travel — use the `plan` row.
+- Follow-up tasks added to ROADMAP: none.
+- Needs Ruky to test on a machine?: no.
