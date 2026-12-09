@@ -205,3 +205,20 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
   - My probe script made a `work/` dir in the repo by using `$PWD` after a `cd`; keep probe output under the scratchpad with absolute paths.
 - Follow-up tasks added to ROADMAP: P1-16 (`zip --png-realistic` gives the wrong PNG), P1-17 (tools drop the engine's reason), P1-18 (gate fill-method check skipped silently on engine failure).
 - Needs Ruky to test on a machine?: no — no stitch output changed. You'll just see clearer errors: exporting a design with nothing stitchable now fails with Ink/Stitch's reason instead of producing an empty file.
+
+### P1-3 — Fill pull compensation
+- Date / agent: 2026-12-09 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` (stacked on P1-2, not yet merged) / no PR
+- Status: done
+- What changed:
+  - No CLI code: the mined 3.3 schema already has `pull_compensation_mm` / `_percent` on `auto_fill` (tatami) only, matching the engine's `select_items`; `params set` writes them (two-value `"a b"` kept) and refuses them on contour fill.
+  - `tests/test_differential_params.py::TestFillPullCompensation` (8 binary-backed tests): control is exactly the drawn 30 mm square; rows lengthen along the stitch angle only (0° → width, 90° → height); `"a b"` is per end; negative = identical plan to 0; percent scales with row length; `expand_mm` moves every side; contour fill ignores it.
+  - `skills/embroidery-digitization/SKILL.md` §6: removed "Ink/Stitch has no fill pull comp — use negative `expand_mm`"; added a table of the three params by what they move, the engine facts (tatami only, negatives clamped, the ~0.13 mm rebuild), and a starting point with its reasoning. Fabric-table heading now says satins **and tatami fills**.
+- No negative-`expand_mm` workaround existed in code; the `.rde` converter's positive `FILL_EXPAND_MM` closes gaps, which is the engine's intended use — kept.
+- How it was verified: engine readers `lib/elements/fill_stitch.py` (650–680), `lib/stitches/tatami_fill.py` (`adjust_shape_for_pull_compensation`, `apply_pull_compensation`); measurements + picture in `docs/evidence/P1-3/`; full suite **1093 passed, 0 failed, 13 skipped, 2 xfailed** (+8).
+- Lessons / gotchas for future agents:
+  - **A fresh container uses the bootstrap schema until `schema extract` runs** (it lacks fill pull comp and many params, and every payload carries `schema_warning`). Run `INKSTITCH_SOURCE=$PWD/inkstitch python -m cli_anything_inkstitch schema extract` after setup. Tests are unaffected (they extract into an isolated cache).
+  - Fill pull comp ≠ expand: pull comp moves row ends only (along the stitch direction); expand moves the whole outline. Don't swap one for the other.
+  - Any non-zero fill pull comp adds ~row_spacing/2 per row end by itself (shape rebuild) — `0.01` is not "almost nothing", it's ~0.14 mm.
+- Follow-up tasks added to ROADMAP: none. (The bootstrap schema lacking these params is by design — CLAUDE.md rule 2 forbids hand-extending engine facts.)
+- Needs Ruky to test on a machine?: optional, worth doing when convenient — sew a tatami fill block butted against a satin border on cap twill with `pull_compensation_mm` 0 vs 0.15 and check whether the fill rows reach the border along the stitch direction. That gives the skill's starting number a real measurement.

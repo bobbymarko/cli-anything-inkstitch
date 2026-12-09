@@ -167,7 +167,7 @@ Default underlay stitch length: `3 mm` (longer than the top stitches — underla
 
 When stitches enter and exit the fabric, they pull it together along the stitch line and push it outward perpendicular. Designs come out narrower (in satin) and shorter (in fill) than the SVG describes. Compensation expands the source path to counteract this.
 
-### Starting points by fabric (set as `--pull-compensation-mm` on satins, also affects fill border alignment)
+### Starting points by fabric (set as `--pull-compensation-mm` on satins and tatami fills)
 
 | Fabric                                | Starting pull comp (mm) | Notes                                   |
 | ---                                   | ---                     | ---                                     |
@@ -189,7 +189,20 @@ Even on stable fabric, wider satins need *more* comp because they have more pull
 
 ### Fill stitch and comp
 
-Fills push outward (perpendicular to the row direction) by ~0.1–0.3 mm depending on density and fabric. Inkstitch doesn't have a single "fill pull comp" param — instead, you may need to **inset the fill source path** by hand for high-density fills on stretchy fabric, OR use `expand_mm` (negative value) in fill_stitch params.
+A fill is pulled in **along its rows** (the shape comes out shorter in the stitch direction) and pushed out **across them**, by ~0.1–0.3 mm depending on density and fabric. Ink/Stitch 3.x has two separate tools for this — pick by direction:
+
+| Param (fill) | What it moves (measured on a 30 mm square, Ink/Stitch 3.3) | Use it for |
+| --- | --- | --- |
+| `pull_compensation_mm` | Lengthens **each row at both ends**, along the stitch angle only. Rows at angle 0 → wider, angle 90 → taller; the other direction doesn't grow. `"a b"` sets each end separately. | The pull-in along the rows — same idea as satin pull comp |
+| `pull_compensation_percent` | Same, as a % of each row's length (long rows get more). Adds to `_mm`. | Large fills where pull grows with row length |
+| `expand_mm` | Grows (or, negative, shrinks) the **whole outline on every side** before stitching. | Closing gaps where shapes meet (positive); pulling a fill in from an outline or against push-out (negative) |
+
+Engine facts to know (`lib/elements/fill_stitch.py`, `lib/stitches/tatami_fill.py`):
+- **Tatami fill only** (the default `auto_fill` / `tatami_fill`). Contour, guided, meander and other fills ignore it, and `params set` refuses it on them.
+- **Negative values are clamped to 0** — negative pull comp does nothing. Shrinking is `expand_mm`'s job.
+- Any non-zero value also rebuilds the shape from its rows, which pushes each row end out by about half a row spacing extra (~0.13 mm at 0.25 mm spacing). So `0.2` ends up as ~0.33 mm per end. Allow for it when picking numbers.
+
+Starting point (tune on a sew-out, it is not a rule): use the fabric table above at its **low end** for tatami fills, e.g. 0.1–0.15 mm on twill/cap fronts, since the rebuild already adds ~0.13 mm. Check the sew-out: if fill rows stop short of an outline or neighbour along the stitch direction, raise it; if they overrun across the rows, use a small negative `expand_mm` instead.
 
 ---
 
