@@ -34,7 +34,7 @@ Status key: `[ ]` open · `[~]` in progress · `[x]` done · `⚠` blocked
 - [x] **P1-4** Measure density on the reference designs and resolve the conflicting density guidance in the digitization skill. *Needs: P0-3* — done by claude session_01TBisgpV3oh4rCq2wWo73Z4, branch claude/eshu-ruky-cli-setup-9c4pes
 - [x] **P1-5** Verify trims and color changes survive export to DST, PES, and JEF by decoding each file. Fix or document any loss. *Needs: P0-3* — done by claude session_01TBisgpV3oh4rCq2wWo73Z4, branch claude/eshu-ruky-cli-setup-9c4pes
 - [ ] **P1-6** Fix the top 3 bugs from AUDIT.md (one sub-task each). *Needs: P0-6* — done when P1-6a–c are done
-  - [ ] **P1-6a** AUDIT H1: reject unknown `--id` values (export, preview generate/stats, anywhere ids reach the engine) with a UserError, as `params set` does. *Needs: P0-6*
+  - [~] **P1-6a** AUDIT H1: reject unknown `--id` values (export, preview generate/stats, anywhere ids reach the engine) with a UserError, as `params set` does. *Needs: P0-6* — claimed by claude session_01TBisgpV3oh4rCq2wWo73Z4, branch claude/eshu-ruky-cli-setup-9c4pes
   - [ ] **P1-6b** AUDIT H3: range-check param values at `params set` and in `validate static` (SPEC §2.9 already promises it); use engine-side minimums where the engine clamps, citing the reader (e.g. `lib/elements/fill_stitch.py row_spacing`). Warn on legal-but-unusual values. *Needs: P0-6*
   - [ ] **P1-6c** AUDIT H4: surface engine warnings at export (troubleshoot pass or the existing gate) in the export payload, without blocking. *Needs: P0-6*
 - [ ] **P1-7** ✅ **Gate:** Re-run reference designs; compare to baseline; record results. *Needs: P1-1 … P1-6*
