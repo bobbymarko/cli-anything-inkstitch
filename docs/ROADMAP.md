@@ -1,0 +1,114 @@
+# Roadmap & Checklist
+
+Read `WHITEPAPER.md` sections 1–4 before your first task.
+
+## How to use this file (multi-agent rules)
+
+1. **Pick one task.** Choose the first unchecked task whose `Needs` are all checked. Work phases in order; never start a phase until the previous phase's ✅ gate task is done.
+2. **Claim it.** Change `[ ]` to `[~]` and add `— claimed by <agent/session>, branch <name>`. Commit that change alone first so other agents see the claim.
+3. **Stay in your lane.** Only touch the files your task needs. If you discover other work, add it as a new unchecked task at the end of the right phase instead of doing it.
+4. **Finish it.** Meet the Definition of Done (WHITEPAPER §5), change `[~]` to `[x]`, and write an `AGENT_LOG.md` entry.
+5. **Stuck?** Change `[~]` back to `[ ]`, log what you tried in `AGENT_LOG.md`, and mark the task `⚠ blocked: <reason>`.
+6. **Needs Ruky** tasks require a human decision — stop and ask before proceeding.
+
+Status key: `[ ]` open · `[~]` in progress · `[x]` done · `⚠` blocked
+
+---
+
+## Phase 0 — Foundation (understand before changing)
+
+- [~] **P0-1** Set up the dev environment, install Ink/Stitch, run the full test suite. Record versions and any failures in `AGENT_LOG.md`. *Needs: —* — claimed by claude session_01TBisgkDngJeUEA18NxKjV6, branch claude/inkstitch-cli-setup-99ou31
+- [ ] **P0-2** Create the reference test designs (WHITEPAPER §6) in `tests/fixtures/reference/` and a script that renders previews + exports DST for all of them. *Needs: P0-1*
+- [ ] **P0-3** Save baseline outputs (previews, stitch counts, color changes, trims, jumps) to `docs/evidence/baseline/`. *Needs: P0-2*
+- [ ] **P0-4** Write `docs/AUDIT.md`: how the pipeline works, bugs, crashes, CLI usability issues, code-quality issues, ranked by impact. No code changes. *Needs: P0-1*
+- [ ] **P0-5** Review the open pull requests on upstream bobbymarko/cli-anything-inkstitch; summarize each with a merge/skip recommendation in `docs/UPSTREAM_PRS.md`. *Needs: P0-1*
+- [ ] **P0-6** ✅ **Gate (Needs Ruky):** Ruky reviews AUDIT.md and UPSTREAM_PRS.md and approves which PRs to merge and any reprioritization. *Needs: P0-3, P0-4, P0-5*
+
+## Phase 1 — Correctness fixes
+
+- [ ] **P1-1** Merge the upstream PRs Ruky approved, one PR per task entry (add sub-tasks P1-1a, P1-1b… as needed). *Needs: P0-6*
+- [ ] **P1-2** Audit every place the CLI calls Ink/Stitch; judge success from output content, not exit codes. Add tests for silent failures. *Needs: P0-6*
+- [ ] **P1-3** Verify fill pull compensation params (`pull_compensation_mm`, `pull_compensation_percent`) in the installed Ink/Stitch; expose them in the schema and replace any negative-`expand_mm` workarounds. *Needs: P0-6*
+- [ ] **P1-4** Measure density on the reference designs and resolve the conflicting density guidance in the digitization skill. *Needs: P0-3*
+- [ ] **P1-5** Verify trims and color changes survive export to DST, PES, and JEF by decoding each file. Fix or document any loss. *Needs: P0-3*
+- [ ] **P1-6** Fix the top 3 bugs from AUDIT.md (one sub-task each). *Needs: P0-6*
+- [ ] **P1-7** ✅ **Gate:** Re-run reference designs; compare to baseline; record results. *Needs: P1-1 … P1-6*
+
+## Phase 2 — Quality gates (so every later change is measurable)
+
+- [ ] **P2-1** `validate decode`: decode an exported file and report stitch count, color changes, trims, jumps, longest stitch, bounding box. *Needs: P1-7*
+- [ ] **P2-2** `preview density`: density heat map (low/ok/high) over the design. *Needs: P1-7*
+- [ ] **P2-3** `validate lint`: physical-constraint checks (satin too narrow/wide, text too small, stitches too short/long, tiny objects, design exceeds hoop). *Needs: P1-7*
+- [ ] **P2-4** `tools cleanup` improvements: remove tiny/empty objects that cause thread breaks, with dry-run. *Needs: P2-3*
+- [ ] **P2-5** Before/after comparison script that saves evidence to `docs/evidence/<TASK-ID>/`. *Needs: P2-1*
+- [ ] **P2-6** ✅ **Gate:** All Phase 2 tools documented in the CLI skill and used on reference designs. *Needs: P2-1 … P2-5*
+
+## Phase 3 — Cap digitizing (top priority feature)
+
+- [ ] **P3-1** Add cap context to `document set-context`: cap style (structured, unstructured, trucker, beanie), frame type. *Needs: P2-6*
+- [ ] **P3-2** Cap size check: warn when design exceeds cap limits or sits too close to the bill seam (tunable defaults). *Needs: P3-1*
+- [ ] **P3-3** `tools sequence --cap`: reorder elements bottom-up and center-out, respecting color grouping. *Needs: P3-1*
+- [ ] **P3-4** Cap presets: stronger underlay and pull compensation for structured fronts. *Needs: P3-1*
+- [ ] **P3-5** Small cap text rules: center-run underlay, minimum sizes, widening suggestions. *Needs: P3-4*
+- [ ] **P3-6** Write `skills/cap-digitizing/SKILL.md`. *Needs: P3-2 … P3-5*
+- [ ] **P3-7** ✅ **Gate (Needs Ruky):** Ruky test-stitches the cap reference design and reports results. *Needs: P3-6*
+
+## Phase 4 — Satin quality
+
+- [ ] **P4-1** Auto spacing: satin density adapts to column width. *Needs: P3-7*
+- [ ] **P4-2** Auto split for wide satins (randomized penetrations, tunable max length). Check Ink/Stitch's existing options first. *Needs: P3-7*
+- [ ] **P4-3** Decision logic for wide shapes: satin vs split satin vs fill, written into the skill and `element describe` suggestions. *Needs: P4-2*
+- [ ] **P4-4** Automatic rung generation (curvature-adaptive, perpendicular to local axis) with a preview for approval before conversion. *Needs: P3-7*
+- [ ] **P4-5** Short stitches on tight curves. *Needs: P4-1*
+- [ ] **P4-6** Stitch angle flow using guided fill / turning satin. *Needs: P4-4*
+- [ ] **P4-7** ✅ **Gate:** Before/after evidence on all reference designs. *Needs: P4-1 … P4-6*
+
+## Phase 5 — Image input
+
+- [ ] **P5-1** `document import-image`: PNG/JPG → color-reduced, traced SVG with smoothed curves. *Needs: P4-7*
+- [ ] **P5-2** Snap traced colors to a thread palette. *Needs: P5-1*
+- [ ] **P5-3** Simplify nodes and remove specks below stitchable size. *Needs: P5-1*
+- [ ] **P5-4** ✅ **Gate:** A PNG cap logo goes all the way to DST with lint passing. *Needs: P5-1 … P5-3*
+
+## Phase 6 — Personalization & customization
+
+- [ ] **P6-1** Batch lettering: one file per name from a CSV/text list, auto-fit to max width/height. *Needs: P5-4*
+- [ ] **P6-2** Font range warnings with better-fitting font suggestions. *Needs: P6-1*
+- [ ] **P6-3** Brand profiles (colors, fonts, defaults). *Needs: P5-4*
+- [ ] **P6-4** Named styles/templates (reusable parameter sets). *Needs: P6-3*
+- [ ] **P6-5** Colorways: multiple thread schemes per design, export each. *Needs: P6-3*
+- [ ] **P6-6** Resize with recalculation of density, underlay, and compensation. *Needs: P5-4*
+- [ ] **P6-7** Import own pre-digitized letters as a font with baseline/spacing alignment. *Needs: P6-2*
+- [ ] **P6-8** ✅ **Gate:** Make 5 personalized cap files from a name list. *Needs: P6-1 … P6-7*
+
+## Phase 7 — Fabric intelligence & production
+
+- [ ] **P7-1** Auto Fabric: fabric choice applies settings to every element and updates on resize. *Needs: P6-8*
+- [ ] **P7-2** Automatic overlaps where colors touch. *Needs: P6-8*
+- [ ] **P7-3** Automatic knockouts of hidden stitching. *Needs: P7-2*
+- [ ] **P7-4** Branching: auto-sequence with hidden travel runs to reduce trims (combine with cap sequencing). *Needs: P6-8*
+- [ ] **P7-5** Laydown stitch for towels, fleece, knits. *Needs: P7-1*
+- [ ] **P7-6** Production worksheet (PDF): threads, stitch count, size, frame, fabric, backing. *Needs: P6-8*
+- [ ] **P7-7** Realistic preview and cap-front mockup. *Needs: P6-8*
+- [ ] **P7-8** Multi-hoop splitting with alignment marks. *Needs: P6-8*
+- [ ] **P7-9** ✅ **Gate:** Evidence review on reference designs. *Needs: P7-1 … P7-8*
+
+## Phase 8 — Specialty techniques (one at a time)
+
+- [ ] **P8-1** 3D puff mode + `skills/3d-puff/SKILL.md`. *Needs: P7-9*
+- [ ] **P8-2** Appliqué conversion (placement, tack-down, cutting outline). *Needs: P7-9*
+- [ ] **P8-3** Expose gradient fill for color blends. *Needs: P7-9*
+- [ ] **P8-4** Raised satin for lettering. *Needs: P8-1*
+- [ ] **P8-5** Texture effects: carving/emboss splits, hand-stitch randomization. *Needs: P7-9*
+- [ ] **P8-6** Motif runs and fills. *Needs: P7-9*
+- [ ] **P8-7** Fishbone satin (community request). *Needs: P7-9*
+- [ ] **P8-8** Photo stitch (grayscale, then color). *Needs: P5-4*
+- [ ] **P8-9** Thread painting / layered blending. *Needs: P8-8*
+- [ ] **P8-10** Import DST/PES back into editable elements where possible. *Needs: P7-9*
+
+## Phase 9 — Agent integration & publishing
+
+- [ ] **P9-1** MCP server mode for the CLI. *Needs: P7-9*
+- [ ] **P9-2** Review GreerBK/InkStitchMCP and simpsoka/zigzag for ideas; log adoptable ones as new tasks (check licenses). *Needs: P2-6*
+- [ ] **P9-3** Polish and test all skills with skill-creator. *Needs: P8-1*
+- [ ] **P9-4** **(Needs Ruky)** Publish skills and package release. *Needs: P9-1, P9-3*
