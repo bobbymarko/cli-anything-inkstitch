@@ -140,3 +140,24 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Found while deciding: CI pins Ink/Stitch source v3.2.2 vs the 3.3.0 binary (→ P1-15). The Actions settings API is blocked from this sandbox, so whether Actions is disabled was inferred from "workflow active, zero runs ever".
 - Follow-up tasks added to ROADMAP: P1-1a, P1-1b, P1-6a–c, P1-15; P1-13 un-gated; P1-14 now needs P1-8 + P1-15.
 - Phase 1 is open. Next task by the rules: P1-1a.
+
+### P1-1a — Merge upstream #19 (square pairing rungs for hand-edited satins)
+- Date / agent: 2026-12-09 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR (open one only when Ruky asks)
+- Status: done
+- What changed:
+  - Merged upstream PR #19 (b02881a) unchanged as a merge commit: `trace/rungs.py pairing_rungs` / `pair_unpaired_rails`, `artifact/gate.py rail_node_count`, editor `set_path` adds rungs to rung-less satins with unequal rail node counts (result carries `rungs_added`), `tests/test_pair_rungs.py` (8 tests, incl. a binary-backed differential one).
+  - SPEC.md conflict: kept our `gate` row (`--engine` text) and inserted #19's twist-risk explanation.
+  - Starting-point comments on `PAIR_RUNG_STEP_MM` 2.5, `PAIR_RUNG_OVERSHOOT_MM` 0.3, `PAIR_RUNG_SQUARE_DEG` 20 (what each trades off, where it came from).
+  - CLI skill: artifact `gate` row mentions twist risk and the automatic pairing rungs.
+- How it was verified:
+  - Engine readers #19 cites all exist in the 3.3.0 source: `lib/elements/satin_column.py` `rungs`, `_synthesize_rungs`, `rail_indices`, `TwoRungsWarning`.
+  - `docs/evidence/P1-1a/hand_edited/`: a 4 mm arch edited through `apply_edits` so its rails have 13 vs 7 nodes. Engine zigzag slant off square, median: **59.8° before → 4.3° after** (31 rungs added); unedited control 0.0°; a slanted-rung control reads its known 26.6°. Looked at the whole-design plots: before sweeps diagonally along the arch, after matches the control.
+  - Reference designs: all 26 rendered files byte-identical to the baseline (only the commit hash in summary.md differs) — expected, nothing there goes through the editor.
+  - Full suite: **1064 passed, 0 failed, 13 skipped, 2 xfailed** (+8 = #19's tests; same 13 skips as P0-3).
+- Lessons / gotchas for future agents:
+  - `pyproject.toml` sets `addopts = "-q"`, so `pytest tests/ -q` is `-qq` and prints **no summary line**. Run plain `pytest tests/` (or `-o addopts=""`) to see the counts.
+  - In a satin zigzag, half the stitches lean by one stitch spacing relative to the rungs (`atan(spacing/width)`, ~5.7° at 0.4 mm on 4 mm). A "slant" measurement must be read with that in mind — the square control's p90 is 5.5°, not 0°.
+  - Evidence scripts must pass absolute paths to the CLI until P1-13 lands.
+- Follow-up tasks added to ROADMAP: none.
+- Needs Ruky to test on a machine?: optional — only matters if you hand-edit satins in the artifact editor. Drag/insert nodes on one side of a satin column, then check the stitch-plan overlay sews straight across instead of leaning; on fabric, a sewn edited column should look like an unedited one.

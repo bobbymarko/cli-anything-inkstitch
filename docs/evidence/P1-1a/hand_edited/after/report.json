@@ -1,0 +1,29 @@
+{
+  "control_slanted": {
+    "stitches": 204,
+    "crossings": 194,
+    "slant_median_deg": 21.2,
+    "slant_p90_deg": 26.6,
+    "slant_max_deg": 26.6,
+    "rungs_added": 0,
+    "subpaths_in_d": 9
+  },
+  "control_square": {
+    "stitches": 422,
+    "crossings": 413,
+    "slant_median_deg": 0.0,
+    "slant_p90_deg": 5.5,
+    "slant_max_deg": 5.5,
+    "rungs_added": 0,
+    "subpaths_in_d": 2
+  },
+  "edited": {
+    "stitches": 424,
+    "crossings": 414,
+    "slant_median_deg": 4.3,
+    "slant_p90_deg": 10.0,
+    "slant_max_deg": 15.5,
+    "rungs_added": 31,
+    "subpaths_in_d": 33
+  }
+}
