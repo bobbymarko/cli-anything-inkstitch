@@ -112,6 +112,28 @@ def run_extension(
     capture_stdout: bool = False,
     timeout: float = 300,
 ) -> bytes | None:
+    """Run an extension; return its stdout (when capture_stdout) or None.
+
+    A non-zero exit raises BinaryError, but exit 0 is NOT success: the engine
+    exits 0 after printing errors to stderr (see engine_output.py). Callers
+    that hand the result to the user should use run_extension_full and an
+    engine_output check."""
+    return run_extension_full(binary, extension, svg_path, args=args, ids=ids,
+                              capture_stdout=capture_stdout, timeout=timeout)[0]
+
+
+def run_extension_full(
+    binary: str,
+    extension: str,
+    svg_path: str,
+    args: dict | None = None,
+    ids: list[str] | None = None,
+    capture_stdout: bool = False,
+    timeout: float = 300,
+) -> tuple[bytes | None, str]:
+    """run_extension, also returning the engine's stderr text on success -- where
+    Ink/Stitch puts the messages of failures it exits 0 on (inkstitch.py calls
+    inkex.errormsg, then sys.exit(0)). The warm engines return no stderr ('')."""
     # A warm Ink/Stitch (warm_worker.py, Ink/Stitch run from source and kept loaded) answers the read-only renders
     # without a new process: ~1.1-1.5 s of startup per call gone (Bob, 2026-11-21: the editor felt slow; measured
     # 6.4 s -> ~2.6 s per edit on the champ-back design). Any failure falls back to the binary below.
@@ -121,14 +143,14 @@ def run_extension(
     if remote and capture_stdout and extension in _WARM_EXTENSIONS:
         try:
             return _warm_call(remote, extension, args, ids, svg_path, timeout,
-                              token=os.environ.get("INKSTITCH_WARM_TOKEN", ""))
+                              token=os.environ.get("INKSTITCH_WARM_TOKEN", "")), ""
         except Exception as e:  # noqa: BLE001 - the local engine is the fallback
             import sys as _sys
             print(f"remote warm engine failed ({e}); trying local", file=_sys.stderr)
     sock = os.environ.get("INKSTITCH_WARM_SOCKET")
     if sock and capture_stdout and extension in _WARM_EXTENSIONS and os.path.exists(sock):
         try:
-            return _warm_call(sock, extension, args, ids, svg_path, timeout)
+            return _warm_call(sock, extension, args, ids, svg_path, timeout), ""
         except Exception as e:  # noqa: BLE001 - the binary is the fallback
             import sys as _sys
             print(f"warm engine failed ({e}); using the binary", file=_sys.stderr)
@@ -149,7 +171,7 @@ def run_extension(
         raise BinaryError(extension, 127, f"binary not executable: {binary}") from e
     if result.returncode != 0:
         raise BinaryError(extension, result.returncode, result.stderr.decode("utf-8", "replace"))
-    return result.stdout if capture_stdout else None
+    return (result.stdout if capture_stdout else None), result.stderr.decode("utf-8", "replace")
 
 _WARM_EXTENSIONS = {"stitch_plan_preview", "output", "editor_plan"}   # read-only: they print a result, never rewrite the SVG
 # (editor_plan exists only in the warm worker: plan SVG + machine commands from one stitch plan)

@@ -181,3 +181,27 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
   - To prove a regression test still bites after the fix moved, mutate the current guard from a throwaway pytest plugin (`PYTHONPATH=<dir> pytest -p <module>`) instead of editing the source.
 - Follow-up tasks added to ROADMAP: none.
 - Needs Ruky to test on a machine?: no — tests only.
+
+### P1-2 — Judge engine calls by output, not exit code
+- Date / agent: 2026-12-09 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` (stacked on P1-1b, not yet merged) / no PR
+- Status: done
+- What changed:
+  - New `engine_output.py`: `check_machine_file` (non-empty, decodes with pyembroidery, ≥1 stitch; write-only png/svg/txt just non-empty), `check_zip` (a file per requested format), `check_plan_svg` (`__inkstitch_stitch_plan__` present), `EngineOutputError` (subclass of `BinaryError`, exit 3) whose message ends with the engine's stderr ("Ink/Stitch says: …").
+  - `binary.py`: `run_extension_full` also returns stderr; `run_extension` unchanged for every existing caller.
+  - `export file` / `export zip` / `preview generate` / `preview stats`: checked before anything is written. `export file` payload gains `stitches` (decoded from the file); `export zip` gains `files`. `validate run`/`fix`: empty troubleshoot output is an error, not "ok".
+  - SPEC (exit codes, §2.11, preview, §4.7 `EngineOutputError`), CLI skill, CLAUDE.md layout updated. `tests/test_raster.py` fakes now return a real plan layer.
+- How it was verified:
+  - Engine source: `inkstitch.py` exits 0 after `errormsg` for `InkstitchException`/XMLSyntaxError; `base.py no_elements_error`; `output.py`/`zip.py`/`stitch_plan_preview.py` effects.
+  - Drove the CLI before and after on a nothing-stitchable SVG and a 37 mm square (table in `docs/evidence/P1-2/README.md`): 0-byte DST, SVG-saved-as-zip, empty zip, plan-less preview, 0-stitch stats all → exit 3 with the engine's reason, no file written; the square unchanged and decodes to 2281 stitches (the P0-1 known answer).
+  - `tests/test_engine_output.py` (19 tests: checks, faked-engine commands, binary-backed differential). On the old code all 10 command-level tests fail.
+  - Reference designs: 26/26 files byte-identical to baseline.
+  - Full suite: **1085 passed, 0 failed, 13 skipped, 2 xfailed** (+19).
+- Behaviour changes to know about: `preview stats` on a design with nothing stitchable now errors (exit 3) instead of returning 0 stitches; `export` no longer writes a file when the check fails. Exit code 3 and the JSON error shape are as before; the new `type` is `EngineOutputError`.
+- Lessons / gotchas for future agents:
+  - When nothing is stitchable, `zip` and `stitch_plan_preview` don't print nothing — inkex echoes **the input SVG**. A non-empty check isn't enough; check for what the result must contain.
+  - Click's test runner mixes stderr into `result.output`; in `--json` error tests read `result.stdout`.
+  - Many tests fake `tools_mod.run_extension` / `commands.*.run_extension` by name. Switching a call site to `run_extension_full` means moving those fakes (done here for preview; why tools was left for P1-17).
+  - My probe script made a `work/` dir in the repo by using `$PWD` after a `cd`; keep probe output under the scratchpad with absolute paths.
+- Follow-up tasks added to ROADMAP: P1-16 (`zip --png-realistic` gives the wrong PNG), P1-17 (tools drop the engine's reason), P1-18 (gate fill-method check skipped silently on engine failure).
+- Needs Ruky to test on a machine?: no — no stitch output changed. You'll just see clearer errors: exporting a design with nothing stitchable now fails with Ink/Stitch's reason instead of producing an empty file.

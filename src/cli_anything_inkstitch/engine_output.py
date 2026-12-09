@@ -1,0 +1,150 @@
+"""Judge an Ink/Stitch call by what it produced, not by its exit code (ROADMAP P1-2).
+
+The engine exits 0 on several failures (inkstitch/inkstitch.py, the
+non-debug branch around ``extension.run``): an ``InkstitchException`` or an
+unreadable SVG is reported with ``inkex.errormsg`` -- a message on stderr --
+and the process still ``sys.exit(0)``s. ``lib/extensions/base.py
+no_elements_error`` does the same when nothing in the document is stitchable,
+and then:
+
+* ``output`` (lib/extensions/output.py ``effect``) exits 0 with **empty
+  stdout** -- we used to write a 0-byte machine file and report success;
+* ``zip`` (lib/extensions/zip.py ``effect``) returns early, so inkex echoes
+  **the input SVG** to stdout -- we used to save that SVG as ``.zip``; with no
+  formats selected it writes an **empty zip** after ``errormsg``;
+* ``stitch_plan_preview`` likewise echoes the input SVG with no
+  ``__inkstitch_stitch_plan__`` layer.
+
+Each check below names what a good result must contain and raises
+``EngineOutputError`` (exit 3, like every engine failure) with the engine's
+own stderr message, so the caller sees *why* (e.g. "There are no objects in
+the entire document that Ink/Stitch knows how to work with.").
+"""
+
+from __future__ import annotations
+
+import io
+import os
+import tempfile
+import zipfile
+
+from lxml import etree
+
+from cli_anything_inkstitch.errors import BinaryError
+
+STITCH_PLAN_LAYER_ID = "__inkstitch_stitch_plan__"
+
+
+class EngineOutputError(BinaryError):
+    """The engine exited 0 but its output is missing or not what was asked for."""
+
+    error_type = "EngineOutputError"
+
+    def __init__(self, extension: str, problem: str, stderr: str = ""):
+        self.extension = extension
+        self.returncode = 0
+        self.stderr = stderr or ""
+        self.problem = problem
+        msg = f"inkstitch --extension={extension} exited 0 but {problem}"
+        engine_says = engine_message(stderr)
+        if engine_says:
+            msg += f". Ink/Stitch says: {engine_says}"
+        # skip BinaryError.__init__: its message format assumes a non-zero exit
+        Exception.__init__(self, msg)
+
+
+def engine_message(stderr: str | bytes | None, limit: int = 500) -> str:
+    """The engine's stderr as one readable line (errormsg text), or ''."""
+    if isinstance(stderr, bytes):
+        stderr = stderr.decode("utf-8", "replace")
+    text = " ".join(line.strip() for line in (stderr or "").splitlines() if line.strip())
+    return text[:limit]
+
+
+def _pyembroidery_reader(fmt: str):
+    """pyembroidery's reader for an extension, or None (png/svg/txt are write-only)."""
+    from pyembroidery.PyEmbroidery import supported_formats
+    for f in supported_formats():
+        if f.get("extension") == fmt.lower() and "reader" in f:
+            return f
+    return None
+
+
+def count_stitches(data: bytes, fmt: str) -> int | None:
+    """Stitch records in a machine file, decoded by pyembroidery; None if the
+    format has no reader. Raises ValueError if the bytes don't decode."""
+    if _pyembroidery_reader(fmt) is None:
+        return None
+    import pyembroidery as pe
+    fd, path = tempfile.mkstemp(suffix="." + fmt.lower())
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+        try:
+            pattern = pe.read(path)
+        except Exception as e:  # noqa: BLE001 - any reader failure means "doesn't decode"
+            raise ValueError(str(e) or type(e).__name__) from e
+    finally:
+        os.unlink(path)
+    if pattern is None:
+        raise ValueError("pyembroidery could not read it")
+    return sum(1 for _x, _y, c in pattern.stitches if (c & pe.COMMAND_MASK) == pe.STITCH)
+
+
+def check_machine_file(data: bytes | None, fmt: str, stderr: str = "",
+                       extension: str = "output") -> int | None:
+    """`output` result: non-empty and, where pyembroidery can read the format,
+    decodes with at least one stitch. Returns the stitch count (None when the
+    format is write-only, e.g. png/svg/txt)."""
+    if not data:
+        raise EngineOutputError(extension, f"wrote no {fmt} data", stderr)
+    try:
+        n = count_stitches(data, fmt)
+    except ValueError as e:
+        raise EngineOutputError(extension, f"its {fmt} output does not decode ({e})", stderr) from e
+    if n == 0:
+        raise EngineOutputError(extension, f"its {fmt} output has no stitches", stderr)
+    return n
+
+
+def check_zip(data: bytes | None, formats: list[str], stderr: str = "",
+              extension: str = "zip") -> list[str]:
+    """`zip` result: a zip archive holding a file for every requested format
+    (named by extension; the threadlist is ``*_threadlist.txt``,
+    lib/extensions/zip.py ``generate_output_files``). Returns the names."""
+    if not data:
+        raise EngineOutputError(extension, "wrote no zip data", stderr)
+    try:
+        names = zipfile.ZipFile(io.BytesIO(data)).namelist()
+    except zipfile.BadZipFile as e:
+        raise EngineOutputError(extension, "its output is not a zip archive", stderr) from e
+    if not names:
+        raise EngineOutputError(extension, "its zip archive is empty", stderr)
+    missing = []
+    for fmt in formats:
+        if fmt == "threadlist":
+            ok = any(n.endswith("_threadlist.txt") for n in names)
+        else:
+            ok = any(n.lower().endswith("." + fmt.lower()) for n in names)
+        if not ok:
+            missing.append(fmt)
+    if missing:
+        raise EngineOutputError(
+            extension, f"its zip archive has no {', '.join(missing)} file (has: {', '.join(names)})", stderr)
+    return names
+
+
+def check_plan_svg(data: bytes | None, stderr: str = "",
+                   extension: str = "stitch_plan_preview") -> etree._Element:
+    """`stitch_plan_preview` result: an SVG containing the stitch-plan layer
+    (lib/extensions/stitch_plan_preview.py ``effect`` adds
+    ``__inkstitch_stitch_plan__``). Returns the parsed root."""
+    if not data:
+        raise EngineOutputError(extension, "wrote no SVG", stderr)
+    try:
+        root = etree.fromstring(data)
+    except etree.XMLSyntaxError as e:
+        raise EngineOutputError(extension, f"its output is not SVG ({e})", stderr) from e
+    if root.find(f".//*[@id='{STITCH_PLAN_LAYER_ID}']") is None:
+        raise EngineOutputError(extension, "its output has no stitch plan", stderr)
+    return root

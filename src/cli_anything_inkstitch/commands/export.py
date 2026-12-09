@@ -6,8 +6,9 @@ from pathlib import Path
 
 import click
 
-from cli_anything_inkstitch.binary import require, run_extension
+from cli_anything_inkstitch.binary import require, run_extension_full
 from cli_anything_inkstitch.commands._helpers import open_project
+from cli_anything_inkstitch.engine_output import check_machine_file, check_zip
 from cli_anything_inkstitch.errors import UserError
 from cli_anything_inkstitch.output import emit
 from cli_anything_inkstitch.project import require_absolute
@@ -55,12 +56,18 @@ def file_cmd(ctx, project_path, fmt, out, ids, require_gate):
                  engine_binary=ctx.obj.get("binary_override"))
     with open_project(ctx, project_path) as (proj, _tree):
         binary = require(ctx.obj.get("binary_override"), proj.session)
-        stdout = run_extension(binary, "output", proj.svg_path,
-                                args={"format": fmt}, ids=list(ids),
-                                capture_stdout=True)
+        stdout, stderr = run_extension_full(binary, "output", proj.svg_path,
+                                            args={"format": fmt}, ids=list(ids),
+                                            capture_stdout=True)
+        # exit 0 proves nothing: an empty design exits 0 with no output
+        # (engine_output.py). Check before writing, so no bad file is left behind.
+        stitches = check_machine_file(stdout, fmt, stderr)
         Path(out).parent.mkdir(parents=True, exist_ok=True)
-        Path(out).write_bytes(stdout or b"")
-        emit(ctx, {"out": out, "format": fmt, "bytes": len(stdout or b"")})
+        Path(out).write_bytes(stdout)
+        result = {"out": out, "format": fmt, "bytes": len(stdout)}
+        if stitches is not None:
+            result["stitches"] = stitches     # decoded from the file just written
+        emit(ctx, result)
 
 
 @export.command("zip")
@@ -86,7 +93,14 @@ def zip_cmd(ctx, project_path, fmts, out, png_realistic, include_svg, threadlist
     args["y-spacing"] = str(y_spacing_mm)
     with open_project(ctx, project_path) as (proj, _tree):
         binary = require(ctx.obj.get("binary_override"), proj.session)
-        stdout = run_extension(binary, "zip", proj.svg_path, args=args, capture_stdout=True)
+        stdout, stderr = run_extension_full(binary, "zip", proj.svg_path, args=args,
+                                            capture_stdout=True)
+        # an empty design makes the engine echo the input SVG (exit 0); no
+        # formats makes an empty zip -- check the archive holds what was asked
+        requested = [k[len("format-"):] for k, v in args.items()
+                     if k.startswith("format-") and v == "true"]
+        files = check_zip(stdout, requested, stderr)
         Path(out).parent.mkdir(parents=True, exist_ok=True)
-        Path(out).write_bytes(stdout or b"")
-        emit(ctx, {"out": out, "formats": list(args.keys()), "bytes": len(stdout or b"")})
+        Path(out).write_bytes(stdout)
+        emit(ctx, {"out": out, "formats": list(args.keys()), "bytes": len(stdout),
+                   "files": files})

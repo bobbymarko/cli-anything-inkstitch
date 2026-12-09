@@ -134,9 +134,15 @@ def test_rasterize_zero_exit_but_no_png_errors(tmp_path, monkeypatch):
 
 # --- preview generate --raster -------------------------------------------
 
+# What stitch_plan_preview returns for a stitchable design: an SVG holding the
+# plan layer. A bare <svg/> is what the engine echoes when it stitched nothing,
+# which `preview generate` now refuses (P1-2, engine_output.check_plan_svg).
+PLAN_SVG = (b'<svg xmlns="http://www.w3.org/2000/svg">'
+            b'<g id="__inkstitch_stitch_plan__"/></svg>')
+
 def test_preview_generate_raster_invokes_rasterizer(workdir, project_path):
     runner, _svg = _open(workdir, project_path)
-    fake_preview_svg = b'<svg xmlns="http://www.w3.org/2000/svg"/>'
+    fake_preview_svg = PLAN_SVG
     out_svg = workdir / "preview.svg"
     out_png = workdir / "preview.png"
 
@@ -148,8 +154,8 @@ def test_preview_generate_raster_invokes_rasterizer(workdir, project_path):
 
     with patch("cli_anything_inkstitch.commands.preview.require",
                return_value="/fake/inkstitch"), \
-         patch("cli_anything_inkstitch.commands.preview.run_extension",
-               return_value=fake_preview_svg), \
+         patch("cli_anything_inkstitch.commands.preview.run_extension_full",
+               return_value=(fake_preview_svg, "")), \
          patch("cli_anything_inkstitch.inkscape.rasterize",
                side_effect=fake_rasterize):
         result = runner.invoke(
@@ -173,8 +179,8 @@ def test_preview_generate_without_raster_omits_png_fields(workdir, project_path)
     out_svg = workdir / "preview.svg"
     with patch("cli_anything_inkstitch.commands.preview.require",
                return_value="/fake/inkstitch"), \
-         patch("cli_anything_inkstitch.commands.preview.run_extension",
-               return_value=b'<svg xmlns="http://www.w3.org/2000/svg"/>'):
+         patch("cli_anything_inkstitch.commands.preview.run_extension_full",
+               return_value=(PLAN_SVG, "")):
         result = runner.invoke(
             root, ["--json", "preview", "generate",
                    "--project", project_path, "--out", str(out_svg)],
@@ -190,8 +196,8 @@ def test_preview_generate_raster_propagates_inkscape_missing(workdir, project_pa
     out_svg = workdir / "preview.svg"
     with patch("cli_anything_inkstitch.commands.preview.require",
                return_value="/fake/inkstitch"), \
-         patch("cli_anything_inkstitch.commands.preview.run_extension",
-               return_value=b'<svg xmlns="http://www.w3.org/2000/svg"/>'), \
+         patch("cli_anything_inkstitch.commands.preview.run_extension_full",
+               return_value=(PLAN_SVG, "")), \
          patch("cli_anything_inkstitch.inkscape.discover", return_value=None):
         result = runner.invoke(
             root, ["preview", "generate",

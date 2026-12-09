@@ -110,7 +110,12 @@ def run(ctx, project_path, strict, show_errors, show_warnings, show_type_warning
             args=extra_args or None,
             capture_stdout=True,
         )
-        parsed = parse_validation_layer(stdout or b"")
+        # troubleshoot always returns the document (a clean one simply has no
+        # __validation_layer__); empty stdout means it never ran, not "no issues"
+        if not stdout:
+            from cli_anything_inkstitch.engine_output import EngineOutputError
+            raise EngineOutputError("troubleshoot", "returned no document, so nothing was checked")
+        parsed = parse_validation_layer(stdout)
         ok = len(parsed["errors"]) == 0
         emit(ctx, {
             "ok": ok,
@@ -191,10 +196,12 @@ def fix(ctx, project_path, auto, strict):
             })
             return
 
-        before = parse_validation_layer(
-            run_extension(binary, "troubleshoot", proj.svg_path,
-                          capture_stdout=True) or b""
-        )
+        before_stdout = run_extension(binary, "troubleshoot", proj.svg_path,
+                                      capture_stdout=True)
+        if not before_stdout:            # see `validate run`: empty = never ran
+            from cli_anything_inkstitch.engine_output import EngineOutputError
+            raise EngineOutputError("troubleshoot", "returned no document, so nothing was checked")
+        before = parse_validation_layer(before_stdout)
         before_issues = before["issues"]
 
         auto_issues = [i for i in before_issues if i["name"] in AUTO_FIX_NAMES]

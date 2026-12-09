@@ -150,7 +150,7 @@ Bounded ring buffer, **max 50 entries**. Older entries dropped FIFO. Each entry 
 - Mandatory on every stateful command: `--project <abs-path>` (alias `-p`).
 - `--json` on every command → machine-readable JSON to stdout.
 - Without `--json` → human-readable text to stdout.
-- Exit codes: `0` success, `1` user error (bad flag, missing element id), `2` SVG/project error (unparseable, sha mismatch), `3` binary invocation error, `4` validation error (when `--strict` is set).
+- Exit codes: `0` success, `1` user error (bad flag, missing element id), `2` SVG/project error (unparseable, sha mismatch), `3` binary invocation error or engine output that fails its content check (`EngineOutputError`), `4` validation error (when `--strict` is set).
 - All error messages go to **stderr**; stdout stays clean for piping.
 - All file paths are **absolute**; relative paths return exit 1 with `error: path must be absolute: <path>`.
 - All commands that mutate write a history entry before returning. `--no-history` suppresses (used internally by `session redo`).
@@ -347,7 +347,7 @@ preview generate   --project <abs>  --out <abs.svg>  [--ids <id,id,…>]
 preview stats      --project <abs>  [--ids <id,id,…>]            # JSON: stitch count, jump count, color stops, est. time
 ```
 
-`preview generate` invokes `inkstitch --extension=stitch_plan_preview` and writes the resulting SVG (which contains the `__inkstitch_stitch_plan__` layer). `preview stats` runs the same extension to a temp file, then parses the layer to extract counts and color-change positions; returns:
+`preview generate` invokes `inkstitch --extension=stitch_plan_preview` and writes the resulting SVG (which contains the `__inkstitch_stitch_plan__` layer; output without that layer — what the engine echoes when nothing is stitchable — is refused with `EngineOutputError`, and `preview stats` refuses it too instead of reporting 0 stitches). `preview stats` runs the same extension to a temp file, then parses the layer to extract counts and color-change positions; returns:
 
 ```json
 {
@@ -377,7 +377,7 @@ export zip         --project <abs>  --formats <f1,f2,…>  --out <abs.zip>
                                     [--x-repeats <n>] [--y-spacing-mm <f>]
 ```
 
-`export file` invokes `inkstitch --extension=output --format=<fmt>`; `export zip` invokes `inkstitch --extension=zip --format-<fmt>=true …` for each requested format. Both stream the binary's stdout to `--out`.
+`export file` invokes `inkstitch --extension=output --format=<fmt>`; `export zip` invokes `inkstitch --extension=zip --format-<fmt>=true …` for each requested format. Both write the binary's stdout to `--out` **only after checking it** (the engine exits 0 on many failures, see §4.7): `export file` requires non-empty output that decodes with pyembroidery as `<fmt>` and has ≥1 stitch (formats pyembroidery can't read — png, svg, txt — only need to be non-empty) and adds the decoded `stitches` to its payload; `export zip` requires a zip archive holding a file for every requested format and lists them as `files`. A failed check writes nothing and raises `EngineOutputError`.
 
 `--format` accepts whatever `pyembroidery.EmbPattern.supported_formats()` returns as a writer: dst, pes, jef, vp3, exp, u01, pec, xxx, tbf, gcode, csv, json, svg, png, txt.
 
@@ -756,6 +756,7 @@ For extensions that *modify* the SVG in place (auto-satin, convert-to-satin, tro
 | `UserError` | 1 | Bad flag, unknown id, invalid stitch_type for geometry |
 | `ProjectError` | 2 | Project JSON missing/corrupt, SVG parse fail, sha256 mismatch |
 | `BinaryError` | 3 | inkstitch binary not found, returns non-zero, times out |
+| `EngineOutputError` | 3 | binary exited 0 but its output is missing or wrong: empty machine file, not decodable / 0 stitches, zip missing a requested format, preview without a stitch plan, troubleshoot returned nothing. The message ends with the engine's own stderr text (`Ink/Stitch says: …`) — Ink/Stitch reports these failures with `inkex.errormsg` and still exits 0 (`inkstitch.py`, `lib/extensions/base.py no_elements_error`). Subclass of `BinaryError`. |
 | `ValidationError` | 4 | Only raised under `--strict`; otherwise warnings go to stderr |
 
 All exceptions render as `error: <message>` on stderr; `--json` mode wraps them as `{"error": {"type": "...", "message": "..."}}` on stdout *and* still uses the exit code.

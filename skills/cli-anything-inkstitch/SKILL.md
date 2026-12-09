@@ -192,7 +192,7 @@ Generate a stitch-plan preview SVG and extract stitch-plan statistics.
 |---------|-------------|
 | `generate` | Render the stitch plan to an SVG file (`--render-mode simple\|realistic-300\|realistic-600\|realistic-vector`, `--needle-points`, `--visual-commands`, `--render-jumps`). Add `--raster --dpi 150` to also write a PNG via Inkscape showing what the *design* will look like (filled areas, not individual stitches). |
 | `stitch-sim` | **Primary QA tool.** Renders the actual needle path of any DST/PES file as a PNG — stitches as solid colored lines, jump stitches as dashed gray lines. No project file or Ink/Stitch binary required. Options: `--dst <file>`, `--out <png>`, `--thread-color <hex>`, `--width`, `--height`, `--show-jumps/--hide-jumps`. Run after every export to catch fill-direction problems, excessive jumps, and travel stitches before a physical test-sew. |
-| `stats` | Return JSON with stitch count, color stops, and estimated runtime |
+| `stats` | Return JSON with stitch count, color stops, and estimated runtime. A design with nothing stitchable is an `EngineOutputError` (exit 3), not a 0-stitch result. |
 | `rasterize` | Standalone SVG → PNG conversion via Inkscape (`--svg`, `--out`, `--dpi`). Useful for converting validation-layer SVGs or old previews into a visual. |
 
 
@@ -203,8 +203,8 @@ Produce machine-format embroidery files via the Ink/Stitch `output` and `zip` ex
 | Command | Description |
 |---------|-------------|
 | `formats` | List supported export formats (introspected from pyembroidery: dst, pes, jef, vp3, exp, u01, pec, xxx, tbf, gcode, csv, json, svg, png, txt) |
-| `file` | Export to a single file (`--format <fmt> --out <abs>`) |
-| `zip` | Export multiple formats together (`--formats dst,pes,jef --out <abs.zip>`); add `--png-realistic`, `--svg`, `--threadlist` for bonus contents |
+| `file` | Export to a single file (`--format <fmt> --out <abs>`). The output is decoded before it is written; the payload's `stitches` is the count read back from the file. If the engine produced nothing usable (e.g. no stitchable objects) it fails with `EngineOutputError` (exit 3) quoting Ink/Stitch's reason, and no file is written. |
+| `zip` | Export multiple formats together (`--formats dst,pes,jef --out <abs.zip>`); add `--png-realistic`, `--svg`, `--threadlist` for bonus contents. The archive is checked to hold every requested format (`files` in the payload), else `EngineOutputError`. |
 
 
 ### Schema
