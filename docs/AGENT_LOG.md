@@ -87,7 +87,7 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
   - Two full renders compared file by file: all 27 output files byte-identical (manifest excluded — it carries the commit).
   - Numbers identical to the P0-2 render (plan: cap_logo 4874/6/3/2, small_lettering 1529/18/16/0, round_patch 9104/2/0/1, wide_shape 2627/3/0/2, tight_curves 1668/2/0/1 — stitches/jumps/trims/color changes).
   - Guard test fails when one color in `round_patch.svg` is changed by one digit (then restored).
-  - Full suite: see result line below.
+  - Full suite: **1056 passed, 0 failed, 13 skipped, 2 xfailed** in 199 s (+2 vs P0-2: the id-normalizing test and the baseline guard).
 - Lessons / gotchas for future agents:
   - The stitch-plan SVG from `preview generate` gets fresh random ids every run (`object…`, `use…`); without renumbering, every comparison shows the whole file as changed.
   - **For P1-5:** in `small_lettering` the engine's plan travels from "NY" to "EST" with an untrimmed jump, and the DST writer inserts a trim there on its own (plan 16 trims → DST 17, `sJs` → `sTJJJs`). So trim counts depend on the export format, not just the engine; check PES/JEF the same way.
