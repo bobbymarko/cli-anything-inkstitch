@@ -31,7 +31,7 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
   - Engine source: `git clone --depth 1 --branch v3.3.0 https://github.com/inkstitch/inkstitch ./inkstitch` (gitignored). `schema extract` → schema-3.3.0.json, 19 stitch types, 145 params; matches the binary, so no `schema_warning`.
   - Inkscape: **not installed** (only needed for `--raster` previews / `preview rasterize`).
 - How it was verified:
-  - Full suite (`pytest tests/`, ~55 min wall clock in this container): **1044 passed, 1 failed, 13 skipped, 2 xfailed**.
+  - Full suite (`pytest tests/`): **1044 passed, 1 failed, 13 skipped, 2 xfailed**.
     - FAILED `tests/test_lineart.py::TestDigitizeLineartEndToEnd::test_raster_becomes_verified_routed_design` — `module 'vtracer' has no attribute 'convert_image_to_svg_py'`. vtracer 1.0.0 dropped that function; `pyproject.toml` pins only `vtracer>=0.6`. With `vtracer==0.6.15` all of `tests/test_lineart.py` passes. → P1-8.
     - SKIPPED: 5 BX font fixtures + 5 .rde corpus fixtures (licensed, gitignored — expected); 1 planner smoke test (`stitchpilot` not installed — expected, optional); 2 `TestShippedFonts` — **not expected**: binary is installed but `shipped_fonts_dir` only knows the macOS layout. → P1-9.
   - Engine smoke test (control with a known answer): a 140 px (= 37.04 mm) square, `document open` → `export file --format dst`, decoded with pyembroidery: 2281 stitches, 2 jumps, 0 trims, 0 color changes, bounds exactly ±18.5 mm (37 × 37 mm). Plotted the decoded stitches: a full tatami fill with underlay, no stray travel outside the shape.
