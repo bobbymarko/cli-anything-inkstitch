@@ -1,0 +1,1245 @@
+{
+  "generated_by": "cli-anything-inkstitch schema extract --write-clamp-table",
+  "inkstitch_version": "3.3.0",
+  "stitch_types": {
+    "auto_fill": {
+      "angle": {
+        "default": 0.0,
+        "gui_text": "Angle of lines of stitches",
+        "type": "float",
+        "unit": "deg",
+        "value_kind": "float"
+      },
+      "auto_fill": {
+        "default": true,
+        "type": "boolean"
+      },
+      "expand_mm": {
+        "default": 0.0,
+        "gui_text": "Expand",
+        "type": "float",
+        "unit": "mm",
+        "value_kind": "float"
+      },
+      "fill_underlay": {
+        "default": true,
+        "gui_text": "Underlay",
+        "type": "boolean",
+        "value_kind": "boolean"
+      },
+      "fill_underlay_angle": {
+        "default": "",
+        "gui_text": "Fill angle",
+        "type": "float",
+        "unit": "deg",
+        "value_kind": "string"
+      },
+      "fill_underlay_inset_mm": {
+        "default": 0.0,
+        "gui_text": "Inset",
+        "type": "float",
+        "unit": "mm",
+        "value_kind": "float"
+      },
+      "fill_underlay_max_stitch_length_mm": {
+        "default": 3.0,
+        "gui_text": "Max stitch length",
+        "type": "float",
+        "unit": "mm",
+        "value_kind": "float"
+      },
+      "fill_underlay_row_spacing_mm": {
+        "default": 1.5,
+        "gui_text": "Row spacing",
+        "type": "float",
+        "unit": "mm",
+        "value_kind": "float"
+      },
+      "max_stitch_length_mm": {
+        "default": 4.0,
+        "gui_text": "Maximum fill stitch length",
+        "type": "float",
+        "unit": "mm",
+        "value_kind": "float"
+      },
+      "row_spacing_mm": {
+        "default": 0.25,
+        "gui_text": "Spacing between rows",
+        "type": "float",
+        "unit": "mm",
+        "value_kind": "float"
+      },
+      "running_stitch_length_mm": {
+        "default": 2.5,
+        "gui_text": "Running stitch length",
+        "type": "float",
+        "unit": "mm",
+        "value_kind": "float"
+      },
+      "staggers": {
+        "default": 4,
+        "gui_text": "Stagger rows this many times before repeating",
+        "type": "int",
+        "value_kind": "float"
+      },
+      "stroke_first": {
+        "default": false,
+        "type": "boolean"
+      },
+      "ties": {
+        "default": "Both",
+        "enum": [
+          "Both",
+          "Before",
+          "After",
+          "Neither"
+        ],
+        "gui_text": "Allow lock stitches",
+        "options": [
+          "Both",
+          "Before",
+          "After",
+          "Neither"
+        ],
+        "type": "dropdown",
+        "value_kind": "int"
+      }
+    },
+    "bean_stitch": {
+      "bean_stitch_repeats": {
+        "default": 0,
+        "gui_text": "Bean stitch number of repeats",
+        "type": "str",
+        "value_kind": "multi_int"
+      },
+      "repeats": {
+        "default": 1,
+        "gui_text": "Repeats",
+        "type": "int",
+        "value_kind": "int"
+      },
+      "running_stitch_length_mm": {
+        "default": "2.5",
+        "gui_text": "Running stitch length",
+        "type": "string",
+        "unit": "mm",
+        "value_kind": "multi_float"
+      },
+      "stroke_method": {
+        "default": "running_stitch",
+        "enum": [
+          "running_stitch",
+          "ripple_stitch",
+          "zigzag_stitch",
+          "manual_stitch"
+        ],
+        "gui_text": "Method",
+        "option_labels": [
+          "Running Stitch / Bean Stitch",
+          "Ripple Stitch",
+          "ZigZag Stitch",
+          "Manual Stitch"
+        ],
+        "options": [
+          "running_stitch",
+          "ripple_stitch",
+          "zigzag_stitch",
+          "manual_stitch"
+        ],
+        "type": "combo",
+        "value_kind": "string"
+      }
+    },
+    "circular_fill": {
+      "clockwise": {
+        "default": true,
+        "type": "boolean"
+      },
+      "fill_method": {
+        "default": "tatami_fill",
+        "enum": [
+          "tatami_fill",
+          "circular_fill",
+          "contour_fill",
+          "cross_stitch",
+          "guided_fill",
+          "linear_gradient_fill",
+          "meander_fill",
+          "tartan_fill",
+          "legacy_fill"
+        ],
+        "gui_text": "Fill method",
+        "option_labels": [
+          "Tatami Fill",
+          "Circular Fill",
+          "Contour Fill",
+          "Cross Stitch",
+          "Guided Fill",
+          "Linear Gradient Fill",
+          "Meander Fill",
+          "Tartan Fill",
+          "Legacy Fill"
+        ],
+        "options": [
+          "tatami_fill",
+          "circular_fill",
+          "contour_fill",
+          "cross_stitch",
+          "guided_fill",
+          "linear_gradient_fill",
+          "meander_fill",
+          "tartan_fill",
+          "legacy_fill"
+        ],
+        "type": "combo",
+        "value_kind": "string"
+      },
+      "max_stitch_length_mm": {
+        "default": 3.0,
+        "type": "float"
+      },
+      "row_spacing_mm": {
+        "default": 0.25,
+        "gui_text": "Spacing between rows",
+        "type": "float",
+        "unit": "mm",
+        "value_kind": "float"
+      }
+    },
+    "contour_fill": {
+      "avoid_self_crossing": {
+        "default": false,
+        "gui_text": "Avoid self-crossing",
+        "type": "boolean",
+        "value_kind": "boolean"
+      },
+      "fill_method": {
+        "default": "tatami_fill",
+        "enum": [
+          "tatami_fill",
+          "circular_fill",
+          "contour_fill",
+          "cross_stitch",
+          "guided_fill",
+          "linear_gradient_fill",
+          "meander_fill",
+          "tartan_fill",
+          "legacy_fill"
+        ],
+        "gui_text": "Fill method",
+        "option_labels": [
+          "Tatami Fill",
+          "Circular Fill",
+          "Contour Fill",
+          "Cross Stitch",
+          "Guided Fill",
+          "Linear Gradient Fill",
+          "Meander Fill",
+          "Tartan Fill",
+          "Legacy Fill"
+        ],
+        "options": [
+          "tatami_fill",
+          "circular_fill",
+          "contour_fill",
+          "cross_stitch",
+          "guided_fill",
+          "linear_gradient_fill",
+          "meander_fill",
+          "tartan_fill",
+          "legacy_fill"
+        ],
+        "type": "combo",
+        "value_kind": "string"
+      },
+      "max_stitch_length_mm": {
+        "default": 4.0,
+        "gui_text": "Maximum fill stitch length",
+        "type": "float",
+        "unit": "mm",
+        "value_kind": "float"
+      },
+      "row_spacing_mm": {
+        "default": 0.25,
+        "gui_text": "Spacing between rows",
+        "type": "float",
+        "unit": "mm",
+        "value_kind": "float"
+      },
+      "smoothness_mm": {
+        "default": 0.0,
+        "gui_text": "Smoothness",
+        "type": "float",
+        "unit": "mm",
+        "value_kind": "float"
+      }
+    },
+    "cross_stitch": {
+      "cross_stitch_method": {
+        "default": "simple_cross",
+        "enum": [
+          "simple_cross",
+          "simple_cross_flipped",
+          "half_cross",
+          "half_cross_flipped",
+          "upright_cross",
+          "upright_cross_flipped",
+          "dense_upright_cross",
+          "dense_upright_cross_flipped",
+          "double_cross",
+          "double_cross_flipped",
+          "smyrna_cross",
+          "smyrna_cross_flipped"
+        ],
+        "gui_text": "Cross stitch method",
+        "option_labels": [
+          "Cross",
+          "Cross Flipped",
+          "Half Cross",
+          "Half Cross Flipped",
+          "Upright Cross",
+          "Upright Cross Flipped",
+          "Dense Upright Cross",
+          "Dense Upright Cross Flipped",
+          "Double Cross",
+          "Double Cross Flipped",
+          "Smyrna Cross",
+          "Smyrna Cross Flipped"
+        ],
+        "options": [
+          "simple_cross",
+          "simple_cross_flipped",
+          "half_cross",
+          "half_cross_flipped",
+          "upright_cross",
+          "upright_cross_flipped",
+          "dense_upright_cross",
+          "dense_upright_cross_flipped",
+          "double_cross",
+          "double_cross_flipped",
+          "smyrna_cross",
+          "smyrna_cross_flipped"
+        ],
+        "type": "combo",
+        "value_kind": "string"
+      },
+      "fill_coverage": {
+        "default": 50,
+        "gui_text": "Fill coverage",
+        "type": "int",
+        "unit": "%",
+        "value_kind": "int"
+      },
+      "fill_method": {
+        "default": "tatami_fill",
+        "enum": [
+          "tatami_fill",
+          "circular_fill",
+          "contour_fill",
+          "cross_stitch",
+          "guided_fill",
+          "linear_gradient_fill",
+          "meander_fill",
+          "tartan_fill",
+          "legacy_fill"
+        ],
+        "gui_text": "Fill method",
+        "option_labels": [
+          "Tatami Fill",
+          "Circular Fill",
+          "Contour Fill",
+          "Cross Stitch",
+          "Guided Fill",
+          "Linear Gradient Fill",
+          "Meander Fill",
+          "Tartan Fill",
+          "Legacy Fill"
+        ],
+        "options": [
+          "tatami_fill",
+          "circular_fill",
+          "contour_fill",
+          "cross_stitch",
+          "guided_fill",
+          "linear_gradient_fill",
+          "meander_fill",
+          "tartan_fill",
+          "legacy_fill"
+        ],
+        "type": "combo",
+        "value_kind": "string"
+      },
+      "max_cross_stitch_length_mm": {
+        "default": 11.0,
+        "gui_text": "Maximum stitch length",
+        "type": "float",
+        "unit": "mm",
+        "value_kind": "float"
+      },
+      "pattern_size_mm": {
+        "default": 3.0,
+        "gui_text": "Pattern size",
+        "type": "float",
+        "unit": "mm (x y)",
+        "value_kind": "multi_float"
+      }
+    },
+    "e_stitch": {
+      "pull_compensation_mm": {
+        "default": 0.0,
+        "gui_text": "Pull compensation",
+        "type": "float",
+        "unit": "mm (each side)",
+        "value_kind": "multi_float"
+      },
+      "satin_column": {
+        "default": true,
+        "gui_text": "Custom satin column",
+        "type": "boolean",
+        "value_kind": "boolean"
+      },
+      "satin_method": {
+        "default": "satin_column",
+        "enum": [
+          "satin_column",
+          "e_stitch",
+          "s_stitch",
+          "zigzag"
+        ],
+        "gui_text": "Method",
+        "option_labels": [
+          "Satin Column",
+          "\"E\" Stitch",
+          "\"S\" Stitch",
+          "Zig-zag"
+        ],
+        "options": [
+          "satin_column",
+          "e_stitch",
+          "s_stitch",
+          "zigzag"
+        ],
+        "type": "combo",
+        "value_kind": "string"
+      },
+      "zigzag_spacing_mm": {
+        "default": 0.4,
+        "gui_text": "Zig-zag spacing (peak-to-peak)",
+        "type": "float",
+        "unit": "mm/cycle",
+        "value_kind": "float"
+      }
+    },
+    "guided_fill": {
+      "fill_method": {
+        "default": "tatami_fill",
+        "enum": [
+          "tatami_fill",
+          "circular_fill",
+          "contour_fill",
+          "cross_stitch",
+          "guided_fill",
+          "linear_gradient_fill",
+          "meander_fill",
+          "tartan_fill",
+          "legacy_fill"
+        ],
+        "gui_text": "Fill method",
+        "option_labels": [
+          "Tatami Fill",
+          "Circular Fill",
+          "Contour Fill",
+          "Cross Stitch",
+          "Guided Fill",
+          "Linear Gradient Fill",
+          "Meander Fill",
+          "Tartan Fill",
+          "Legacy Fill"
+        ],
+        "options": [
+          "tatami_fill",
+          "circular_fill",
+          "contour_fill",
+          "cross_stitch",
+          "guided_fill",
+          "linear_gradient_fill",
+          "meander_fill",
+          "tartan_fill",
+          "legacy_fill"
+        ],
+        "type": "combo",
+        "value_kind": "string"
+      },
+      "guided_fill_strategy": {
+        "default": "Copy",
+        "enum": [
+          "Copy",
+          "Parallel Offset",
+          "Buffer"
+        ],
+        "gui_text": "Guided Fill Strategy",
+        "options": [
+          "Copy",
+          "Parallel Offset",
+          "Buffer"
+        ],
+        "type": "dropdown",
+        "value_kind": "int"
+      },
+      "max_stitch_length_mm": {
+        "default": 4.0,
+        "gui_text": "Maximum fill stitch length",
+        "type": "float",
+        "unit": "mm",
+        "value_kind": "float"
+      },
+      "row_spacing_mm": {
+        "default": 0.25,
+        "gui_text": "Spacing between rows",
+        "type": "float",
+        "unit": "mm",
+        "value_kind": "float"
+      }
+    },
+    "legacy_fill": {
+      "angle": {
+        "default": 0.0,
+        "gui_text": "Angle of lines of stitches",
+        "type": "float",
+        "unit": "deg",
+        "value_kind": "float"
+      },
+      "end_row_spacing_mm": {
+        "default": 0.25,
+        "gui_text": "End row spacing",
+        "type": "float",
+        "unit": "mm",
+        "value_kind": "float"
+      },
+      "fill_method": {
+        "default": "tatami_fill",
+        "enum": [
+          "tatami_fill",
+          "circular_fill",
+          "contour_fill",
+          "cross_stitch",
+          "guided_fill",
+          "linear_gradient_fill",
+          "meander_fill",
+          "tartan_fill",
+          "legacy_fill"
+        ],
+        "gui_text": "Fill method",
+        "option_labels": [
+          "Tatami Fill",
+          "Circular Fill",
+          "Contour Fill",
+          "Cross Stitch",
+          "Guided Fill",
+          "Linear Gradient Fill",
+          "Meander Fill",
+          "Tartan Fill",
+          "Legacy Fill"
+        ],
+        "options": [
+          "tatami_fill",
+          "circular_fill",
+          "contour_fill",
+          "cross_stitch",
+          "guided_fill",
+          "linear_gradient_fill",
+          "meander_fill",
+          "tartan_fill",
+          "legacy_fill"
+        ],
+        "type": "combo",
+        "value_kind": "string"
+      },
+      "flip": {
+        "default": false,
+        "gui_text": "Flip fill (start right-to-left)",
+        "type": "boolean",
+        "value_kind": "boolean"
+      },
+      "max_stitch_length_mm": {
+        "default": 4.0,
+        "gui_text": "Maximum fill stitch length",
+        "type": "float",
+        "unit": "mm",
+        "value_kind": "float"
+      },
+      "row_spacing_mm": {
+        "default": 0.25,
+        "gui_text": "Spacing between rows",
+        "type": "float",
+        "unit": "mm",
+        "value_kind": "float"
+      },
+      "staggers": {
+        "default": 4,
+        "gui_text": "Stagger rows this many times before repeating",
+        "type": "int",
+        "value_kind": "float"
+      }
+    },
+    "linear_gradient_fill": {
+      "fill_method": {
+        "default": "tatami_fill",
+        "enum": [
+          "tatami_fill",
+          "circular_fill",
+          "contour_fill",
+          "cross_stitch",
+          "guided_fill",
+          "linear_gradient_fill",
+          "meander_fill",
+          "tartan_fill",
+          "legacy_fill"
+        ],
+        "gui_text": "Fill method",
+        "option_labels": [
+          "Tatami Fill",
+          "Circular Fill",
+          "Contour Fill",
+          "Cross Stitch",
+          "Guided Fill",
+          "Linear Gradient Fill",
+          "Meander Fill",
+          "Tartan Fill",
+          "Legacy Fill"
+        ],
+        "options": [
+          "tatami_fill",
+          "circular_fill",
+          "contour_fill",
+          "cross_stitch",
+          "guided_fill",
+          "linear_gradient_fill",
+          "meander_fill",
+          "tartan_fill",
+          "legacy_fill"
+        ],
+        "type": "combo",
+        "value_kind": "string"
+      },
+      "max_stitch_length_mm": {
+        "default": 4.0,
+        "gui_text": "Maximum fill stitch length",
+        "type": "float",
+        "unit": "mm",
+        "value_kind": "float"
+      },
+      "row_spacing_mm": {
+        "default": 0.25,
+        "gui_text": "Spacing between rows",
+        "type": "float",
+        "unit": "mm",
+        "value_kind": "float"
+      }
+    },
+    "manual_stitch": {
+      "stroke_method": {
+        "default": "running_stitch",
+        "enum": [
+          "running_stitch",
+          "ripple_stitch",
+          "zigzag_stitch",
+          "manual_stitch"
+        ],
+        "gui_text": "Method",
+        "option_labels": [
+          "Running Stitch / Bean Stitch",
+          "Ripple Stitch",
+          "ZigZag Stitch",
+          "Manual Stitch"
+        ],
+        "options": [
+          "running_stitch",
+          "ripple_stitch",
+          "zigzag_stitch",
+          "manual_stitch"
+        ],
+        "type": "combo",
+        "value_kind": "string"
+      }
+    },
+    "meander_fill": {
+      "fill_method": {
+        "default": "tatami_fill",
+        "enum": [
+          "tatami_fill",
+          "circular_fill",
+          "contour_fill",
+          "cross_stitch",
+          "guided_fill",
+          "linear_gradient_fill",
+          "meander_fill",
+          "tartan_fill",
+          "legacy_fill"
+        ],
+        "gui_text": "Fill method",
+        "option_labels": [
+          "Tatami Fill",
+          "Circular Fill",
+          "Contour Fill",
+          "Cross Stitch",
+          "Guided Fill",
+          "Linear Gradient Fill",
+          "Meander Fill",
+          "Tartan Fill",
+          "Legacy Fill"
+        ],
+        "options": [
+          "tatami_fill",
+          "circular_fill",
+          "contour_fill",
+          "cross_stitch",
+          "guided_fill",
+          "linear_gradient_fill",
+          "meander_fill",
+          "tartan_fill",
+          "legacy_fill"
+        ],
+        "type": "combo",
+        "value_kind": "string"
+      },
+      "meander_angle": {
+        "default": 0.0,
+        "gui_text": "Meander pattern angle",
+        "type": "float",
+        "unit": "degrees",
+        "value_kind": "float"
+      },
+      "meander_pattern": {
+        "default": "N3-11a",
+        "enum": [
+          "N3-11a",
+          "N3-12",
+          "N3-16a",
+          "N3-17",
+          "N3-18",
+          "N3-18-modified",
+          "N3-20",
+          "N3-23b",
+          "N3-25c",
+          "N3-26b",
+          "N3-27",
+          "N3-30a",
+          "N3-51b",
+          "N3-57f-modified",
+          "N3-58b",
+          "N3-6",
+          "N3-7",
+          "N3-8a",
+          "N3-8a-modified",
+          "N3-8b",
+          "N4-13b",
+          "N4-13c",
+          "N4-13d",
+          "N4-13e",
+          "N4-13f",
+          "N4-16a",
+          "N4-19",
+          "N4-20",
+          "N4-21c",
+          "N4-22",
+          "N4-23a",
+          "N4-23c",
+          "N4-27",
+          "N4-29e",
+          "N4-29f",
+          "N4-31",
+          "N4-38",
+          "N4-42e",
+          "N4-44",
+          "N4-52",
+          "N4-54d",
+          "N4-5a",
+          "N4-5a-2",
+          "N4-82",
+          "N4-85d",
+          "N5-1e1",
+          "N5-1q2",
+          "N5-1t",
+          "N6-1",
+          "N6-2",
+          "N6-5b",
+          "N6-6a",
+          "N6-6c",
+          "NC5-11a",
+          "NC5-20a",
+          "P3-1",
+          "P3-12",
+          "P4-1",
+          "P4-10",
+          "P4-15",
+          "P4-19",
+          "P4-23",
+          "P4-24",
+          "P4-25",
+          "P4-43",
+          "P4-43-modified",
+          "P4-47",
+          "P5-10_11",
+          "P5-19",
+          "P5-23_24",
+          "P5-4",
+          "P6-6_11",
+          "diamond-square",
+          "hexagon",
+          "weird-one"
+        ],
+        "gui_text": "Meander Pattern",
+        "option_labels": [
+          "N3-11a",
+          "N3-12",
+          "N3-16a",
+          "N3-17",
+          "N3-18",
+          "N3-18-modified",
+          "N3-20",
+          "N3-23b",
+          "N3-25c",
+          "N3-26b",
+          "N3-27",
+          "N3-30a",
+          "N3-51b",
+          "N3-57f-modified",
+          "N3-58b",
+          "N3-6",
+          "N3-7",
+          "N3-8a",
+          "N3-8a-modified",
+          "N3-8b",
+          "N4-13b",
+          "N4-13c",
+          "N4-13d",
+          "N4-13e",
+          "N4-13f",
+          "N4-16a",
+          "N4-19",
+          "N4-20",
+          "N4-21c",
+          "N4-22",
+          "N4-23a",
+          "N4-23c",
+          "N4-27",
+          "N4-29e",
+          "N4-29f",
+          "N4-31",
+          "N4-38",
+          "N4-42e",
+          "N4-44",
+          "N4-52",
+          "N4-54d",
+          "N4-5a",
+          "N4-5a-2",
+          "N4-82",
+          "N4-85d",
+          "N5-1e1",
+          "N5-1q2",
+          "N5-1t",
+          "N6-1",
+          "N6-2",
+          "N6-5b",
+          "N6-6a",
+          "N6-6c",
+          "NC5-11a",
+          "NC5-20a",
+          "P3-1",
+          "P3-12",
+          "P4-1",
+          "P4-10",
+          "P4-15",
+          "P4-19",
+          "P4-23",
+          "P4-24",
+          "P4-25",
+          "P4-43",
+          "P4-43-modified",
+          "P4-47",
+          "P5-10_11",
+          "P5-19",
+          "P5-23_24",
+          "P5-4",
+          "P6-6_11",
+          "diamonds and squares",
+          "hexagonal lattice",
+          "weird one"
+        ],
+        "options": [
+          "N3-11a",
+          "N3-12",
+          "N3-16a",
+          "N3-17",
+          "N3-18",
+          "N3-18-modified",
+          "N3-20",
+          "N3-23b",
+          "N3-25c",
+          "N3-26b",
+          "N3-27",
+          "N3-30a",
+          "N3-51b",
+          "N3-57f-modified",
+          "N3-58b",
+          "N3-6",
+          "N3-7",
+          "N3-8a",
+          "N3-8a-modified",
+          "N3-8b",
+          "N4-13b",
+          "N4-13c",
+          "N4-13d",
+          "N4-13e",
+          "N4-13f",
+          "N4-16a",
+          "N4-19",
+          "N4-20",
+          "N4-21c",
+          "N4-22",
+          "N4-23a",
+          "N4-23c",
+          "N4-27",
+          "N4-29e",
+          "N4-29f",
+          "N4-31",
+          "N4-38",
+          "N4-42e",
+          "N4-44",
+          "N4-52",
+          "N4-54d",
+          "N4-5a",
+          "N4-5a-2",
+          "N4-82",
+          "N4-85d",
+          "N5-1e1",
+          "N5-1q2",
+          "N5-1t",
+          "N6-1",
+          "N6-2",
+          "N6-5b",
+          "N6-6a",
+          "N6-6c",
+          "NC5-11a",
+          "NC5-20a",
+          "P3-1",
+          "P3-12",
+          "P4-1",
+          "P4-10",
+          "P4-15",
+          "P4-19",
+          "P4-23",
+          "P4-24",
+          "P4-25",
+          "P4-43",
+          "P4-43-modified",
+          "P4-47",
+          "P5-10_11",
+          "P5-19",
+          "P5-23_24",
+          "P5-4",
+          "P6-6_11",
+          "diamond-square",
+          "hexagon",
+          "weird-one"
+        ],
+        "type": "combo",
+        "value_kind": "string"
+      },
+      "meander_scale_percent": {
+        "default": 100.0,
+        "gui_text": "Meander pattern scale",
+        "type": "float",
+        "unit": "%",
+        "value_kind": "multi_float"
+      }
+    },
+    "ripple_stitch": {
+      "exponent": {
+        "default": 1.0,
+        "gui_text": "Line distance exponent",
+        "type": "float",
+        "value_kind": "float"
+      },
+      "line_count": {
+        "default": 10,
+        "gui_text": "Number of lines",
+        "type": "int",
+        "value_kind": "int"
+      },
+      "skip_end": {
+        "default": 0,
+        "gui_text": "Skip last lines",
+        "type": "int",
+        "value_kind": "int"
+      },
+      "skip_start": {
+        "default": 0,
+        "gui_text": "Skip first lines",
+        "type": "int",
+        "value_kind": "int"
+      },
+      "stroke_method": {
+        "default": "running_stitch",
+        "enum": [
+          "running_stitch",
+          "ripple_stitch",
+          "zigzag_stitch",
+          "manual_stitch"
+        ],
+        "gui_text": "Method",
+        "option_labels": [
+          "Running Stitch / Bean Stitch",
+          "Ripple Stitch",
+          "ZigZag Stitch",
+          "Manual Stitch"
+        ],
+        "options": [
+          "running_stitch",
+          "ripple_stitch",
+          "zigzag_stitch",
+          "manual_stitch"
+        ],
+        "type": "combo",
+        "value_kind": "string"
+      }
+    },
+    "running_stitch": {
+      "bean_stitch_repeats": {
+        "default": 0,
+        "gui_text": "Bean stitch number of repeats",
+        "type": "str",
+        "value_kind": "multi_int"
+      },
+      "repeats": {
+        "default": 1,
+        "gui_text": "Repeats",
+        "type": "int",
+        "value_kind": "int"
+      },
+      "running_stitch_length_mm": {
+        "default": "2.5",
+        "gui_text": "Running stitch length",
+        "type": "string",
+        "unit": "mm",
+        "value_kind": "multi_float"
+      },
+      "ties": {
+        "default": "Both",
+        "enum": [
+          "Both",
+          "Before",
+          "After",
+          "Neither"
+        ],
+        "gui_text": "Allow lock stitches",
+        "options": [
+          "Both",
+          "Before",
+          "After",
+          "Neither"
+        ],
+        "type": "dropdown",
+        "value_kind": "int"
+      }
+    },
+    "satin_column": {
+      "center_walk_underlay": {
+        "default": false,
+        "gui_text": "Center-walk underlay",
+        "type": "boolean",
+        "value_kind": "boolean"
+      },
+      "center_walk_underlay_stitch_length_mm": {
+        "default": 3.0,
+        "gui_text": "Stitch length",
+        "type": "float",
+        "unit": "mm",
+        "value_kind": "float"
+      },
+      "contour_underlay": {
+        "default": false,
+        "gui_text": "Contour underlay",
+        "type": "boolean",
+        "value_kind": "boolean"
+      },
+      "contour_underlay_inset_mm": {
+        "default": 0.4,
+        "gui_text": "Inset distance (fixed)",
+        "type": "float",
+        "unit": "mm (each side)",
+        "value_kind": "multi_float"
+      },
+      "contour_underlay_stitch_length_mm": {
+        "default": 3.0,
+        "gui_text": "Stitch length",
+        "type": "float",
+        "unit": "mm",
+        "value_kind": "float"
+      },
+      "pull_compensation_mm": {
+        "default": 0.0,
+        "gui_text": "Pull compensation",
+        "type": "float",
+        "unit": "mm (each side)",
+        "value_kind": "multi_float"
+      },
+      "satin_column": {
+        "default": true,
+        "gui_text": "Custom satin column",
+        "type": "boolean",
+        "value_kind": "boolean"
+      },
+      "ties": {
+        "default": "Both",
+        "enum": [
+          "Both",
+          "Before",
+          "After",
+          "Neither"
+        ],
+        "gui_text": "Allow lock stitches",
+        "options": [
+          "Both",
+          "Before",
+          "After",
+          "Neither"
+        ],
+        "type": "dropdown",
+        "value_kind": "int"
+      },
+      "zigzag_spacing_mm": {
+        "default": 0.4,
+        "gui_text": "Zig-zag spacing (peak-to-peak)",
+        "type": "float",
+        "unit": "mm/cycle",
+        "value_kind": "float"
+      },
+      "zigzag_underlay": {
+        "default": false,
+        "gui_text": "Zig-zag underlay",
+        "type": "boolean",
+        "value_kind": "boolean"
+      },
+      "zigzag_underlay_inset_mm": {
+        "default": "",
+        "gui_text": "Inset amount (fixed)",
+        "type": "float",
+        "unit": "mm (each side)",
+        "value_kind": "multi_float"
+      },
+      "zigzag_underlay_spacing_mm": {
+        "default": 3.0,
+        "gui_text": "Zig-Zag spacing (peak-to-peak)",
+        "type": "float",
+        "unit": "mm",
+        "value_kind": "float"
+      }
+    },
+    "tartan_fill": {
+      "fill_method": {
+        "default": "tatami_fill",
+        "enum": [
+          "tatami_fill",
+          "circular_fill",
+          "contour_fill",
+          "cross_stitch",
+          "guided_fill",
+          "linear_gradient_fill",
+          "meander_fill",
+          "tartan_fill",
+          "legacy_fill"
+        ],
+        "gui_text": "Fill method",
+        "option_labels": [
+          "Tatami Fill",
+          "Circular Fill",
+          "Contour Fill",
+          "Cross Stitch",
+          "Guided Fill",
+          "Linear Gradient Fill",
+          "Meander Fill",
+          "Tartan Fill",
+          "Legacy Fill"
+        ],
+        "options": [
+          "tatami_fill",
+          "circular_fill",
+          "contour_fill",
+          "cross_stitch",
+          "guided_fill",
+          "linear_gradient_fill",
+          "meander_fill",
+          "tartan_fill",
+          "legacy_fill"
+        ],
+        "type": "combo",
+        "value_kind": "string"
+      },
+      "herringbone_width_mm": {
+        "default": 0,
+        "gui_text": "Herringbone width",
+        "type": "int",
+        "unit": "mm",
+        "value_kind": "float"
+      },
+      "tartan_angle": {
+        "default": -45.0,
+        "gui_text": "Angle of lines of stitches",
+        "type": "float",
+        "unit": "deg",
+        "value_kind": "float"
+      }
+    },
+    "zigzag_stitch": {
+      "repeats": {
+        "default": 1,
+        "gui_text": "Repeats",
+        "type": "int",
+        "value_kind": "int"
+      },
+      "running_stitch_length_mm": {
+        "default": 1.5,
+        "type": "float"
+      },
+      "satin_column": {
+        "default": false,
+        "gui_text": "Running stitch along paths",
+        "type": "boolean",
+        "value_kind": "boolean"
+      },
+      "stroke_method": {
+        "default": "running_stitch",
+        "enum": [
+          "running_stitch",
+          "ripple_stitch",
+          "zigzag_stitch",
+          "manual_stitch"
+        ],
+        "gui_text": "Method",
+        "option_labels": [
+          "Running Stitch / Bean Stitch",
+          "Ripple Stitch",
+          "ZigZag Stitch",
+          "Manual Stitch"
+        ],
+        "options": [
+          "running_stitch",
+          "ripple_stitch",
+          "zigzag_stitch",
+          "manual_stitch"
+        ],
+        "type": "combo",
+        "value_kind": "string"
+      },
+      "zigzag_spacing_mm": {
+        "default": "0.4",
+        "gui_text": "Zig-zag spacing (peak-to-peak)",
+        "type": "string",
+        "unit": "mm",
+        "value_kind": "multi_float"
+      }
+    }
+  }
+}

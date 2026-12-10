@@ -71,10 +71,15 @@ STITCH_TYPES: dict[str, dict] = {
         },
     },
     "legacy_fill": {
-        "defining_attribute": {"name": "auto_fill", "value": "False"},
+        # fill_method="legacy_fill" (lib/elements/fill_stitch.py
+        # FillStitch.fill_method). Not auto_fill="False": since svg version 4
+        # the engine reads no auto_fill attr and only lib/update.py
+        # _update_to_four converts it, for documents stamped older — on a
+        # current document it sewed tatami (tests/test_stitch_type_definers.py).
+        "defining_attribute": {"name": "fill_method", "value": "legacy_fill"},
         "geometry_requirements": ["closed_filled_path"],
         "params": {
-            "auto_fill":             {"type": _BOOL,  "default": False},
+            "fill_method":           {"type": _STR,   "default": "legacy_fill"},
             "angle":                 {"type": _FLOAT, "default": 0.0, "unit": "deg"},
             "flip":                  {"type": _BOOL,  "default": False},
             "max_stitch_length_mm":  {"type": _FLOAT, "default": 3.0, "unit": "mm"},
@@ -135,19 +140,34 @@ STITCH_TYPES: dict[str, dict] = {
         "geometry_requirements": ["stroke"],
         "params": {
             "stroke_method":         {"type": _STR,   "default": "ripple_stitch"},
-            # UNREVIEWED (P1-21): the skill gives no ripple numbers and none
-            # were measured. These four are loose sanity bounds only.
-            "line_count":            {"type": _INT,   "default": 10, "min": 1, "max": 200},
-            "exponent":              {"type": _FLOAT, "default": 1.0, "min": 0.1, "max": 10.0},
-            "skip_start":            {"type": _INT,   "default": 0, "min": 0, "max": 100},
-            "skip_end":              {"type": _INT,   "default": 0, "min": 0, "max": 100},
+            # Reviewed in P1-32, measured on a 10 mm radius closed ripple
+            # (docs/evidence/P1-32/ripple.py; it sews one spiral, line_count
+            # turns). line_count: no usual range. The gap between lines is
+            # the shape's size / line_count (10 lines 1 mm apart, 50 lines
+            # 0.2 mm, 200 lines 0.05 mm = needle holes), so no fixed count is
+            # unusual on its own; engine_min 1 is mined.
+            "line_count":            {"type": _INT,   "default": 10},
+            # 0.5–2.0: at 0.3 one gap is 5 mm (half the radius bare); at 3
+            # adjacent lines cross (negative gap) and pile up on one side.
+            "exponent":              {"type": _FLOAT, "default": 1.0, "min": 0.5, "max": 2.0},
+            # min 0: the engine reads abs() (lib/elements/stroke.py
+            # Stroke.skip_start), so -3 sews as 3. No max: the limit is
+            # relative — skip_start + skip_end >= line_count makes the engine
+            # drop both skips, which params set warns about
+            # (schema/validate.py ripple_skip_warning).
+            "skip_start":            {"type": _INT,   "default": 0, "min": 0},
+            "skip_end":              {"type": _INT,   "default": 0, "min": 0},
         },
     },
     "manual_stitch": {
-        "defining_attribute": {"name": "manual_stitch", "value": "True"},
+        # stroke_method="manual_stitch" (lib/elements/stroke.py
+        # Stroke.to_stitch_groups). A manual_stitch="True" attr is read only
+        # by lib/update.py (_update_to_one/_update_to_two) on old documents;
+        # on a current one it sewed a running stitch.
+        "defining_attribute": {"name": "stroke_method", "value": "manual_stitch"},
         "geometry_requirements": ["path"],
         "params": {
-            "manual_stitch":         {"type": _BOOL,  "default": True},
+            "stroke_method":         {"type": _STR,   "default": "manual_stitch"},
         },
     },
     "satin_column": {
@@ -257,16 +277,15 @@ STITCH_TYPES: dict[str, dict] = {
             # (lib/elements/fill_stitch.py FillStitch.fill_coverage).
             "fill_coverage":         {"type": _FLOAT, "default": 1.0},
             "max_cross_stitch_length_mm": {"type": _FLOAT, "default": 4.0, "unit": "mm"},
+            # lib/elements/fill_stitch.py FillStitch.cross_stitch_method; its
+            # options come from engine_params.json
+            "cross_stitch_method":   {"type": _STR,   "default": "simple_cross"},
         },
     },
-    "cross_stitch_half": {
-        "defining_attribute": {"name": "fill_method", "value": "cross_stitch_half"},
-        "geometry_requirements": ["closed_filled_path"],
-        "params": {
-            "fill_method":           {"type": _STR,   "default": "cross_stitch_half"},
-            "pattern_size_mm":       {"type": _FLOAT, "default": 2.0, "unit": "mm"},
-        },
-    },
+    # There is no "cross_stitch_half" fill method: an old entry here wrote
+    # fill_method="cross_stitch_half", which the engine does not know and
+    # sews as tatami (docs/evidence/P1-32/cross_stitch_half.py). Half crosses
+    # are cross_stitch + cross_stitch_method="half_cross".
 }
 
 
@@ -323,16 +342,71 @@ def _with_engine_clamps(types: dict, table: dict) -> dict:
     return out
 
 
+# The mined read contract (type, default, unit, value_kind, options) of every
+# param listed above, shipped like the clamp table (P1-32). It wins over the
+# hand-written values above, which are only a fallback should the file be
+# missing: several were wrong (CLAUDE.md rule 2). Regenerate with
+# `schema extract --write-clamp-table`; never edit by hand.
+PARAM_TABLE_PATH = Path(__file__).with_name("engine_params.json")
+PARAM_TABLE_KEYS = ("type", "default", "unit", "value_kind", "options", "enum",
+                    "option_labels", "gui_text")
+
+
+def load_param_table() -> dict:
+    try:
+        return json.loads(PARAM_TABLE_PATH.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def usual_range(spec: dict, default) -> tuple:
+    """`spec`'s hand-picked usual (min, max), or (None, None) when that range
+    excludes the engine's own default — then it is simply wrong (e.g.
+    cross_stitch fill_coverage 0.1–1.0 vs the engine's int default 50,
+    lib/elements/fill_stitch.py FillStitch.fill_coverage)."""
+    lo, hi = spec.get("min"), spec.get("max")
+    if isinstance(default, (int, float)) and not isinstance(default, bool) \
+            and ((lo is not None and default < lo) or (hi is not None and default > hi)):
+        return None, None
+    return lo, hi
+
+
+def _with_engine_params(types: dict, table: dict) -> dict:
+    """Copy of `types` whose listed params take the table's mined contract.
+
+    Every PARAM_TABLE_KEYS key of a mined param comes from the table (a stale
+    hand-written enum must not survive a mined type change). The usual
+    min/max are ours, not the engine's, and stay: tests/test_usual_ranges.py
+    checks each contains the mined default, bar the ones that exclude it on
+    purpose (bean_stitch_repeats 1–2 on a bean stroke, where 0 = no bean).
+    """
+    out = copy.deepcopy(types)
+    for st, mined in (table.get("stitch_types") or {}).items():
+        params = (out.get(st) or {}).get("params")
+        if not params:
+            continue
+        for name, contract in mined.items():
+            if name not in params:
+                continue
+            spec = {k: v for k, v in params[name].items() if k not in PARAM_TABLE_KEYS}
+            spec.update(copy.deepcopy(contract))
+            params[name] = spec
+    return out
+
+
 def bootstrap_schema(version: str = "bootstrap") -> dict:
     table = load_clamp_table()
+    ptable = load_param_table()
     source = {"kind": "bootstrap"}
     if table.get("stitch_types"):
         source["engine_clamps_from"] = table.get("inkstitch_version")
+    if ptable.get("stitch_types"):
+        source["engine_params_from"] = ptable.get("inkstitch_version")
     return {
         "inkstitch_version": version,
         "extracted_at": None,
         "namespace": "http://inkstitch.org/namespace",
-        "stitch_types": _with_engine_clamps(STITCH_TYPES, table),
+        "stitch_types": _with_engine_clamps(_with_engine_params(STITCH_TYPES, ptable), table),
         "extensions": {},  # populated only by full extractor
         "commands": VISUAL_COMMANDS,
         "machine_formats": [],  # populated by export.formats at runtime

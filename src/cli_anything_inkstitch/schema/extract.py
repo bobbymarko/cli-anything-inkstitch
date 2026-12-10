@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from cli_anything_inkstitch.schema.bootstrap import STITCH_TYPES as BOOTSTRAP_TYPES
-from cli_anything_inkstitch.schema.bootstrap import VISUAL_COMMANDS
+from cli_anything_inkstitch.schema.bootstrap import PARAM_TABLE_KEYS, VISUAL_COMMANDS, usual_range
 
 # ---- inkstitch source resolution ------------------------------------------------
 
@@ -97,7 +97,8 @@ STITCH_MAP: dict[str, dict[str, Any]] = {
     "manual_stitch": {
         "host_class": "Stroke",
         "discriminator": ("stroke_method", "manual_stitch"),
-        "defining_attribute": {"name": "manual_stitch", "value": "True"},
+        # not manual_stitch="True": only lib/update.py reads that (old docs)
+        "defining_attribute": {"name": "stroke_method", "value": "manual_stitch"},
         "geometry_requirements": ["path"],
     },
 }
@@ -607,12 +608,7 @@ def assemble_schema(classes: dict[str, dict], version: str) -> dict:
                 # the engine's own mined default — it is simply wrong (e.g.
                 # cross_stitch fill_coverage 0.1–1.0 vs engine int default 50,
                 # lib/elements/fill_stitch.py FillStitch.fill_coverage).
-                mined_default = merged.get("default")
-                lo, hi = bp.get("min"), bp.get("max")
-                if isinstance(mined_default, (int, float)) and not isinstance(mined_default, bool) \
-                        and ((lo is not None and mined_default < lo)
-                             or (hi is not None and mined_default > hi)):
-                    lo = hi = None
+                lo, hi = usual_range(bp, merged.get("default"))
                 for key, val in (("min", lo), ("max", hi)):
                     if val is not None and key not in merged:
                         merged[key] = val
@@ -796,4 +792,40 @@ def write_clamp_table(schema: dict, path: Path | None = None) -> Path:
     from cli_anything_inkstitch.schema.bootstrap import CLAMP_TABLE_PATH
     path = path or CLAMP_TABLE_PATH
     path.write_text(json.dumps(clamp_table(schema), indent=2, sort_keys=True) + "\n")
+    return path
+
+
+# --- Packaged param table (P1-32) -------------------------------------------
+# Same reason as the clamp table: without a source checkout the bootstrap
+# schema's hand-written types and defaults were all a user had, and several
+# were wrong (auto_fill max_stitch_length_mm 3.0 vs the engine's 4.0 in
+# lib/elements/fill_stitch.py FillStitch.max_stitch_length; cross_stitch
+# fill_coverage a float where FillStitch.fill_coverage reads an int percent;
+# `ties` a boolean where the engine reads a dropdown index). The table carries
+# the mined read contract for every param the bootstrap schema lists, and
+# bootstrap_schema() lets it win over the hand-written values.
+
+def param_table(schema: dict) -> dict:
+    """The mined read contract of each param the bootstrap schema lists."""
+    types: dict[str, dict] = {}
+    mined = schema.get("stitch_types") or {}
+    for st, boot in sorted(BOOTSTRAP_TYPES.items()):
+        params = (mined.get(st) or {}).get("params") or {}
+        for name in sorted(boot["params"]):
+            spec = params.get(name)
+            if not spec or "type" not in spec:
+                continue
+            types.setdefault(st, {})[name] = {
+                k: spec[k] for k in PARAM_TABLE_KEYS if k in spec}
+    return {
+        "inkstitch_version": schema.get("inkstitch_version"),
+        "generated_by": "cli-anything-inkstitch schema extract --write-clamp-table",
+        "stitch_types": types,
+    }
+
+
+def write_param_table(schema: dict, path: Path | None = None) -> Path:
+    from cli_anything_inkstitch.schema.bootstrap import PARAM_TABLE_PATH
+    path = path or PARAM_TABLE_PATH
+    path.write_text(json.dumps(param_table(schema), indent=2, sort_keys=True) + "\n")
     return path

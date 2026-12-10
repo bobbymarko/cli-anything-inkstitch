@@ -178,9 +178,13 @@ def range_warnings(stitch_type_schema: dict, param_name: str, value: str) -> lis
     """
     spec = (stitch_type_schema.get("params") or {}).get(param_name) or {}
     lo, hi = spec.get("min"), spec.get("max")
-    if (lo is None and hi is None) or spec.get("type") not in ("int", "float"):
+    if lo is None and hi is None:
         return []
-    if spec.get("value_kind") == "string":
+    # The read contract decides what is a number: running_stitch_length_mm is
+    # declared a string but read as a float list (value_kind multi_float).
+    kind = spec.get("value_kind")
+    if kind == "string" or (kind not in ("int", "float", "multi_int", "multi_float")
+                            and spec.get("type") not in ("int", "float")):
         return []
     out = []
     for part in str(value).replace(",", " ").split():
@@ -217,3 +221,37 @@ def validate_geometry(stitch_type: str, schema: dict, elem) -> list[str]:
     if "closed_filled_path" in reqs and not has_fill(elem):
         issues.append(f"stitch type '{stitch_type}' requires a fill color")
     return issues
+
+
+RIPPLE_SKIP_PARAMS = ("skip_start", "skip_end", "line_count", "min_line_dist_mm")
+
+
+def ripple_skip_warning(attrs: dict) -> str | None:
+    """Warn when a ripple's skips are silently dropped by the engine.
+
+    `attrs` maps a ripple element's inkstitch param names to stored strings.
+    The engine drops BOTH skips when skip_start + skip_end >= the line count
+    (lib/stitches/ripple_stitch.py _adjust_skip), reading them as
+    abs(get_int_param) and the count as max(get_int_param('line_count', 10), 1)
+    (lib/elements/stroke.py Stroke.skip_start/skip_end/line_count). With
+    min_line_dist_mm set the count comes from the geometry instead, so this
+    cannot judge it and stays quiet. Measured in
+    docs/evidence/P1-32/ripple.py: skip_start 10 on 10 lines sews all 10.
+    """
+    if attrs.get("min_line_dist_mm") not in (None, ""):
+        return None
+
+    def as_int(name, default):
+        try:
+            return int(str(attrs.get(name, default)).strip())
+        except ValueError:
+            return default
+
+    start = abs(as_int("skip_start", 0))
+    end = abs(as_int("skip_end", 0))
+    lines = max(as_int("line_count", 10), 1)
+    if start + end and start + end >= lines:
+        return (f"skip_start + skip_end ({start} + {end}) >= line_count ({lines}): "
+                "Ink/Stitch ignores both skips and sews every line "
+                "(lib/stitches/ripple_stitch.py _adjust_skip)")
+    return None

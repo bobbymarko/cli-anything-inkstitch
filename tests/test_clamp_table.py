@@ -55,8 +55,7 @@ def test_bootstrap_schema_carries_the_clamps():
     rs = s["stitch_types"]["auto_fill"]["params"]["row_spacing_mm"]
     assert rs["engine_min"] == 0.1
     assert "FillStitch.row_spacing" in rs["engine_clamp_source"]
-    assert s["source"] == {"kind": "bootstrap",
-                           "engine_clamps_from": load_clamp_table()["inkstitch_version"]}
+    assert s["source"]["engine_clamps_from"] == load_clamp_table()["inkstitch_version"]
 
 
 def test_every_clamp_on_a_bootstrap_param_is_applied():
@@ -81,7 +80,7 @@ def test_missing_table_falls_back_to_no_clamps(monkeypatch, tmp_path):
     monkeypatch.setattr(b, "CLAMP_TABLE_PATH", tmp_path / "absent.json")
     s = b.bootstrap_schema()
     assert "engine_min" not in s["stitch_types"]["auto_fill"]["params"]["row_spacing_mm"]
-    assert s["source"] == {"kind": "bootstrap"}
+    assert "engine_clamps_from" not in s["source"]
 
 
 # ---- CLI on the bootstrap schema (conftest isolates the cache: no extraction) ----
