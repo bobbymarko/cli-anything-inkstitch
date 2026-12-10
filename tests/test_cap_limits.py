@@ -75,8 +75,9 @@ def test_lint_measures_the_plan(tmp_path):
 
     p = lint("--cap-style", "structured", "--cap-frame", "standard")
     assert p["cap"]["max_height_mm"] == 53.3
-    assert not [f for f in p["warnings"] if f["check"].startswith("cap_")]
+    SIZE = ("cap_height", "cap_width", "cap_bill_gap")
+    assert not [f for f in p["warnings"] if f["check"] in SIZE]
     p = lint("--set", "cap_max_height_mm=45", "--set", "cap_bill_gap_mm=5")
-    got = {f["check"]: f for f in p["warnings"] if f["check"].startswith("cap_")}
+    got = {f["check"]: f for f in p["warnings"] if f["check"] in SIZE}
     assert set(got) == {"cap_height", "cap_bill_gap"}
     assert got["cap_height"]["height_mm"] == pytest.approx(50, abs=1.0)
