@@ -421,7 +421,7 @@ def bootstrap_schema(version: str = "bootstrap") -> dict:
         source["engine_clamps_from"] = table.get("inkstitch_version")
     if ptable.get("stitch_types"):
         source["engine_params_from"] = ptable.get("inkstitch_version")
-    return {
+    out = {
         "inkstitch_version": version,
         "extracted_at": None,
         "namespace": "http://inkstitch.org/namespace",
@@ -431,3 +431,7 @@ def bootstrap_schema(version: str = "bootstrap") -> dict:
         "machine_formats": [],  # populated by export.formats at runtime
         "source": source,
     }
+    # mined by schema/extract.py param_table (schema/probe.py default_fill_method)
+    if ptable.get("fill_method_default"):
+        out["fill_method_default"] = ptable["fill_method_default"]
+    return out

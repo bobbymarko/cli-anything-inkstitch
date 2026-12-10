@@ -762,3 +762,13 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: the baseline `*.sim.png` images were not produced by the old stitch-sim code; don't use them as its reference. PES snaps thread colours to its palette (#ff0000 reads back as #ed171f).
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: no
+
+### P2-8 — gate width check on split satins
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Status: done
+- What changed: `artifact/gate.py check_satin` judges the stitch the needle makes: min(width, `max_stitch_length_mm`) when the satin sets a split length (`SatinColumn.max_stitch_length_px`; 0 or unset = no split). Over 12 mm is still `width_max`, over 8 mm `width_wide`; a wide column split short enough gets a non-blocking `width_split` warning. `validate lint` drops its own special case and reuses the gate. Second fix found on the way: the bootstrap schema had no `fill_method_default`, so without an extracted schema cache (CI, fresh containers) `default_fill_method()` said `auto_fill` and the gate failed wide_shape for an explicit `fill_method="tatami_fill"`, 3.3.0's default. `engine_params.json` now carries the mined default and `bootstrap_schema()` uses it.
+- How it was verified: tests/test_artifact_gate.py::TestSplitSatin (20 mm column: unsplit and split 0 error, split 7 passes with only width_split, split 10 width_wide, split 13 width_max; engine differential: the engine gate's longest stitch drops from > 19 mm to ≤ 7 mm with the split). The editor gate on wide_shape now reports only wide_satin's real width_max error and the wide_split note. The two fill-default tests fail on the old code.
+- Lessons / gotchas for future agents: a schema fact missing from the bootstrap tables silently changes gate results between a machine with an extracted cache and one without. Random split jitter can stretch a split piece past the split length; the engine gate measures the real stitches.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no

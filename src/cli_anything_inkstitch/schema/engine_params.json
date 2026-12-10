@@ -1,4 +1,5 @@
 {
+  "fill_method_default": "tatami_fill",
   "generated_by": "cli-anything-inkstitch schema extract --write-clamp-table",
   "inkstitch_version": "3.3.0",
   "stitch_types": {

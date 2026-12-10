@@ -313,6 +313,19 @@ def rail_node_count(rail_d: str) -> int:
     return len(re.findall(r"[MLCmlc]", rail_d))
 
 
+def split_length_mm(obj: dict[str, Any]) -> float | None:
+    """The satin's split length in mm, or None when it sets none.
+
+    lib/elements/satin_column.py SatinColumn.max_stitch_length_px:
+    ``get_float_param("max_stitch_length_mm") or None`` (unset or 0 = no split).
+    """
+    try:
+        v = float((obj.get("params") or {}).get("max_stitch_length_mm") or 0)
+    except (TypeError, ValueError):
+        return None
+    return v if v > 0 else None
+
+
 def check_satin(obj: dict[str, Any], scale: float) -> list[dict]:
     out: list[dict] = []
     rails = obj.get("rails") or []
@@ -418,15 +431,33 @@ def check_satin(obj: dict[str, Any], scale: float) -> list[dict]:
             out.append(_finding("warning", obj["id"], "width_narrow",
                                 f"satin narrows to {wmin:.2f}mm — consider ≥"
                                 f"{SATIN_NARROW_WARN_MM}mm", width_mm=round(wmin, 2)))
-        if wmax > SATIN_MAX_WIDTH_MM:
+        # P2-8: a satin that sets a split length does not sew one stitch
+        # across its width. lib/elements/satin_column.py
+        # SatinColumn.max_stitch_length_px reads max_stitch_length_mm and the
+        # split methods (_get_split_points_default / _staggered) break any
+        # zigzag longer than it; unset or 0 = no split. Judge the stitch the
+        # needle actually makes. Random split jitter can stretch a piece a
+        # little past the length; the engine checks (run_gate engine=True)
+        # judge the real stitches.
+        split = split_length_mm(obj)
+        longest = wmax if split is None else min(wmax, split)
+        how = "" if split is None or split >= wmax else \
+            f" (engine splits its {wmax:.2f}mm stitches at {split:g}mm)"
+        if longest > SATIN_MAX_WIDTH_MM:
             out.append(_finding("error", obj["id"], "width_max",
-                                f"satin reaches {wmax:.2f}mm (max stitchable "
-                                f"{SATIN_MAX_WIDTH_MM}mm) — split or use a fill",
-                                width_mm=round(wmax, 2)))
-        elif wmax > SATIN_WIDE_WARN_MM:
+                                f"satin stitches reach {longest:.2f}mm{how} (max "
+                                f"stitchable {SATIN_MAX_WIDTH_MM}mm) — split or use a fill",
+                                width_mm=round(wmax, 2), stitch_mm=round(longest, 2)))
+        elif longest > SATIN_WIDE_WARN_MM:
             out.append(_finding("warning", obj["id"], "width_wide",
-                                f"satin reaches {wmax:.2f}mm — long stitches may "
-                                "snag; consider splitting", width_mm=round(wmax, 2)))
+                                f"satin stitches reach {longest:.2f}mm{how} — long "
+                                "stitches may snag; consider splitting",
+                                width_mm=round(wmax, 2), stitch_mm=round(longest, 2)))
+        elif how and wmax > SATIN_WIDE_WARN_MM:
+            out.append(_finding("warning", obj["id"], "width_split",
+                                f"satin is {wmax:.2f}mm wide; the engine splits its "
+                                f"stitches at {split:g}mm (max_stitch_length_mm)",
+                                width_mm=round(wmax, 2), stitch_mm=round(longest, 2)))
 
     # very long unbroken satin
     length = max(poly_length(f) for f in flat) * scale

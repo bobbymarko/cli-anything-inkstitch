@@ -44,16 +44,6 @@ TEXT_MIN_MM = 4.0
 _SATIN_WIDTH_CHECKS = {"width_min", "width_narrow", "width_max", "width_wide"}
 
 
-def _splits_stitches(obj: dict) -> bool:
-    """The satin sets a split length: lib/elements/satin_column.py
-    SatinColumn.max_stitch_length_px reads max_stitch_length_mm and splits
-    longer stitches (unset or 0 = no split)."""
-    try:
-        return float((obj.get("params") or {}).get("max_stitch_length_mm") or 0) > 0
-    except ValueError:
-        return False
-
-
 def _plan_findings(paths, uu_per_mm: float) -> list[dict]:
     out = []
     longs, worst, worst_at = 0, 0.0, None
@@ -183,12 +173,10 @@ def lint(project_file: str) -> dict:
     findings = []
     for obj in design["objects"]:
         if obj["kind"] == "satin":
-            checks = set(_SATIN_WIDTH_CHECKS)
-            if _splits_stitches(obj):
-                # a wide column whose stitches the engine splits is not a
-                # long-stitch problem; stitch_long judges the real lengths
-                checks -= {"width_max", "width_wide"}
-            findings += [f for f in check_satin(obj, scale) if f["check"] in checks]
+            # check_satin judges a split satin by its split length (P2-8);
+            # stitch_long below judges the real plan lengths
+            findings += [f for f in check_satin(obj, scale)
+                         if f["check"] in _SATIN_WIDTH_CHECKS]
     findings += _tiny_findings(design, scale)
     findings += _text_findings(root, uu)
     blocks = extract_stitch_blocks(stitch_plan_svg(project_file))["blocks"]
