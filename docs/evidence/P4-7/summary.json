@@ -1,0 +1,416 @@
+{
+ "cap_logo": {
+  "after": {
+   "density": {
+    "high": 0,
+    "low_cells": 0
+   },
+   "dst": {
+    "color_changes": 2,
+    "jumps": 7,
+    "longest_stitch_mm": 3.31,
+    "longest_thread_mm": 3.31,
+    "stitches": 4874,
+    "trims": 3
+   },
+   "gate": {
+    "errors": [],
+    "ok": true,
+    "warnings": [
+     "satin_long"
+    ]
+   },
+   "lint": {
+    "errors": [],
+    "ok": true,
+    "warnings": []
+   }
+  },
+  "before": {
+   "density": {
+    "high": 0,
+    "low_cells": 0
+   },
+   "dst": {
+    "color_changes": 2,
+    "jumps": 7,
+    "longest_stitch_mm": 3.31,
+    "longest_thread_mm": 3.31,
+    "stitches": 4874,
+    "trims": 3
+   },
+   "gate": {
+    "errors": [],
+    "ok": true,
+    "warnings": [
+     "satin_long"
+    ]
+   },
+   "lint": {
+    "errors": [],
+    "ok": true,
+    "warnings": []
+   }
+  },
+  "difference": {
+   "color_changes": 0,
+   "jumps": 0,
+   "longest_jump_mm": 0.0,
+   "longest_stitch_mm": 0.0,
+   "longest_thread_mm": 0.0,
+   "stitches": 0,
+   "stops": 0,
+   "trims": 0
+  },
+  "steps": {
+   "auto-short-stitch": {
+    "text0_l2_c1": "10 -> 0 (15 30)",
+    "text0_l3_c0": "16 -> 0 (15 30)"
+   },
+   "auto-spacing": {},
+   "auto-split": {}
+  }
+ },
+ "round_patch": {
+  "after": {
+   "density": {
+    "high": 0,
+    "low_cells": 0
+   },
+   "dst": {
+    "color_changes": 1,
+    "jumps": 4,
+    "longest_stitch_mm": 4.13,
+    "longest_thread_mm": 4.13,
+    "stitches": 9104,
+    "trims": 0
+   },
+   "gate": {
+    "errors": [],
+    "ok": true,
+    "warnings": [
+     "satin_long"
+    ]
+   },
+   "lint": {
+    "errors": [],
+    "ok": true,
+    "warnings": []
+   }
+  },
+  "before": {
+   "density": {
+    "high": 0,
+    "low_cells": 0
+   },
+   "dst": {
+    "color_changes": 1,
+    "jumps": 4,
+    "longest_stitch_mm": 4.13,
+    "longest_thread_mm": 4.13,
+    "stitches": 9104,
+    "trims": 0
+   },
+   "gate": {
+    "errors": [],
+    "ok": true,
+    "warnings": [
+     "satin_long"
+    ]
+   },
+   "lint": {
+    "errors": [],
+    "ok": true,
+    "warnings": []
+   }
+  },
+  "difference": {
+   "color_changes": 0,
+   "jumps": 0,
+   "longest_jump_mm": 0.0,
+   "longest_stitch_mm": 0.0,
+   "longest_thread_mm": 0.0,
+   "stitches": 0,
+   "stops": 0,
+   "trims": 0
+  },
+  "steps": {
+   "auto-short-stitch": {},
+   "auto-spacing": {},
+   "auto-split": {}
+  }
+ },
+ "small_lettering": {
+  "after": {
+   "density": {
+    "high": 0,
+    "low_cells": 0
+   },
+   "dst": {
+    "color_changes": 0,
+    "jumps": 22,
+    "longest_stitch_mm": 3.0,
+    "longest_thread_mm": 3.0,
+    "stitches": 1441,
+    "trims": 17
+   },
+   "gate": {
+    "errors": [
+     "text0_l2_c0:rail_self_cross",
+     "text0_l3_c0:rail_self_cross",
+     "text1_l6_c0:rail_self_cross"
+    ],
+    "ok": false,
+    "warnings": [
+     "width_narrow",
+     "width_taper_ends"
+    ]
+   },
+   "lint": {
+    "errors": [],
+    "ok": true,
+    "warnings": [
+     "width_narrow"
+    ]
+   }
+  },
+  "before": {
+   "density": {
+    "high": 0,
+    "low_cells": 0
+   },
+   "dst": {
+    "color_changes": 0,
+    "jumps": 22,
+    "longest_stitch_mm": 3.01,
+    "longest_thread_mm": 3.01,
+    "stitches": 1527,
+    "trims": 17
+   },
+   "gate": {
+    "errors": [
+     "text0_l2_c0:rail_self_cross",
+     "text0_l3_c0:rail_self_cross",
+     "text1_l6_c0:rail_self_cross"
+    ],
+    "ok": false,
+    "warnings": [
+     "width_narrow",
+     "width_taper_ends"
+    ]
+   },
+   "lint": {
+    "errors": [],
+    "ok": true,
+    "warnings": [
+     "width_narrow"
+    ]
+   }
+  },
+  "difference": {
+   "color_changes": 0,
+   "jumps": 0,
+   "longest_jump_mm": -0.04,
+   "longest_stitch_mm": -0.01,
+   "longest_thread_mm": -0.01,
+   "stitches": -86,
+   "stops": 0,
+   "trims": 0
+  },
+  "steps": {
+   "auto-short-stitch": {
+    "autosatin7967": "1 -> 0 (15 30)",
+    "text0_l2_c0": "1 -> 0 (15 30)",
+    "text0_l3_c0": "1 -> 0 (15 30)",
+    "text1_l1_c0": "6 -> 0 (15 30)",
+    "text1_l3_c1": "1 -> 0 (15 30)",
+    "text1_l5_c1": "1 -> 0 (15 30)",
+    "text1_l6_c0": "4 -> 0 (25 50)"
+   },
+   "auto-spacing": {
+    "autosatin267": "None -> 0.45 (narrow)",
+    "autosatin6671": "None -> 0.45 (narrow)",
+    "autosatin7195": "None -> 0.45 (narrow)",
+    "autosatin7967": "None -> 0.45 (narrow)",
+    "autosatin8339": "None -> 0.45 (narrow)",
+    "autosatin9819": "None -> 0.45 (narrow)",
+    "text0_l1_c0": "None -> 0.45 (narrow)",
+    "text0_l1_c1": "None -> 0.45 (narrow)",
+    "text0_l2_c0": "None -> 0.45 (narrow)",
+    "text0_l3_c0": "None -> 0.45 (narrow)",
+    "text0_l4_c0": "None -> 0.45 (narrow)",
+    "text0_l4_c1": "None -> 0.45 (narrow)",
+    "text0_l4_c2": "None -> 0.45 (narrow)",
+    "text0_l5_c0": "None -> 0.45 (narrow)",
+    "text0_l7_c0": "None -> 0.45 (narrow)",
+    "text0_l7_c1": "None -> 0.45 (narrow)",
+    "text0_l7_c2": "None -> 0.45 (narrow)",
+    "text0_l8_c0": "None -> 0.45 (narrow)",
+    "text0_l8_c1": "None -> 0.45 (narrow)",
+    "text0_l8_c2": "None -> 0.45 (narrow)",
+    "text0_l9_c0": "None -> 0.45 (narrow)",
+    "text0_l9_c1": "None -> 0.45 (narrow)",
+    "text1_l1_c0": "None -> 0.45 (narrow)",
+    "text1_l2_c0": "None -> 0.45 (narrow)",
+    "text1_l2_c1": "None -> 0.45 (narrow)",
+    "text1_l3_c0": "None -> 0.45 (narrow)",
+    "text1_l3_c1": "None -> 0.45 (narrow)",
+    "text1_l4_c0": "None -> 0.45 (narrow)",
+    "text1_l5_c0": "None -> 0.45 (narrow)",
+    "text1_l5_c1": "None -> 0.45 (narrow)",
+    "text1_l6_c0": "None -> 0.45 (narrow)"
+   },
+   "auto-split": {},
+   "guide-fill": [
+    "text0_l0_f0"
+   ]
+  }
+ },
+ "tight_curves": {
+  "after": {
+   "density": {
+    "high": 0,
+    "low_cells": 0
+   },
+   "dst": {
+    "color_changes": 1,
+    "jumps": 4,
+    "longest_stitch_mm": 3.61,
+    "longest_thread_mm": 3.61,
+    "stitches": 1668,
+    "trims": 0
+   },
+   "gate": {
+    "errors": [],
+    "ok": true,
+    "warnings": []
+   },
+   "lint": {
+    "errors": [],
+    "ok": true,
+    "warnings": []
+   }
+  },
+  "before": {
+   "density": {
+    "high": 0,
+    "low_cells": 0
+   },
+   "dst": {
+    "color_changes": 1,
+    "jumps": 4,
+    "longest_stitch_mm": 3.61,
+    "longest_thread_mm": 3.61,
+    "stitches": 1668,
+    "trims": 0
+   },
+   "gate": {
+    "errors": [],
+    "ok": true,
+    "warnings": []
+   },
+   "lint": {
+    "errors": [],
+    "ok": true,
+    "warnings": []
+   }
+  },
+  "difference": {
+   "color_changes": 0,
+   "jumps": 0,
+   "longest_jump_mm": 0.0,
+   "longest_stitch_mm": 0.0,
+   "longest_thread_mm": 0.0,
+   "stitches": 0,
+   "stops": 0,
+   "trims": 0
+  },
+  "steps": {
+   "auto-short-stitch": {},
+   "auto-spacing": {},
+   "auto-split": {}
+  }
+ },
+ "wide_shape": {
+  "after": {
+   "density": {
+    "high": 0,
+    "low_cells": 0
+   },
+   "dst": {
+    "color_changes": 2,
+    "jumps": 9,
+    "longest_stitch_mm": 7.09,
+    "longest_thread_mm": 7.09,
+    "stitches": 3098,
+    "trims": 0
+   },
+   "gate": {
+    "errors": [],
+    "ok": true,
+    "warnings": [
+     "width_split"
+    ]
+   },
+   "lint": {
+    "errors": [],
+    "ok": true,
+    "warnings": []
+   }
+  },
+  "before": {
+   "density": {
+    "high": 0,
+    "low_cells": 0
+   },
+   "dst": {
+    "color_changes": 2,
+    "jumps": 298,
+    "longest_stitch_mm": 7.09,
+    "longest_thread_mm": 14.09,
+    "stitches": 2627,
+    "trims": 0
+   },
+   "gate": {
+    "errors": [
+     "wide_satin:width_max"
+    ],
+    "ok": false,
+    "warnings": [
+     "width_split"
+    ]
+   },
+   "lint": {
+    "errors": [
+     "design:stitch_long",
+     "wide_satin:width_max"
+    ],
+    "ok": false,
+    "warnings": []
+   }
+  },
+  "difference": {
+   "color_changes": 0,
+   "jumps": -289,
+   "longest_jump_mm": 0.0,
+   "longest_stitch_mm": 0.0,
+   "longest_thread_mm": -7.0,
+   "stitches": 471,
+   "stops": 0,
+   "trims": 0
+  },
+  "steps": {
+   "auto-short-stitch": {},
+   "auto-spacing": {
+    "wide_satin": "None -> 0.36 (wide)",
+    "wide_split": "None -> 0.36 (wide)"
+   },
+   "auto-split": {
+    "wide_satin": "7"
+   },
+   "guide-fill": [
+    "wide_fill"
+   ]
+  }
+ }
+}

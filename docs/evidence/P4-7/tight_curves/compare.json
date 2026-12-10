@@ -1,0 +1,57 @@
+{
+ "after": {
+  "bounding_box": {
+   "height_mm": 38.4,
+   "max_x_mm": 37.7,
+   "max_y_mm": 19.2,
+   "min_x_mm": -37.7,
+   "min_y_mm": -19.2,
+   "width_mm": 75.4
+  },
+  "color_changes": 1,
+  "format": "dst",
+  "jumps": 4,
+  "longest_jump_mm": 12.39,
+  "longest_stitch_mm": 3.61,
+  "longest_thread_mm": 3.61,
+  "stitches": 1668,
+  "stops": 0,
+  "threads": 0,
+  "trims": 0
+ },
+ "before": {
+  "bounding_box": {
+   "height_mm": 38.4,
+   "max_x_mm": 37.7,
+   "max_y_mm": 19.2,
+   "min_x_mm": -37.7,
+   "min_y_mm": -19.2,
+   "width_mm": 75.4
+  },
+  "color_changes": 1,
+  "format": "dst",
+  "jumps": 4,
+  "longest_jump_mm": 12.39,
+  "longest_stitch_mm": 3.61,
+  "longest_thread_mm": 3.61,
+  "stitches": 1668,
+  "stops": 0,
+  "threads": 0,
+  "trims": 0
+ },
+ "difference": {
+  "color_changes": 0,
+  "jumps": 0,
+  "longest_jump_mm": 0.0,
+  "longest_stitch_mm": 0.0,
+  "longest_thread_mm": 0.0,
+  "stitches": 0,
+  "stops": 0,
+  "trims": 0
+ },
+ "format": "dst",
+ "inputs": {
+  "after": "/tmp/tmp8axv2jnx/tight_curves_after.dst",
+  "before": "/tmp/tmp8axv2jnx/tight_curves_before.dst"
+ }
+}

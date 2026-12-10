@@ -1,0 +1,57 @@
+{
+ "after": {
+  "bounding_box": {
+   "height_mm": 75.0,
+   "max_x_mm": 37.5,
+   "max_y_mm": 37.5,
+   "min_x_mm": -37.5,
+   "min_y_mm": -37.5,
+   "width_mm": 75.0
+  },
+  "color_changes": 1,
+  "format": "dst",
+  "jumps": 4,
+  "longest_jump_mm": 11.58,
+  "longest_stitch_mm": 4.13,
+  "longest_thread_mm": 4.13,
+  "stitches": 9104,
+  "stops": 0,
+  "threads": 0,
+  "trims": 0
+ },
+ "before": {
+  "bounding_box": {
+   "height_mm": 75.0,
+   "max_x_mm": 37.5,
+   "max_y_mm": 37.5,
+   "min_x_mm": -37.5,
+   "min_y_mm": -37.5,
+   "width_mm": 75.0
+  },
+  "color_changes": 1,
+  "format": "dst",
+  "jumps": 4,
+  "longest_jump_mm": 11.58,
+  "longest_stitch_mm": 4.13,
+  "longest_thread_mm": 4.13,
+  "stitches": 9104,
+  "stops": 0,
+  "threads": 0,
+  "trims": 0
+ },
+ "difference": {
+  "color_changes": 0,
+  "jumps": 0,
+  "longest_jump_mm": 0.0,
+  "longest_stitch_mm": 0.0,
+  "longest_thread_mm": 0.0,
+  "stitches": 0,
+  "stops": 0,
+  "trims": 0
+ },
+ "format": "dst",
+ "inputs": {
+  "after": "/tmp/tmpk3e76m3n/round_patch_after.dst",
+  "before": "/tmp/tmpk3e76m3n/round_patch_before.dst"
+ }
+}
