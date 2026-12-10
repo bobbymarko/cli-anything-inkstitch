@@ -45,9 +45,10 @@ def test_human_mode_unchanged():
 
 def test_cli_errors_keep_their_own_exit_codes(tmp_path):
     # a UserError raised inside a command (not a Click usage error) is untouched
-    r = _run("--json", "export", "file", "--format", "dst", "--out", "relative.dst")
-    assert r.exit_code == 1
-    assert json.loads(r.stdout)["error"]["type"] == "UserError"
+    r = _run("--json", "export", "file", "--project", str(tmp_path / "missing.json"),
+             "--format", "dst", "--out", str(tmp_path / "x.dst"))
+    assert r.exit_code == 2                     # ProjectError keeps exit 2
+    assert json.loads(r.stdout)["error"]["type"] == "ProjectError"
 
 
 def test_success_and_help_unaffected():

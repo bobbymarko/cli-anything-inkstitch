@@ -531,7 +531,7 @@ When using this CLI programmatically:
 1. **Always use `--json`** for parseable output.
 2. **Check return codes**: `0` success, `1` user error, `2` project/SVG error, `3` Ink/Stitch binary error, `4` validation error (under `--strict`).
 3. **Parse stderr** for human-readable error messages on failure.
-4. **Use absolute paths** for `--project`, `--svg`, `--out`, and any other file argument.
+4. **Paths may be relative** (resolved against the working directory) or absolute, for `--project`, `--svg`, `--out` and every other file argument. Payloads always report absolute paths — prefer absolute paths when handing a command to another process whose working directory you don't control.
 5. **Discover before assigning**: call `schema list-stitch-types` and `schema get-stitch-type --type <t>` before `params set`. The schema reflects the *installed* Ink/Stitch version, so don't hardcode param names.
 6. **Refresh element state** with `element list --refresh` after any external edit or `tools` invocation — those rewrite SVG geometry.
 7. **Validate before export**: `validate run --strict` catches malformed satin rails, too-narrow shapes, and missing rungs that would otherwise produce a useless DST file.

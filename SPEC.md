@@ -47,7 +47,7 @@ The project JSON is an *index* with undo/redo and session metadata. The actual d
 ### 1.1 File location and naming
 
 - Suffix: **`.inkstitch-cli.json`** (mirrors `.inkscape-cli.json` from the inkscape skill).
-- Always referenced by absolute path (`--project /abs/path/foo.inkstitch-cli.json`).
+- Referenced by path (`--project foo.inkstitch-cli.json` or `/abs/path/foo.inkstitch-cli.json`); a relative path resolves against the working directory.
 - A new project is created via `document open --svg <path> --project <path>` or `document new --project <path>`.
 
 ### 1.2 Top-level shape
@@ -152,7 +152,7 @@ Bounded ring buffer, **max 50 entries**. Older entries dropped FIFO. Each entry 
 - Without `--json` → human-readable text to stdout.
 - Exit codes: `0` success, `1` user error (bad flag, missing element id), `2` SVG/project error (unparseable, sha mismatch), `3` binary invocation error or engine output that fails its content check (`EngineOutputError`), `4` validation error (when `--strict` is set).
 - All error messages go to **stderr**; stdout stays clean for piping.
-- All file paths are **absolute**; relative paths return exit 1 with `error: path must be absolute: <path>`.
+- File paths may be absolute or relative. A relative path (and `~`) resolves against the working directory at the time of the command (`project.require_absolute`, `os.path.abspath` — collapses `..`, does not follow symlinks); an empty path is exit 1 `error: <label>: empty path`. Everything the project stores (`svg_path`, outputs reported in payloads) is absolute, so a project works from any directory. (Before P1-13 relative paths were refused with exit 1.)
 - All commands that mutate write a history entry before returning. `--no-history` suppresses (used internally by `session redo`).
 
 ### 2.2 REPL mode

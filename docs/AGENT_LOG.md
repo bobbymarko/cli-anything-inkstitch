@@ -349,3 +349,13 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: `ldd` "not found" on a PyInstaller bundle overstates requirements — only document what an engine call was seen to fail without.
 - Follow-up tasks added to ROADMAP: none.
 - Needs Ruky to test on a machine?: no.
+
+### P1-13 — Accept relative paths (AUDIT M5)
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Status: done (approved by Ruky at P0-6)
+- What changed: `project.require_absolute` resolves relative paths and `~` against the working directory (`os.path.abspath`: collapses `..`, doesn't follow symlinks) instead of refusing; empty path → `UserError`. `to_absolute` alias. `ProjectFile.load/load_or_create` and `project_lock` now use the resolved value (they discarded it before); the REPL resolves its project once at start. SPEC §1/§2.1, CLI skill rule 4.
+- How it was verified: probe — `document open --project p.json --svg design.svg` stores an absolute `svg_path`; export from a subdirectory with `../p.json` and the absolute path from `/` both work. `tests/test_relative_paths.py` (10). Full suite **1180 passed, 0 failed**. Backward compatible: every previously valid (absolute) path is unchanged.
+- Lessons / gotchas for future agents: a validate-only helper whose return value callers ignore becomes a bug the moment it starts transforming — check every call site uses the return.
+- Follow-up tasks added to ROADMAP: none.
+- Needs Ruky to test on a machine?: no.

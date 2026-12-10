@@ -16,7 +16,9 @@ from cli_anything_inkstitch.errors import CLIError
 
 
 def run_repl(ctx: click.Context) -> None:
-    project_path = ctx.obj.get("project_path")
+    from cli_anything_inkstitch.project import require_absolute
+    # resolved once, so every command in the session means the same project
+    project_path = require_absolute(ctx.obj.get("project_path"), "project")
     click.echo(f"cli-anything-inkstitch REPL — project: {project_path}")
     click.echo("type :help for meta-commands, :exit to quit")
     while True:
