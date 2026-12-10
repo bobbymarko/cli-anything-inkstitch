@@ -135,7 +135,8 @@ Bounded ring buffer, **max 50 entries**. Older entries dropped FIFO. Each entry 
 | `satin_column` | has stroke color AND (`inkstitch:satin_column="True"` OR stroke-width > satin_threshold) |
 | `running_stitch` | has stroke color, no satin attr, `inkstitch:stroke_method` unset or `"running_stitch"` |
 | `manual_stitch` | `inkstitch:stroke_method="manual_stitch"` (legacy `inkstitch:manual_stitch="True"` still recognised) |
-| `ripple_stitch` / `zigzag_stitch` / `bean_stitch` | `inkstitch:stroke_method=<value>` |
+| `ripple_stitch` / `zigzag_stitch` | `inkstitch:stroke_method=<value>` |
+| `bean_stitch` | a running stitch with a non-zero `inkstitch:bean_stitch_repeats` (`--stitch-type bean_stitch` writes `1`; there is no `bean_stitch` stroke_method) |
 | `ignore` | `<svg:use xlink:href="#inkstitch_ignore">` attached |
 | `unassigned` | none of the above (will be skipped during stitch) |
 

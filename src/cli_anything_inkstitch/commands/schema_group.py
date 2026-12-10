@@ -89,14 +89,15 @@ def list_commands(ctx, refresh_schema):
 @click.option("--write-clamp-table", is_flag=True,
               help="Also regenerate the packaged engine tables that the bootstrap "
                    "fallback uses: clamps (schema/engine_clamps.json) and param "
-                   "types/defaults (schema/engine_params.json).")
+                   "types/defaults (schema/engine_params.json), and which element classes raise "
+                   "each troubleshoot message (schema/engine_warnings.json).")
 @click.pass_context
 def extract_cmd(ctx, source, no_write, write_clamp_table):
     """Mine the full param schema from inkstitch source via AST."""
     from pathlib import Path
     from cli_anything_inkstitch.schema.extract import (
         extract_schema, find_inkstitch_source, write_cache, write_clamp_table as _write_clamps,
-        write_param_table as _write_params,
+        write_param_table as _write_params, write_warning_owner_table as _write_warnings,
     )
     root = Path(source) if source else find_inkstitch_source()
     if root is None:
@@ -106,6 +107,7 @@ def extract_cmd(ctx, source, no_write, write_clamp_table):
     schema = extract_schema(root)
     clamp_path = _write_clamps(schema) if write_clamp_table else None
     param_path = _write_params(schema) if write_clamp_table else None
+    warn_path = _write_warnings(root) if write_clamp_table else None
     if no_write:
         emit(ctx, schema)
         return
@@ -118,6 +120,7 @@ def extract_cmd(ctx, source, no_write, write_clamp_table):
         "source_root": schema["source"].get("root"),
         **({"wrote_clamp_table": str(clamp_path)} if clamp_path else {}),
         **({"wrote_param_table": str(param_path)} if param_path else {}),
+        **({"wrote_warning_table": str(warn_path)} if warn_path else {}),
     })
 
 

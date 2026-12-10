@@ -79,7 +79,8 @@ STITCH_MAP: dict[str, dict[str, Any]] = {
     "bean_stitch": {
         "host_class": "Stroke",
         "discriminator": ("stroke_method", "running_stitch"),
-        "defining_attribute": {"name": "stroke_method", "value": "bean_stitch"},
+        # a running stitch with bean repeats; "bean_stitch" is no stroke_method
+        "defining_attribute": {"name": "bean_stitch_repeats", "value": "1"},
         "geometry_requirements": ["stroke"],
     },
     "zigzag_stitch": {
@@ -828,4 +829,131 @@ def write_param_table(schema: dict, path: Path | None = None) -> Path:
     from cli_anything_inkstitch.schema.bootstrap import PARAM_TABLE_PATH
     path = path or PARAM_TABLE_PATH
     path.write_text(json.dumps(param_table(schema), indent=2, sort_keys=True) + "\n")
+    return path
+
+
+# --- Warning -> element class table (P1-34) ---------------------------------
+# Troubleshoot names an issue only by its message (`name` of a
+# ValidationMessage subclass, lib/elements/validation.py) and a position.
+# svg/issue_owner.py uses this table to drop candidate elements whose engine
+# class can never raise that message — e.g. "Satin has no rungs" is
+# instantiated only inside SatinColumn (lib/elements/satin_column.py
+# SatinColumn.validation_warnings) — before paying for a confirming
+# troubleshoot run. Mined, never hand-written (CLAUDE.md rule 2).
+
+_MESSAGE_ROOTS = {"ValidationMessage", "ValidationWarning", "ValidationError"}
+_ELEMENT_ROOT = "EmbroideryElement"
+
+
+def _base_names(node: ast.ClassDef) -> list[str]:
+    out = []
+    for b in node.bases:
+        if isinstance(b, ast.Name):
+            out.append(b.id)
+        elif isinstance(b, ast.Attribute):
+            out.append(b.attr)
+    return out
+
+
+def _message_text(node: ast.ClassDef) -> str | None:
+    """`name = _("...")` in the class body."""
+    for stmt in node.body:
+        if isinstance(stmt, ast.Assign) and any(
+                isinstance(t, ast.Name) and t.id == "name" for t in stmt.targets):
+            v = stmt.value
+            if isinstance(v, ast.Call) and isinstance(v.func, ast.Name) and v.func.id == "_" \
+                    and v.args and isinstance(v.args[0], ast.Constant):
+                return v.args[0].value
+            if isinstance(v, ast.Constant) and isinstance(v.value, str):
+                return v.value
+    return None
+
+
+def extract_warning_owners(source_root: Path) -> dict[str, list[str]]:
+    """{troubleshoot message name: [engine element classes that can raise it]}.
+
+    An element class "can raise" a message when the message class is
+    instantiated anywhere in its body or in a base element class's body
+    (subclasses inherit the validation methods). Message classes are
+    resolved in the module that instantiates them first (two modules define
+    their own MultipleGuideLineWarning), then anywhere.
+    """
+    root = Path(source_root) / "lib" / "elements"
+    defs: dict[tuple[str, str], ast.ClassDef] = {}
+    for f in sorted(root.glob("*.py")):
+        try:
+            tree = ast.parse(f.read_text(encoding="utf-8"))
+        except (SyntaxError, UnicodeDecodeError):
+            continue
+        for n in tree.body:
+            if isinstance(n, ast.ClassDef):
+                defs[(f.name, n.name)] = n
+    by_name: dict[str, list[tuple[str, str]]] = {}
+    for key in defs:
+        by_name.setdefault(key[1], []).append(key)
+
+    def lookup(module: str, name: str) -> tuple[str, str] | None:
+        if (module, name) in defs:
+            return (module, name)
+        keys = by_name.get(name) or []
+        return keys[0] if len(keys) == 1 else None
+
+    def ancestors(key: tuple[str, str], seen=None) -> list[tuple[str, str]]:
+        seen = seen or set()
+        out = []
+        for b in _base_names(defs[key]):
+            bk = lookup(key[0], b)
+            if bk and bk not in seen:
+                seen.add(bk)
+                out.append(bk)
+                out.extend(ancestors(bk, seen))
+        return out
+
+    def is_message(key) -> bool:
+        return key[1] in _MESSAGE_ROOTS or any(a[1] in _MESSAGE_ROOTS for a in ancestors(key)) \
+            or any(b in _MESSAGE_ROOTS for b in _base_names(defs[key]))
+
+    def is_element(key) -> bool:
+        return key[1] == _ELEMENT_ROOT or any(a[1] == _ELEMENT_ROOT for a in ancestors(key)) \
+            or _ELEMENT_ROOT in _base_names(defs[key])
+
+    def text_of(key) -> str | None:
+        for k in [key, *ancestors(key)]:
+            t = _message_text(defs[k])
+            if t:
+                return t
+        return None
+
+    own: dict[tuple[str, str], set[str]] = {}
+    for key, node in defs.items():
+        if not is_element(key):
+            continue
+        msgs = set()
+        for sub in ast.walk(node):
+            if isinstance(sub, ast.Call) and isinstance(sub.func, ast.Name):
+                mk = lookup(key[0], sub.func.id)
+                if mk and is_message(mk) and (t := text_of(mk)):
+                    msgs.add(t)
+        own[key] = msgs
+
+    owners: dict[str, set[str]] = {}
+    for key in own:
+        for k in [key, *ancestors(key)]:
+            for t in own.get(k, ()):
+                owners.setdefault(t, set()).add(key[1])
+    return {t: sorted(v) for t, v in sorted(owners.items())}
+
+
+def warning_owner_table(source_root: Path, version: str | None = None) -> dict:
+    return {
+        "inkstitch_version": version or detect_inkstitch_version(Path(source_root)),
+        "generated_by": "cli-anything-inkstitch schema extract --write-clamp-table",
+        "messages": extract_warning_owners(source_root),
+    }
+
+
+def write_warning_owner_table(source_root: Path, path: Path | None = None) -> Path:
+    from cli_anything_inkstitch.schema.bootstrap import WARNING_OWNERS_PATH
+    path = path or WARNING_OWNERS_PATH
+    path.write_text(json.dumps(warning_owner_table(source_root), indent=2, sort_keys=True) + "\n")
     return path

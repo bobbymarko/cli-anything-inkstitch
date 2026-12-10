@@ -99,13 +99,13 @@ class TestAttribute:
             asked.append(eid)
             return [dict(issue)] if eid == "a" else []
         issues = [issue]
-        issue_owner.attribute(_root(), issues, confirm=confirm)
+        issue_owner.attribute(_root(), issues, confirm=confirm, narrow=False)
         assert issues[0]["id"] == "a" and "id_candidates" not in issues[0]
         assert sorted(asked) == ["a", "bg"]
 
     def test_unconfirmed_tie_lists_candidates(self):
         issues = [self._issue(7, 4)]
-        issue_owner.attribute(_root(), issues)
+        issue_owner.attribute(_root(), issues, narrow=False)
         assert issues[0]["id"] is None
         assert set(issues[0]["id_candidates"]) == {"a", "bg"}
 
@@ -113,6 +113,63 @@ class TestAttribute:
         issues = [{"name": "x", "x": -500.0, "y": -500.0}]
         issue_owner.attribute(_root(), issues)
         assert issues[0]["id"] is None and "id_candidates" not in issues[0]
+
+
+class TestNarrowing:
+    """P1-34: settle ties without the engine where its own code decides."""
+
+    def _issue(self, name):
+        return TestAttribute()._issue(7, 4, name)
+
+    def _never(self, eid):
+        raise AssertionError(f"confirming run for {eid}: the tie should be settled already")
+
+    def test_satin_message_drops_the_fill_under_it(self):
+        # "Satin has no rungs" is raised only by SatinColumn (mined table)
+        issues = [self._issue("Satin has no rungs")]
+        issue_owner.attribute(_root(), issues, confirm=self._never)
+        assert issues[0]["id"] == "a"
+
+    def test_fill_message_drops_the_satin_on_it(self):
+        # the control: the same point, a FillStitch-only message -> the fill,
+        # though the satin's outline carries the point and (b) would pick it
+        issues = [self._issue("Small Fill")]
+        issue_owner.attribute(_root(), issues, confirm=self._never)
+        assert issues[0]["id"] == "bg"
+
+    def test_unknown_message_falls_back_to_outline_over_area(self):
+        issues = [self._issue("Some message the table does not know")]
+        issue_owner.attribute(_root(), issues, confirm=self._never)
+        assert issues[0]["id"] == "a"
+
+    def test_engine_classes_follow_node_to_elements(self):
+        r = _root()
+        el = {e.get("id"): e for e in r.iter() if isinstance(e.tag, str)}
+        assert "FillStitch" in issue_owner.engine_classes(el["bg"])
+        a = issue_owner.engine_classes(el["a"])
+        assert "SatinColumn" in a and "FillStitch" not in a
+        # an element with no fill set gets SVG's default black fill
+        bare = etree.fromstring(f'<svg {NS}><path id="p" d="M0,0 L1,1"/></svg>'.encode())[0]
+        assert "FillStitch" in issue_owner.engine_classes(bare)
+
+    @pytest.mark.skipif(not (__import__("pathlib").Path(__file__).parent.parent
+                             / "inkstitch" / "lib" / "elements").exists(),
+                        reason="inkstitch source checkout not present")
+    def test_shipped_table_matches_a_fresh_extraction(self):
+        import pathlib
+        from cli_anything_inkstitch.schema.bootstrap import WARNING_OWNERS_PATH
+        from cli_anything_inkstitch.schema.extract import warning_owner_table
+        engine = pathlib.Path(__file__).parent.parent / "inkstitch"
+        assert json.loads(WARNING_OWNERS_PATH.read_text()) == warning_owner_table(engine), (
+            "schema/engine_warnings.json is stale: run `schema extract --write-clamp-table`")
+
+    def test_table_knows_the_satin_messages(self):
+        from cli_anything_inkstitch.schema.bootstrap import load_warning_owners
+        owners = load_warning_owners()
+        for name in ("Satin has no rungs", "Rail is a closed path",
+                     "Satin has exactly two rungs", "Rung doesn't intersect rails"):
+            assert owners[name] == ["SatinColumn"]
+        assert owners["Small Fill"] == ["FillStitch"]
 
 
 @pytest.mark.skipif(discover() is None, reason="Ink/Stitch binary not installed")

@@ -31,11 +31,10 @@ needs_source = pytest.mark.skipif(not (ENGINE / "lib" / "elements").exists(),
                                   reason="inkstitch source checkout not present")
 needs_binary = pytest.mark.skipif(discover() is None, reason="Ink/Stitch binary not installed")
 
-# bean_stitch writes stroke_method="bean_stitch", which is no engine option
-# either; the engine sews it as a running stitch (lib/elements/stroke.py
-# Stroke.to_stitch_groups `else` branch), so it only beans once
-# bean_stitch_repeats is set. Tracked as P1-37.
-KNOWN_INVENTED = {"bean_stitch"}
+# Types whose definer is knowingly not an engine option (none since P1-37:
+# bean_stitch wrote stroke_method="bean_stitch", which the engine sews as a
+# plain running stitch; it now writes bean_stitch_repeats="1").
+KNOWN_INVENTED: set[str] = set()
 
 NS = 'xmlns="http://www.w3.org/2000/svg" xmlns:inkstitch="http://inkstitch.org/namespace"'
 # Stamped current (lib/update.py INKSTITCH_SVG_VERSION 4) so that a document
@@ -148,3 +147,49 @@ def test_cross_stitch_half_was_tatami(tmp_path):
                        "--cross-stitch-method", "half_cross")
     assert invented == tatami
     assert half != tatami
+
+
+# ---- P1-37: bean_stitch -------------------------------------------------
+
+def test_bean_definer_is_a_repeat_count_not_a_stroke_method():
+    da = STITCH_TYPES["bean_stitch"]["defining_attribute"]
+    assert da == {"name": "bean_stitch_repeats", "value": "1"}
+
+
+def test_classify_reads_bean_from_the_repeats():
+    from lxml import etree
+
+    from cli_anything_inkstitch.svg.elements import classify
+
+    def el(a):
+        return etree.fromstring(STROKE.format(a=a).encode()).find(".//{*}path")
+    assert classify(el("")) == "running_stitch"
+    assert classify(el('inkstitch:bean_stitch_repeats="2"')) == "bean_stitch"
+    assert classify(el('inkstitch:bean_stitch_repeats="0"')) == "running_stitch"
+    assert classify(el('inkstitch:stroke_method="running_stitch" '
+                       'inkstitch:bean_stitch_repeats="0 1"')) == "bean_stitch"
+    # the old invented value, unbeaned, is what the engine sews: a running stitch
+    assert classify(el('inkstitch:stroke_method="bean_stitch"')) == "running_stitch"
+
+
+def test_set_type_keeps_existing_repeats_and_drops_the_invented_method(tmp_path):
+    proj, svg = _open(tmp_path, "b", STROKE.format(
+        a='inkstitch:stroke_method="bean_stitch" inkstitch:bean_stitch_repeats="2"'))
+    r = _cli("params", "set", "--project", proj, "--id", "e", "--stitch-type", "bean_stitch")
+    assert r.exit_code == 0, r.output
+    text = svg.read_text()
+    assert 'bean_stitch_repeats="2"' in text and "stroke_method" not in text
+
+
+@needs_binary
+def test_bean_stitch_type_beans(tmp_path):
+    running, _ = _plan_of(tmp_path, "running", STROKE)
+    bean, text = _plan_of(tmp_path, "bean", STROKE, "--stitch-type", "bean_stitch")
+    assert 'bean_stitch_repeats="1"' in text and "stroke_method" not in text
+    # control: the engine's own bean stitch, written directly
+    direct, _ = _plan_of(tmp_path, "direct", STROKE, attrs='inkstitch:bean_stitch_repeats="1"')
+    assert bean == direct
+    # and it is not the plain running stitch the old stroke_method sewed
+    assert bean != running and len(bean) > len(running)
+    old, _ = _plan_of(tmp_path, "old", STROKE, attrs='inkstitch:stroke_method="bean_stitch"')
+    assert old == running
