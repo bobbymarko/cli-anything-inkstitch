@@ -1,0 +1,5 @@
+# The reference fixtures are pinned by sha256 against the recorded baseline
+# (tests/test_reference_designs.py::test_baseline_was_taken_from_the_current_fixtures).
+# Windows checkouts convert LF to CRLF by default, which changes the hash, so
+# keep these files byte-exact on every platform.
+tests/fixtures/reference/*.svg -text
