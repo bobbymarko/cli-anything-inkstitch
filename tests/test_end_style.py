@@ -143,7 +143,7 @@ class TestRoutedTrimsWithoutTheSchema:
     lettering writes trim_after; it used to be refused, dropping every param
     of those elements."""
 
-    def test_routed_e_keeps_its_params(self, tmp_path):
+    def test_lettering_keeps_its_params(self, tmp_path):
         ns = 'xmlns="http://www.w3.org/2000/svg" xmlns:inkstitch="http://inkstitch.org/namespace"'
         svg = tmp_path / "d.svg"
         svg.write_text(f'<svg {ns} width="60mm" height="40mm" viewBox="0 0 60 40">'
@@ -151,9 +151,13 @@ class TestRoutedTrimsWithoutTheSchema:
         proj = str(tmp_path / "p.json")
         CliRunner().invoke(root, ["--json", "document", "open", "--project", proj, "--svg", str(svg)])
         r = CliRunner().invoke(root, ["--json", "tools", "text-to-satin", "--project", proj, "--font", FONT,
-                                      "--text", "E", "--height-mm", "20"])
+                                      "--text", "EE", "--height-mm", "20", "--no-route"])
         assert r.exit_code == 0, r.output
         assert "param_errors" not in json.loads(r.output)
+        # letters are trimmed apart (trim_after), with or without routing; no
+        # engine call here, so this runs where the binary isn't installed
+        root_ = etree.parse(str(svg)).getroot()
+        assert any(e.get("{http://inkstitch.org/namespace}trim_after") for e in root_.iter())
 
     def test_trim_after_is_settable(self, tmp_path):
         ns = 'xmlns="http://www.w3.org/2000/svg" xmlns:inkstitch="http://inkstitch.org/namespace"'
