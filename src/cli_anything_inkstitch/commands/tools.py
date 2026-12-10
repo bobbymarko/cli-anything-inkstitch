@@ -952,6 +952,10 @@ def digitize_lineart(ctx, project_path, image_path, width_mm, height_mm,
              "area_mm2": round(len(c) * (kd / PIXELS_PER_MM) ** 2, 2)}
             for c in uncovered],
     }
+    # report, don't block: gate_ok judges stitchability of what was made,
+    # coverage_ok whether everything drawn was made (P1-24: a 6 mm "Ruky"
+    # lost three letters with gate_ok true and nothing else saying so)
+    payload["coverage_ok"] = not uncovered
 
     # 8: route + style
     if route:
@@ -975,6 +979,12 @@ def digitize_lineart(ctx, project_path, image_path, width_mm, height_mm,
     gate = run_gate(project_path)
     payload["gate_ok"] = gate.get("ok")
     payload["gate_issues"] = len(gate.get("issues", []))
+    if uncovered and not (ctx.obj or {}).get("json"):
+        total = sum(u["area_mm2"] for u in payload["uncovered_ink"])
+        click.echo(
+            f"warning: {len(uncovered)} patch(es) of drawn ink "
+            f"({total:.1f} mm2) have no stitches — magenta in "
+            f"{overlay_path}; see uncovered_ink", err=True)
     emit(ctx, payload)
 
 

@@ -13,19 +13,33 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 
-def draw(scale=1, text_at=(240, 240), text=True):
+SHAPES = ("square", "tick", "eye_outline", "eye_ring", "arc", "triangle", "text")
+
+
+def draw(scale=1, text_at=(240, 240), text=True, only=None):
+    """only: draw just these SHAPES (the per-shape masks for the controls)."""
     s = scale
     img = Image.new("L", (400 * s, 300 * s), 255)
     d = ImageDraw.Draw(img)
-    d.rectangle((40 * s, 40 * s, 160 * s, 160 * s), outline=0, width=6 * s)
-    d.line((40 * s, 40 * s, 160 * s, 160 * s), fill=0, width=6 * s)
-    d.line((70 * s, 100 * s, 90 * s, 120 * s), fill=0, width=2 * s)
-    d.ellipse((200 * s, 40 * s, 360 * s, 160 * s), outline=0, width=4 * s)
-    d.ellipse((250 * s, 70 * s, 310 * s, 130 * s), fill=0)
-    d.ellipse((265 * s, 85 * s, 295 * s, 115 * s), fill=255)
-    d.arc((40 * s, 180 * s, 200 * s, 280 * s), 180, 360, fill=0, width=3 * s)
-    d.polygon([(230 * s, 200 * s), (380 * s, 220 * s), (300 * s, 290 * s)], outline=0, width=5 * s)
-    if text:
+
+    def want(name):
+        return only is None or name in only
+    if want("square"):
+        d.rectangle((40 * s, 40 * s, 160 * s, 160 * s), outline=0, width=6 * s)
+        d.line((40 * s, 40 * s, 160 * s, 160 * s), fill=0, width=6 * s)
+    if want("tick"):
+        d.line((70 * s, 100 * s, 90 * s, 120 * s), fill=0, width=2 * s)
+    if want("eye_outline"):
+        d.ellipse((200 * s, 40 * s, 360 * s, 160 * s), outline=0, width=4 * s)
+    if want("eye_ring"):
+        d.ellipse((250 * s, 70 * s, 310 * s, 130 * s), fill=0)
+        d.ellipse((265 * s, 85 * s, 295 * s, 115 * s), fill=255)
+    if want("arc"):
+        d.arc((40 * s, 180 * s, 200 * s, 280 * s), 180, 360, fill=0, width=3 * s)
+    if want("triangle"):
+        d.polygon([(230 * s, 200 * s), (380 * s, 220 * s), (300 * s, 290 * s)],
+                  outline=0, width=5 * s)
+    if text and want("text"):
         d.text((text_at[0] * s, text_at[1] * s), "Ruky", fill=0,
                font=ImageFont.load_default(size=28 * s))
     return img

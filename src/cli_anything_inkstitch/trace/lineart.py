@@ -314,12 +314,24 @@ UNCOVERED_GROUP_GAP_MM = 0.6
 # patches 1.3–3.4 mm2. In mm, not px, so it means the same at any scan
 # resolution.
 UNCOVERED_MIN_MM2 = 1.0
+# A patch is a dropped mark only if it reaches farther past stitched ink
+# than this many times its own half-thickness, i.e. more than a full line
+# width. A centerline rounds corners and stops short of butt ends, leaving
+# nubs hanging off covered ink; those never reach past one line width
+# (measured: depth 2 px at half-thickness 2-4 px on the square/diagonal
+# corner at 50, 80 and 100 mm, where the 100 mm nub is 4 mm2 and passes
+# any area test). Dropped letters and lines reach 3.5x and more (7-11 px at
+# half-thickness 1-2 for the P1-24 text; 189 px for a lost ellipse). A
+# patch touching no stitched ink at all always qualifies.
+# docs/evidence/P1-24/coverage_controls.txt prints both per patch.
+UNCOVERED_MIN_DEPTH_RATIO = 2.0
 
 
 def uncovered_ink(img, stroke_polys_src, px_per_mm: float,
                   slack: float = UNCOVERED_SLACK_PX,
                   min_mm2: float = UNCOVERED_MIN_MM2, registered_polys_src=(),
-                  gap_mm: float = UNCOVERED_GROUP_GAP_MM):
+                  gap_mm: float = UNCOVERED_GROUP_GAP_MM,
+                  min_depth_ratio: float = UNCOVERED_MIN_DEPTH_RATIO):
     """Ink no stroke stitches: (groups of >= min_size pixels, registration offset).
 
     uncovered_ink_components judges whole ink components against a fixed
@@ -329,7 +341,9 @@ def uncovered_ink(img, stroke_polys_src, px_per_mm: float,
     when a stroke (registered onto the ink, register_strokes) passes within
     its local half-thickness + slack. `registered_polys_src` are strokes
     already in source px (recovered marks, drawn from the raster itself):
-    they count as coverage but take no offset.
+    they count as coverage but take no offset. Patches are kept when at
+    least min_mm2 and reaching past stitched ink by more than
+    min_depth_ratio x their half-thickness (UNCOVERED_MIN_DEPTH_RATIO).
     """
     from PIL import Image, ImageDraw
     gap = max(1, round(gap_mm * px_per_mm))
@@ -360,6 +374,9 @@ def uncovered_ink(img, stroke_polys_src, px_per_mm: float,
     to_line = _bfs_distance(w, h, on_line)
     half = local_half_thickness(ink, to_bg)
     left = {p for p in ink if to_line.get(p, 10 ** 9) > half[p] + slack}
+    # how far each leftover pixel lies from stitched ink, through the ink
+    covered = [p for p in ink if p not in left]
+    depth = _bfs_distance(w, h, covered, passable=ink) if min_depth_ratio > 0 else {}
     seen: set = set()
     out = []
     for start in sorted(left):
@@ -377,8 +394,13 @@ def uncovered_ink(img, stroke_polys_src, px_per_mm: float,
                     if n in left and n not in seen:
                         seen.add(n)
                         q.append(n)
-        if len(comp) >= min_size:
-            out.append(comp)
+        if len(comp) < min_size:
+            continue
+        if min_depth_ratio > 0:
+            reach = max(depth.get(p, 10 ** 9) for p in comp)
+            if reach < min_depth_ratio * max(half[p] for p in comp):
+                continue
+        out.append(comp)
     return out, (dx, dy)
 
 

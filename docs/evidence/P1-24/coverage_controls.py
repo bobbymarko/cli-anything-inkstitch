@@ -15,6 +15,7 @@ defaults report.
 Usage: python docs/evidence/P1-24/coverage_controls.py > coverage_controls.txt
 (every image in variants.py)
 """
+import importlib.util
 import json
 import sys
 import tempfile
@@ -69,7 +70,7 @@ def main(image, variant_kw):
     print(f"source raster {img.size}, crop origin {box} (reproduces the command's raster exactly)")
     ppm = kw["px_per_mm"]
     print(f"px per mm: {ppm:.3f}")
-    raw, off = lineart.uncovered_ink(img, polys, px_per_mm=ppm, min_mm2=0, gap_mm=1e-9,
+    raw, off = lineart.uncovered_ink(img, polys, px_per_mm=ppm, min_mm2=0, gap_mm=1e-9, min_depth_ratio=0,
                                      registered_polys_src=kw.get("registered_polys_src", ()))
     print(f"registration offset (px): {off}")
     left = {p for comp in raw for p in comp}
@@ -86,21 +87,47 @@ def main(image, variant_kw):
     sizes_other = sorted((len(c) for c in raw if not set(c) & tink), reverse=True)
     print(f"8-connected groups touching text, px: {sizes_text}")
     print(f"8-connected groups elsewhere, px (top 10): {sizes_other[:10]}")
-    grouped, _ = lineart.uncovered_ink(img, polys, px_per_mm=ppm, min_mm2=0,
+    grouped, _ = lineart.uncovered_ink(img, polys, px_per_mm=ppm, min_mm2=0, min_depth_ratio=0,
                                        registered_polys_src=kw.get("registered_polys_src", ()))
     mm2 = lambda c: round(len(c) / ppm ** 2, 2)  # noqa: E731
     print("grouped (gap %.1f mm), mm2 touching text: %s; elsewhere (top 8): %s" % (
         lineart.UNCOVERED_GROUP_GAP_MM,
         sorted((mm2(c) for c in grouped if set(c) & tink), reverse=True),
         sorted((mm2(c) for c in grouped if not set(c) & tink), reverse=True)[:8]))
+    # each patch >= UNCOVERED_MIN_MM2: area, reach past stitched ink (px),
+    # max half-thickness (px), kept by the depth test?
+    w_, h_ = img.size
+    to_bg = lineart._bfs_distance(w_, h_, [(x, y) for y in range(h_) for x in range(w_)
+                                            if (x, y) not in ink])
+    half = lineart.local_half_thickness(ink, to_bg)
+    depth = lineart._bfs_distance(w_, h_, list(ink - left), passable=ink)
+    rows = []
+    for c in grouped:
+        if len(c) / ppm ** 2 < lineart.UNCOVERED_MIN_MM2:
+            continue
+        reach, hmax = max(depth.get(p, 10 ** 9) for p in c), max(half[p] for p in c)
+        rows.append((mm2(c), "text" if set(c) & tink else "other", reach, hmax,
+                     reach >= lineart.UNCOVERED_MIN_DEPTH_RATIO * hmax))
+    print("patches >= min area (mm2, where, reach px, half px, reported):", rows)
+    # which drawn shape the leftover belongs to (each shape drawn alone)
+    crop = box + (box[0] + img.size[0], box[1] + img.size[1])
+    for name in variants.SHAPES:
+        if name == "text" and not tink:
+            continue
+        smask = variants.draw(**{**variant_kw, "only": {name}}).crop(crop).load()
+        spx = {p for p in ink if smask[p] < 128}
+        if spx:
+            print(f"  {name:12s} ink {len(spx):6d} px, uncovered {len(spx & left) / len(spx):6.1%}")
+    print(f"spurs removed: {payload['spurs_removed']}; recovered marks: {len(payload['recovered_marks'])}")
     print(f"command payload uncovered_ink: {payload['uncovered_ink']}")
+    print(f"coverage_ok: {payload['coverage_ok']}, gate_ok: {payload['gate_ok']}")
 
+
+_spec = importlib.util.spec_from_file_location("variants", HERE / "variants.py")
+variants = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(variants)
 
 if __name__ == "__main__":
-    import importlib.util
-    spec = importlib.util.spec_from_file_location("variants", HERE / "variants.py")
-    variants = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(variants)
     with tempfile.TemporaryDirectory() as d:
         for name, vkw in variants.VARIANTS.items():
             path = Path(d) / f"{name}.png"

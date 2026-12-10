@@ -95,6 +95,116 @@ class TestReverseCoverage:
         assert lineart.uncovered_ink_components(img, mask) == []
 
 
+PPM = 4.5  # source px per mm in the uncovered_ink unit tests
+
+
+def _ink(img):
+    w, h = img.size
+    px = img.load()
+    return {(x, y) for y in range(h) for x in range(w) if px[x, y] < 128}
+
+
+class TestUncoveredInk:
+    """P1-24: ink is judged per pixel, so a mark merged into a covered shape
+    (small text touching a triangle) is reported, not averaged away."""
+
+    def _bar_with_letter(self, scale=1):
+        s = scale
+        img = Image.new("L", (160 * s, 90 * s), 255)
+        d = ImageDraw.Draw(img)
+        d.line((10 * s, 30 * s, 150 * s, 30 * s), fill=0, width=8 * s)  # stitched
+        d.line((80 * s, 30 * s, 80 * s, 70 * s), fill=0, width=3 * s)   # letter stem
+        return img, [[(10 * s, 30 * s), (150 * s, 30 * s)]]
+
+    def test_mark_merged_into_a_covered_shape_is_reported(self):
+        img, strokes = self._bar_with_letter()
+        # control: the per-component pass sees one mostly-covered component
+        mask = lineart.stroke_cover_mask(img.size, strokes)
+        assert lineart.uncovered_ink_components(img, mask) == []
+        out, _off = lineart.uncovered_ink(img, strokes, px_per_mm=PPM)
+        assert len(out) == 1
+        xs = [x for x, _ in out[0]]
+        ys = [y for _, y in out[0]]
+        # the stem below the bar, and nothing of the bar itself
+        assert 77 <= min(xs) and max(xs) <= 83
+        assert min(ys) >= 30 and max(ys) >= 68
+
+    def test_fully_stitched_ink_reports_nothing(self):
+        img = Image.new("L", (160, 90), 255)
+        ImageDraw.Draw(img).line((10, 30, 150, 30), fill=0, width=8)
+        assert lineart.uncovered_ink(img, [[(10, 30), (150, 30)]], px_per_mm=PPM)[0] == []
+
+    def test_stitching_the_letter_too_clears_it(self):
+        img, strokes = self._bar_with_letter()
+        strokes = strokes + [[(80, 30), (80, 70)]]
+        assert lineart.uncovered_ink(img, strokes, px_per_mm=PPM)[0] == []
+
+    def test_strokes_off_the_medial_axis_are_registered(self):
+        # digitize-lineart's step 5 leaves centerlines shifted up-left by
+        # half a line width; coverage must find the shift, not assume it
+        img = Image.new("L", (120, 120), 255)
+        ImageDraw.Draw(img).rectangle((20, 20, 100, 100), outline=0, width=6)
+        axis = [(22.5, 22.5), (97.5, 22.5), (97.5, 97.5), (22.5, 97.5), (22.5, 22.5)]
+        shifted = [(x - 3, y - 3) for x, y in axis]
+        out, off = lineart.uncovered_ink(img, [shifted], px_per_mm=PPM)
+        assert off == (3, 3)
+        assert out == []
+
+    def test_already_registered_strokes_take_no_offset(self):
+        img, strokes = self._bar_with_letter()
+        moved = [[(x - 3, y - 3) for x, y in strokes[0]]]
+        out, off = lineart.uncovered_ink(img, moved, px_per_mm=PPM,
+                                         registered_polys_src=[[(80, 30), (80, 70)]])
+        assert off == (3, 3)
+        assert out == []
+
+    def test_reported_area_is_resolution_independent(self):
+        areas = []
+        for scale in (1, 2):
+            img, strokes = self._bar_with_letter(scale)
+            out, _ = lineart.uncovered_ink(img, strokes, px_per_mm=PPM * scale)
+            assert len(out) == 1
+            areas.append(len(out[0]) / (PPM * scale) ** 2)
+        assert areas[1] == pytest.approx(areas[0], rel=0.2)
+
+    def test_patches_under_the_minimum_area_are_dropped(self):
+        img, strokes = self._bar_with_letter()
+        out, _ = lineart.uncovered_ink(img, strokes, px_per_mm=PPM)
+        area = len(out[0]) / PPM ** 2
+        assert lineart.uncovered_ink(img, strokes, px_per_mm=PPM,
+                                     min_mm2=area + 0.1)[0] == []
+
+    def _bar_stopped_short(self, short):
+        img = Image.new("L", (160, 60), 255)
+        ImageDraw.Draw(img).rectangle((10, 26, 150, 33), fill=0)  # 8 px thick
+        return img, [[(10, 29.5), (150 - short, 29.5)]]
+
+    def test_a_nub_past_the_stroke_end_is_not_a_dropped_mark(self):
+        # a centerline stopping short of a butt end (or rounding a corner)
+        # leaves less than a line width of ink hanging off stitched ink
+        img, strokes = self._bar_stopped_short(14)
+        assert lineart.uncovered_ink(img, strokes, px_per_mm=PPM)[0] == []
+        # control: the leftover is there and big enough for the area test
+        assert len(lineart.uncovered_ink(img, strokes, px_per_mm=PPM,
+                                         min_depth_ratio=0)[0]) == 1
+
+    def test_a_missing_run_longer_than_a_line_width_is_reported(self):
+        img, strokes = self._bar_stopped_short(30)
+        out, _ = lineart.uncovered_ink(img, strokes, px_per_mm=PPM)
+        assert len(out) == 1
+        assert max(x for x, _ in out[0]) == 150
+
+    def test_local_half_thickness_is_the_marks_not_the_edge_distance(self):
+        img = Image.new("L", (60, 40), 255)
+        ImageDraw.Draw(img).rectangle((10, 10, 50, 18), fill=0)  # 9 px thick
+        ink = _ink(img)
+        background = [(x, y) for y in range(40) for x in range(60) if (x, y) not in ink]
+        to_bg = lineart._bfs_distance(60, 40, background)
+        half = lineart.local_half_thickness(ink, to_bg)
+        assert to_bg[(30, 10)] == 1          # edge pixel: 1 px from paper
+        assert half[(30, 10)] == half[(30, 14)] == to_bg[(30, 14)] == 5
+
+
 class TestBuildPxDocument:
     def test_px_unit_viewbox_and_scale(self, tmp_path):
         traced = tmp_path / "t.svg"
@@ -194,6 +304,10 @@ class TestDigitizeLineartEndToEnd:
         assert r.exit_code == 0, r.output
         payload = json.loads(r.output)
         assert payload["gate_ok"] is True
+        # every drawn mark is stitched, so nothing is reported (control for
+        # TestUncoveredInkOnTheCommand)
+        assert payload["uncovered_ink"] == []
+        assert payload["coverage_ok"] is True
         assert payload["routed"] is True
         assert payload["styled_tops"] > 0
         assert payload["strokes"] >= 3  # square + diagonal pieces + tick
@@ -235,3 +349,59 @@ class TestDigitizeLineartEndToEnd:
         # request.  The failure this catches is scale corruption: a px/mm
         # mix-up sews at 13.2 or 189 mm, not inside this band.
         assert 0.7 * 50 < (x1 - x0) / 10 < 1.05 * 50
+
+
+def _p1_24_variants():
+    import importlib.util
+    from pathlib import Path
+    path = Path(__file__).resolve().parents[1] / "docs" / "evidence" / "P1-24" / "variants.py"
+    spec = importlib.util.spec_from_file_location("p1_24_variants", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+@pytest.mark.skipif(discover() is None, reason="Ink/Stitch binary not installed")
+@pytest.mark.skipif(not HAVE_VTRACER, reason="vtracer not installed")
+class TestUncoveredInkOnTheCommand:
+    """P1-24: on the P1-8 test image at 80 mm, R, k and y of a ~6 mm "Ruky"
+    touching the triangle got no centerline and the payload said only
+    gate_ok: true. Drive the same image with and without the text: the
+    report must name the text, and only the text."""
+
+    def _run(self, tmp_path, name, **kw):
+        variants = _p1_24_variants()
+        image = tmp_path / f"{name}.png"
+        variants.draw(**kw).save(image)
+        r = CliRunner().invoke(root, [
+            "--json", "tools", "digitize-lineart", "--project",
+            str(tmp_path / f"{name}.inkstitch-cli.json"), "--image", str(image),
+            "--width-mm", "80", "--no-route"])
+        assert r.exit_code == 0, r.output
+        return json.loads(r.stdout), variants, image
+
+    def test_dropped_text_is_reported_and_nothing_else(self, tmp_path):
+        payload, variants, image = self._run(tmp_path, "base")
+        assert payload["gate_ok"] is True       # the gate alone says nothing
+        assert payload["coverage_ok"] is False
+        assert payload["uncovered_ink"], "dropped letters not reported"
+        # where the text is, in the payload's mm: crop origin is the ink
+        # bbox less threshold_image's 8 px margin; mm per source px is
+        # width_mm / cropped width
+        bw = lambda im: im.convert("L").point(lambda v: 0 if v < 128 else 255)  # noqa: E731
+        x0, y0, _x1, _y1 = lineart.ink_bbox(bw(Image.open(image)))
+        ox, oy = max(0, x0 - 8), max(0, y0 - 8)
+        mm_per_px = 80 / lineart.threshold_image(image).size[0]
+        tx0, ty0, tx1, ty1 = lineart.ink_bbox(bw(variants.draw(only={"text"})))
+        tx1, ty1 = tx1 + 1, ty1 + 1
+        tol = 0.5
+        for u in payload["uncovered_ink"]:
+            bx0, by0, bx1, by1 = u["bbox_mm"]
+            assert (tx0 - ox) * mm_per_px - tol <= bx0 and bx1 <= (tx1 - ox) * mm_per_px + tol, u
+            assert (ty0 - oy) * mm_per_px - tol <= by0 and by1 <= (ty1 - oy) * mm_per_px + tol, u
+        assert sum(u["area_mm2"] for u in payload["uncovered_ink"]) > 3
+
+    def test_without_the_text_nothing_is_reported(self, tmp_path):
+        payload, _v, _i = self._run(tmp_path, "no_text", text=False)
+        assert payload["uncovered_ink"] == []
+        assert payload["coverage_ok"] is True

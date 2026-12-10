@@ -567,3 +567,23 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: a fill's area contains every point of a letter on top of it, so geometry alone can't separate them. The engine's own per-element run can. The tie-breaking runs cost about 1–2 s each; the full suite went from ~290 s to ~375 s because export tests now pay for them.
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: no
+
+### P1-24 — digitize-lineart reports ink it did not stitch
+- Date / agent: 2026-12-10 / Claude Code (cloud sessions; started in 01TBisgpV3oh4rCq2wWo73Z4, finished in a follow-up session)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Status: done
+- What changed:
+  - `trace/lineart.py uncovered_ink`: judges each ink pixel against the strokes (registered onto the medial axis), groups leftovers, reports patches ≥ 1 mm² that reach more than a line width past stitched ink.
+  - `tools digitize-lineart` payload: `uncovered_ink: [{bbox_mm, area_mm2}]` and `coverage_ok`; human-mode stderr warning; overlay paints uncovered ink magenta. `gate_ok` unchanged (report, not block).
+  - CLI skill row updated.
+- How it was verified:
+  - `docs/evidence/P1-24/coverage_controls.py`: the test image is drawn from code, so each shape's pixels are known. base reports only the text, no_text nothing, text_free only the text.
+  - base_2x reports the text and 47.6 mm² of the eye outline. Checked on the exported DST (`preview stitch-sim`): that half of the ellipse really is not sewn (cause: P1-35).
+  - `tests/test_lineart.py`: `TestUncoveredInk` (10 synthetic-raster tests), `TestUncoveredInkOnTheCommand` (real engine, with/without text), and the existing end-to-end test now asserts a clean drawing reports nothing.
+  - Full suite: pytest exit code 0 (1285 passed, 12 skipped, 2 xfailed; every skip is a missing fixture, Inkscape or stitchpilot).
+- Lessons / gotchas for future agents:
+  - The WIP note called base_2x a false positive. It was a true one: look at the sewn file before tuning a detector to stay quiet.
+  - An area threshold in mm can't separate corner nubs from dropped marks: the same nub is 1 mm² at 50 mm and 4 mm² at 100 mm. Reach past stitched ink, relative to line thickness, separates them (nubs ≤ 1x, dropped letters ≥ 3.5x).
+  - `pyproject` sets `addopts = "-q"`, so `pytest -q` prints no pass/fail summary line; check the exit code or pass `-o addopts=""`.
+- Follow-up tasks added to ROADMAP: P1-35 (step-5 alignment deletes real strokes at higher resolution).
+- Needs Ruky to test on a machine?: no
