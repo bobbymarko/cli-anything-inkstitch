@@ -52,7 +52,7 @@ def load_schema(version: str | None = None, refresh: bool = False,
         f = cache_file(version)
         if f.exists():
             try:
-                return json.loads(f.read_text())
+                return json.loads(f.read_text(encoding="utf-8"))
             except json.JSONDecodeError:
                 pass
     else:
@@ -60,19 +60,19 @@ def load_schema(version: str | None = None, refresh: bool = False,
             f = cache_file(prefer_version)
             if f.exists():
                 try:
-                    return json.loads(f.read_text())
+                    return json.loads(f.read_text(encoding="utf-8"))
                 except json.JSONDecodeError:
                     pass
         latest = latest_extracted_cache()
         if latest is not None:
             try:
-                return json.loads(latest.read_text())
+                return json.loads(latest.read_text(encoding="utf-8"))
             except json.JSONDecodeError:
                 pass
 
     v = version or "bootstrap"
     schema = bootstrap_schema(version=v)
-    cache_file(v).write_text(json.dumps(schema, indent=2))
+    cache_file(v).write_text(json.dumps(schema, indent=2), encoding="utf-8")
     return schema
 
 

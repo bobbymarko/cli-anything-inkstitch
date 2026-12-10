@@ -929,3 +929,11 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: summing |Δangle| over skeleton pixels measures jitter, not bend.
 - Follow-up tasks added to ROADMAP: none (the open part stays on P4-4)
 - Needs Ruky to test on a machine?: not yet
+
+### Fix — Windows CI: schema files read as UTF-8
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #16
+- Status: done
+- What changed: main's Windows job failed after PR #15. P4-2 put the engine's first non-ASCII unit ("± %", `random_split_jitter_percent`) into engine_params.json, and `read_text()` without an encoding decodes it as cp1252 on Windows, both when reading the shipped table and when parsing the engine source. Every read and write of schema files in `schema/` (bootstrap, cache, extract, probe) now passes `encoding="utf-8"`. This is a user-facing fix too: Windows users got a garbled unit.
+- How it was verified: under `LC_ALL=C PYTHONUTF8=0`, tests/test_engine_param_table.py fails 3 tests before the fix and passes all 17 after it.
+- Lessons / gotchas for future agents: pass an encoding to every `read_text`/`write_text` of files that can hold non-ASCII text; Linux CI does not catch a missing one.

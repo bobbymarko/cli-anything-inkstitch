@@ -34,7 +34,7 @@ needs_source = pytest.mark.skipif(not (ENGINE / "lib" / "elements").exists(),
 def test_shipped_table_matches_a_fresh_extraction():
     from cli_anything_inkstitch.schema.extract import extract_schema, param_table
     fresh = param_table(extract_schema(ENGINE))
-    assert json.loads(PARAM_TABLE_PATH.read_text()) == fresh, (
+    assert json.loads(PARAM_TABLE_PATH.read_text(encoding="utf-8")) == fresh, (
         "schema/engine_params.json is stale: run "
         "`schema extract --write-clamp-table` against the engine source")
 

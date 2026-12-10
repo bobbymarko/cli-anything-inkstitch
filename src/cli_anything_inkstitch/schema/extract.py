@@ -156,16 +156,16 @@ def detect_inkstitch_version(source_root: Path) -> str:
         pass
     version_file = source_root / "VERSION"
     if version_file.exists():
-        v = version_file.read_text().strip()
+        v = version_file.read_text(encoding="utf-8").strip()
         if v and v != "0.1.0":
             return v
     pyproject = source_root / "pyproject.toml"
     if pyproject.exists():
-        m = re.search(r'version\s*=\s*"([^"]+)"', pyproject.read_text())
+        m = re.search(r'version\s*=\s*"([^"]+)"', pyproject.read_text(encoding="utf-8"))
         if m:
             return m.group(1)
     # Fall back to a short hash of the element source so cache invalidates on edits.
-    elem = (source_root / "lib" / "elements" / "element.py").read_text()
+    elem = (source_root / "lib" / "elements" / "element.py").read_text(encoding="utf-8")
     import hashlib
     return f"src-{hashlib.sha1(elem.encode()).hexdigest()[:10]}"
 
@@ -394,7 +394,7 @@ def _engine_clamps(stmt: ast.FunctionDef, param_name: str) -> dict[str, float]:
 
 def parse_element_file(path: Path) -> dict[str, dict]:
     """Return {class_name: {"params": [param_info, ...], "options": {assign_name: [...]}, "order": int}}."""
-    tree = ast.parse(path.read_text(), filename=str(path))
+    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
     classes: dict[str, dict] = {}
     for node in ast.walk(tree):
         if not isinstance(node, ast.ClassDef):
@@ -661,7 +661,7 @@ def extract_commands(source_root: Path) -> list[dict] | None:
     if not path.is_file():
         return None
     try:
-        tree = ast.parse(path.read_text(), filename=str(path))
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
     except SyntaxError:
         return None
     registry: dict[str, str] = {}
@@ -734,7 +734,7 @@ def _mine_tile_options(root: Path, schema: dict) -> None:
         if not meta_file.is_file():
             continue
         try:
-            meta = json.loads(meta_file.read_text())
+            meta = json.loads(meta_file.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
         tile_id = str(meta.get("id") or entry.name)
@@ -757,7 +757,7 @@ def write_cache(schema: dict, version: str | None = None) -> Path:
     from cli_anything_inkstitch.schema.cache import cache_file
     v = version or schema.get("inkstitch_version", "extracted")
     path = cache_file(v)
-    path.write_text(json.dumps(schema, indent=2, sort_keys=True))
+    path.write_text(json.dumps(schema, indent=2, sort_keys=True), encoding="utf-8")
     return path
 
 
@@ -792,7 +792,7 @@ def clamp_table(schema: dict) -> dict:
 def write_clamp_table(schema: dict, path: Path | None = None) -> Path:
     from cli_anything_inkstitch.schema.bootstrap import CLAMP_TABLE_PATH
     path = path or CLAMP_TABLE_PATH
-    path.write_text(json.dumps(clamp_table(schema), indent=2, sort_keys=True) + "\n")
+    path.write_text(json.dumps(clamp_table(schema), indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return path
 
 
@@ -834,7 +834,7 @@ def param_table(schema: dict) -> dict:
 def write_param_table(schema: dict, path: Path | None = None) -> Path:
     from cli_anything_inkstitch.schema.bootstrap import PARAM_TABLE_PATH
     path = path or PARAM_TABLE_PATH
-    path.write_text(json.dumps(param_table(schema), indent=2, sort_keys=True) + "\n")
+    path.write_text(json.dumps(param_table(schema), indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return path
 
 
@@ -961,5 +961,5 @@ def warning_owner_table(source_root: Path, version: str | None = None) -> dict:
 def write_warning_owner_table(source_root: Path, path: Path | None = None) -> Path:
     from cli_anything_inkstitch.schema.bootstrap import WARNING_OWNERS_PATH
     path = path or WARNING_OWNERS_PATH
-    path.write_text(json.dumps(warning_owner_table(source_root), indent=2, sort_keys=True) + "\n")
+    path.write_text(json.dumps(warning_owner_table(source_root), indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return path
