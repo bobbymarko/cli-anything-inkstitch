@@ -53,6 +53,9 @@ def slow_engine(monkeypatch):
         return b"<svg/>"
 
     monkeypatch.setattr(binary, "run_extension", fake_run)
+    # the plan render reads stderr too (design_model._render_plan, P1-19)
+    monkeypatch.setattr(binary, "run_extension_full",
+                        lambda *a, **k: (fake_run(*a, **k), ""))
     monkeypatch.setattr(binary, "require", lambda override, session: "fake-binary")
     return seen
 
@@ -110,6 +113,9 @@ class TestEnginePassesOverlap:
             return b"<svg/>" if extension == "stitch_plan_preview" else b""
 
         monkeypatch.setattr(binary, "run_extension", fake_run)
+        # the plan render reads stderr too (design_model._render_plan, P1-19)
+        monkeypatch.setattr(binary, "run_extension_full",
+                            lambda *a, **k: (fake_run(*a, **k), ""))
         monkeypatch.setattr(binary, "require", lambda override, session: "fake-binary")
         monkeypatch.setattr(dm, "extract_stitch_blocks",
                             lambda svg: {"blocks": [], "total_stitches": 0})
