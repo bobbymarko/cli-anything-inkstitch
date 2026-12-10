@@ -21,7 +21,8 @@ dependencies = [
 
 [project.optional-dependencies]
 trace = [
-    # raster→vector tracing for `tools digitize-lineart`
+    # raster→vector tracing for `tools digitize-lineart`. 0.6.x and 1.x both
+    # supported (trace/lineart.py trace_to_svg picks the API; P1-8)
     "vtracer>=0.6",
 ]
 satin = [

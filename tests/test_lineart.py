@@ -119,6 +119,57 @@ class TestBuildPxDocument:
             lineart.build_px_document(traced, (10, 10), None, None)
 
 
+class TestVtracerVersions:
+    """P1-8: vtracer 1.0 removed convert_image_to_svg_py (colormode="binary")
+    for Config(clustering="bw") + convert_file, and writes relative commands
+    with no translate(). Both shapes must give the same document."""
+
+    def _fake(self, monkeypatch, **attrs):
+        import sys
+        import types
+        mod = types.ModuleType("vtracer")
+        for k, v in attrs.items():
+            setattr(mod, k, v)
+        monkeypatch.setitem(sys.modules, "vtracer", mod)
+
+    def test_uses_the_1_0_api_when_present(self, monkeypatch, tmp_path):
+        calls = []
+
+        class Config:
+            def __init__(self, **kw):
+                self.kw = kw
+        self._fake(monkeypatch, Config=Config,
+                   convert_file=lambda i, o, c: calls.append((i, o, c.kw)))
+        lineart.trace_to_svg(tmp_path / "in.png", tmp_path / "out.svg")
+        ((i, o, kw),) = calls
+        assert (i, o) == (str(tmp_path / "in.png"), str(tmp_path / "out.svg"))
+        assert kw == {"clustering": "bw", "mode": "spline"}
+
+    def test_falls_back_to_the_0_6_api(self, monkeypatch, tmp_path):
+        calls = []
+        self._fake(monkeypatch, convert_image_to_svg_py=lambda i, o, **kw: calls.append(kw))
+        lineart.trace_to_svg(tmp_path / "in.png", tmp_path / "out.svg")
+        assert calls == [{"colormode": "binary", "mode": "spline"}]
+
+    def test_1_0_and_0_6_output_shapes_build_the_same_document(self, tmp_path):
+        from cli_anything_inkstitch.artifact.gate import flatten_path
+        # the same square-with-curve, as each version writes it
+        v06 = ('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="80">'
+               '<path d="M0 0 C10 0 20 0 30 0 L30 20 L0 20 Z" '
+               'transform="translate(15,7)"/></svg>')
+        v10 = ('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="80">'
+               '<path d="M15,7c10,0,20,0,30,0l0,20l-30,0z"/></svg>')
+        pts = []
+        for name, text in (("a.svg", v06), ("b.svg", v10)):
+            f = tmp_path / name
+            f.write_text(text)
+            tree, _kd = lineart.build_px_document(f, (100, 80), width_mm=20, height_mm=None)
+            d = tree.getroot().find("{http://www.w3.org/2000/svg}path").get("d")
+            pts.append(flatten_path(d, 8))
+        assert len(pts[0]) == len(pts[1])
+        assert max(abs(a - b) for p, q in zip(*pts) for a, b in zip(p, q)) < 1e-6
+
+
 # ---- end to end -------------------------------------------------------------
 
 from cli_anything_inkstitch.binary import discover  # noqa: E402

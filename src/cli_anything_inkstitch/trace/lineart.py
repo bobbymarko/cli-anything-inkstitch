@@ -78,9 +78,20 @@ def trace_to_svg(bw_png_path: str | Path, out_svg_path: str | Path) -> None:
         raise RuntimeError(
             "vtracer is required for tracing: pip install "
             "'cli-anything-inkstitch[trace]'") from exc
-    vtracer.convert_image_to_svg_py(
-        str(bw_png_path), str(out_svg_path),
-        colormode="binary", mode="spline")
+    if hasattr(vtracer, "Config"):
+        # vtracer >= 1.0 removed convert_image_to_svg_py; colormode="binary"
+        # became Config(clustering="bw"). Other 1.0 defaults (optimize=1,
+        # binary_threshold=128) are left alone: the input is already
+        # binarized, and on the same image 1.0 and 0.6.15 traced within 11 px
+        # of each other out of ~10.5k ink px (docs/evidence/P1-8/).
+        # 1.0 writes relative path commands and no translate() —
+        # build_px_document handles both shapes.
+        vtracer.convert_file(str(bw_png_path), str(out_svg_path),
+                             vtracer.Config(clustering="bw", mode="spline"))
+    else:   # vtracer 0.6.x
+        vtracer.convert_image_to_svg_py(
+            str(bw_png_path), str(out_svg_path),
+            colormode="binary", mode="spline")
 
 
 # ---- document construction --------------------------------------------------
@@ -128,9 +139,11 @@ def build_px_document(traced_svg_path: str | Path, source_size_px,
         n += 1
         el = etree.SubElement(out, f"{{{SVG_NS}}}path")
         el.set("id", f"elem_{n}")
-        # vtracer writes each path's position as transform="translate(x,y)"
+        # vtracer 0.6 writes each path's position as transform="translate(x,y)"
         # with d starting at M0,0 — compose it, or every shape lands at the
-        # origin (measured: the celtic-patch trace scattered by up to 900px)
+        # origin (measured: the celtic-patch trace scattered by up to 900px).
+        # vtracer 1.0 writes no transform and relative commands; transform_d
+        # resolves those to absolute, and a missing transform is identity.
         m = matrix_multiply((kd, 0, 0, kd, 0, 0),
                             parse_transform(p.get("transform")))
         el.set("d", transform_d(p.get("d"), m))
