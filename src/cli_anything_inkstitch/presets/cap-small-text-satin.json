@@ -1,0 +1,16 @@
+{
+  "name": "cap-small-text-satin",
+  "stitch_type": "satin_column",
+  "params": {
+    "center_walk_underlay": "True",
+    "contour_underlay": "False",
+    "zigzag_underlay": "False",
+    "pull_compensation_mm": "0.2"
+  },
+  "why": "Small cap lettering (columns under ~2 mm): a center run holds the column on the cap without crowding it; contour and zigzag underlay need room the column does not have. Pull comp at the twill level; raise it per column where validate lint suggests widening.",
+  "sources": [
+    "WHITEPAPER 3.1: center-run underlay for small cap lettering",
+    "skills/embroidery-digitization/SKILL.md section 5: center-walk for thin satin (1-3 mm)"
+  ],
+  "starting_point": true
+}

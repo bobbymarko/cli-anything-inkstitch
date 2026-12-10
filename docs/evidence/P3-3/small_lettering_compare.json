@@ -1,0 +1,57 @@
+{
+ "after": {
+  "bounding_box": {
+   "height_mm": 18.4,
+   "max_x_mm": 28.0,
+   "max_y_mm": 9.2,
+   "min_x_mm": -28.0,
+   "min_y_mm": -9.2,
+   "width_mm": 56.0
+  },
+  "color_changes": 0,
+  "format": "dst",
+  "jumps": 22,
+  "longest_jump_mm": 9.5,
+  "longest_stitch_mm": 3.01,
+  "longest_thread_mm": 3.01,
+  "stitches": 1527,
+  "stops": 0,
+  "threads": 0,
+  "trims": 17
+ },
+ "before": {
+  "bounding_box": {
+   "height_mm": 18.4,
+   "max_x_mm": 28.0,
+   "max_y_mm": 9.2,
+   "min_x_mm": -28.0,
+   "min_y_mm": -9.2,
+   "width_mm": 56.0
+  },
+  "color_changes": 0,
+  "format": "dst",
+  "jumps": 22,
+  "longest_jump_mm": 13.28,
+  "longest_stitch_mm": 3.01,
+  "longest_thread_mm": 3.01,
+  "stitches": 1527,
+  "stops": 0,
+  "threads": 0,
+  "trims": 17
+ },
+ "difference": {
+  "color_changes": 0,
+  "jumps": 0,
+  "longest_jump_mm": -3.78,
+  "longest_stitch_mm": 0.0,
+  "longest_thread_mm": 0.0,
+  "stitches": 0,
+  "stops": 0,
+  "trims": 0
+ },
+ "format": "dst",
+ "inputs": {
+  "after": "/tmp/sq/small_lettering.svg",
+  "before": "/tmp/sq/small_lettering_before.svg"
+ }
+}

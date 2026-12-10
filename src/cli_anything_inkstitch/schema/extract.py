@@ -818,11 +818,17 @@ def param_table(schema: dict) -> dict:
                 continue
             types.setdefault(st, {})[name] = {
                 k: spec[k] for k in PARAM_TABLE_KEYS if k in spec}
-    return {
+    out = {
         "inkstitch_version": schema.get("inkstitch_version"),
         "generated_by": "cli-anything-inkstitch schema extract --write-clamp-table",
         "stitch_types": types,
     }
+    # the engine's fallback fill method (mined in assemble_schema): without it
+    # a bootstrap schema falls back to "auto_fill" and the gate calls an
+    # explicit fill_method="tatami_fill" on a 3.3.0 engine ignored (P2-8 find)
+    if schema.get("fill_method_default"):
+        out["fill_method_default"] = schema["fill_method_default"]
+    return out
 
 
 def write_param_table(schema: dict, path: Path | None = None) -> Path:

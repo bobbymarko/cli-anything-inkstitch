@@ -99,6 +99,47 @@ def static(ctx, project_path, strict, refresh_schema):
         raise ValidationError(f"{len(issues)} issue(s) found")
 
 
+@validate.command("decode")
+@click.argument("path", type=click.Path(exists=True, dir_okay=False))
+@click.option("--format", "fmt", default=None,
+              help="Machine format to read as (default: the file's extension).")
+@click.pass_context
+def decode_cmd(ctx, path, fmt):
+    """Decode a machine file and report what it holds.
+
+    Stitch count, color changes, trims, jumps, stops, threads, longest stitch
+    and jump (mm), and bounding box (mm), read with pyembroidery. JEF is read
+    with the settings that match how it was written (engine_output.py
+    JEF_READ_SETTINGS); the default reader misreports its trims.
+    """
+    from cli_anything_inkstitch.engine_output import decode_machine_file
+    try:
+        payload = decode_machine_file(path, fmt)
+    except ValueError as e:
+        raise UserError(f"cannot decode {path}: {e}") from e
+    payload["path"] = path
+    emit(ctx, payload)
+
+
+@validate.command("lint")
+@click.option("--project", "project_path", type=click.Path(), default=None)
+@click.option("--strict", is_flag=True, help="Exit non-zero on any error finding.")
+@click.pass_context
+def lint_cmd(ctx, project_path, strict):
+    """Physical-constraint checks: satin width, stitch length (long and
+    hammering short runs), tiny objects, small lettering, hoop fit.
+
+    Judged on the vectors and the engine's stitch plan (lint.py). Requires
+    the Ink/Stitch binary.
+    """
+    from cli_anything_inkstitch.commands._helpers import get_project_path
+    from cli_anything_inkstitch.lint import lint
+    result = lint(get_project_path(ctx, project_path))
+    emit(ctx, result)
+    if strict and not result["ok"]:
+        raise ValidationError(f"{len(result['errors'])} lint error(s)")
+
+
 @validate.command("run")
 @click.option("--project", "project_path", type=click.Path(), default=None)
 @click.option("--strict", is_flag=True)

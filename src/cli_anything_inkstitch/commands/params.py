@@ -359,13 +359,19 @@ def copy_cmd(ctx, project_path, src_id, dst_ids, only, excluded):
               help="Re-extract the schema from inkstitch source before loading.")
 @click.pass_context
 def apply_preset(ctx, project_path, svg_id, preset, refresh_schema):
-    pf = _preset_path(preset)
-    if not pf.exists():
-        raise UserError(f"preset not found: {preset} (looked in {pf.parent})")
-    data = json.loads(pf.read_text())
+    """Apply a saved or built-in preset. `--preset cap` picks the built-in cap
+    preset for the project's cap style (document set-context --cap-style) and
+    the element's kind (satin or tatami fill)."""
     schema = load_schema(refresh=refresh_schema)
     with open_project(ctx, project_path, mutate=True) as (proj, tree):
         elem = require_id(tree, svg_id)
+        if preset == "cap":
+            preset = _cap_preset_name(proj, classify(elem))
+        pf = _preset_path(preset)
+        if not pf.exists():
+            raise UserError(f"preset not found: {preset} (looked in {_preset_dir()} "
+                            f"and the built-in presets)")
+        data = json.loads(pf.read_text())
         stitch_type = data.get("stitch_type") or classify(elem)
         st_schema = schema["stitch_types"].get(stitch_type)
         if not st_schema:
@@ -426,18 +432,26 @@ def save_preset(ctx, project_path, svg_id, preset):
 def list_presets(ctx):
     d = _preset_dir()
     presets = []
-    if d.exists():
-        for p in sorted(d.glob("*.json")):
+    seen = set()
+    for folder, builtin in ((d, False), (BUILTIN_PRESET_DIR, True)):
+        if not folder.exists():
+            continue
+        for p in sorted(folder.glob("*.json")):
+            if p.stem in seen:          # a user preset shadows the built-in one
+                continue
+            seen.add(p.stem)
             try:
                 data = json.loads(p.read_text())
                 presets.append({
                     "name": p.stem,
                     "stitch_type": data.get("stitch_type"),
                     "param_count": len(data.get("params", {})),
+                    "builtin": builtin,
                 })
             except json.JSONDecodeError:
-                presets.append({"name": p.stem, "error": "invalid_json"})
-    emit(ctx, {"presets": presets, "directory": str(d)})
+                presets.append({"name": p.stem, "error": "invalid_json", "builtin": builtin})
+    emit(ctx, {"presets": presets, "directory": str(d),
+               "builtin_directory": str(BUILTIN_PRESET_DIR)})
 
 
 # ---- helpers ----
@@ -447,8 +461,35 @@ def _preset_dir() -> Path:
     return Path(base) / "cli-anything-inkstitch" / "presets"
 
 
+# P3-4: presets shipped with the package (cap presets). A user preset of the
+# same name in _preset_dir() wins.
+BUILTIN_PRESET_DIR = Path(__file__).resolve().parent.parent / "presets"
+# cap_style -> preset family: a trucker front is structured (foam + buckram)
+_CAP_FAMILY = {"structured": "structured", "trucker": "structured",
+               "unstructured": "unstructured", "beanie": "beanie"}
+_CAP_KIND = {"satin_column": "satin", "auto_fill": "fill"}
+
+
 def _preset_path(name: str) -> Path:
-    return _preset_dir() / f"{name}.json"
+    user = _preset_dir() / f"{name}.json"
+    if user.exists():
+        return user
+    builtin = BUILTIN_PRESET_DIR / f"{name}.json"
+    return builtin if builtin.exists() else user
+
+
+def _cap_preset_name(proj, stitch_type: str) -> str:
+    style = ((proj.session.get("context") or {}).get("cap_style"))
+    if not style:
+        raise UserError("--preset cap needs the cap style: "
+                        "document set-context --cap-style structured|unstructured|trucker|beanie")
+    from cli_anything_inkstitch.schema.probe import fill_method_aliases
+    # tatami_fill is 3.3.0's name for the default fill (probe.py)
+    kind = _CAP_KIND.get(stitch_type) or ("fill" if stitch_type in fill_method_aliases() else None)
+    if kind is None:
+        raise UserError(f"no cap preset for stitch type {stitch_type} "
+                        f"(cap presets cover satin_column and auto_fill)")
+    return f"cap-{_CAP_FAMILY[style]}-{kind}"
 
 
 def _coerce_for_display(raw: str, spec: dict):

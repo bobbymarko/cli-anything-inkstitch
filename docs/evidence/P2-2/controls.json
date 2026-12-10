@@ -1,0 +1,112 @@
+{
+ "thread_width_mm": 0.37,
+ "low_coverage": 0.616,
+ "cases": [
+  {
+   "shape": "fill",
+   "row_spacing_mm": 0.25,
+   "expected": 1.0,
+   "judged_cells": 841,
+   "low_cells": 0,
+   "low_share": 0.0,
+   "median_coverage": 1.0,
+   "low_regions": 0
+  },
+  {
+   "shape": "fill",
+   "row_spacing_mm": 0.4,
+   "expected": 0.92,
+   "judged_cells": 841,
+   "low_cells": 0,
+   "low_share": 0.0,
+   "median_coverage": 0.92,
+   "low_regions": 0
+  },
+  {
+   "shape": "fill",
+   "row_spacing_mm": 0.5,
+   "expected": 0.74,
+   "judged_cells": 841,
+   "low_cells": 0,
+   "low_share": 0.0,
+   "median_coverage": 0.73,
+   "low_regions": 0
+  },
+  {
+   "shape": "fill",
+   "row_spacing_mm": 0.6,
+   "expected": 0.62,
+   "judged_cells": 841,
+   "low_cells": 390,
+   "low_share": 0.464,
+   "median_coverage": 0.64,
+   "low_regions": 17
+  },
+  {
+   "shape": "fill",
+   "row_spacing_mm": 0.8,
+   "expected": 0.46,
+   "judged_cells": 841,
+   "low_cells": 783,
+   "low_share": 0.931,
+   "median_coverage": 0.46,
+   "low_regions": 1
+  },
+  {
+   "shape": "fill",
+   "row_spacing_mm": 1.0,
+   "expected": 0.37,
+   "judged_cells": 841,
+   "low_cells": 814,
+   "low_share": 0.968,
+   "median_coverage": 0.36,
+   "low_regions": 1
+  },
+  {
+   "shape": "fill",
+   "row_spacing_mm": 1.5,
+   "expected": 0.25,
+   "judged_cells": 841,
+   "low_cells": 827,
+   "low_share": 0.983,
+   "median_coverage": 0.32,
+   "low_regions": 1
+  },
+  {
+   "shape": "satin 8 mm, no underlay",
+   "zigzag_spacing_mm": 0.4,
+   "judged_cells": 232,
+   "low_cells": 0,
+   "low_share": 0.0,
+   "median_coverage": 1.0,
+   "low_regions": 0
+  },
+  {
+   "shape": "satin 8 mm, no underlay",
+   "zigzag_spacing_mm": 0.6,
+   "judged_cells": 232,
+   "low_cells": 12,
+   "low_share": 0.052,
+   "median_coverage": 0.86,
+   "low_regions": 8
+  },
+  {
+   "shape": "satin 8 mm, no underlay",
+   "zigzag_spacing_mm": 1.0,
+   "judged_cells": 232,
+   "low_cells": 114,
+   "low_share": 0.491,
+   "median_coverage": 0.62,
+   "low_regions": 2
+  },
+  {
+   "shape": "satin 8 mm, no underlay",
+   "zigzag_spacing_mm": 1.5,
+   "judged_cells": 232,
+   "low_cells": 199,
+   "low_share": 0.858,
+   "median_coverage": 0.43,
+   "low_regions": 1
+  }
+ ]
+}

@@ -824,6 +824,41 @@ def optimize_trims(ctx, project_path, min_jump_mm, dry_run):
         emit(ctx, payload)
 
 
+@tools.command("sequence")
+@click.option("--project", "project_path", type=click.Path(), default=None)
+@click.option("--cap", "cap_mode", is_flag=True,
+              help="Cap order: bottom-up (bill first), centre-out, colours kept.")
+@click.option("--dry-run", is_flag=True, help="Report the new order without changing anything.")
+@click.pass_context
+def sequence_cmd(ctx, project_path, cap_mode, dry_run):
+    """Reorder elements for stitching (document order is stitch order).
+
+    --cap: inside each run of siblings that sew one colour, sew rows from the
+    bottom up and each row from the centre line outward (centre, then left
+    outward, then right outward). No element passes one of another colour, so
+    colour changes and fill-under-outline layering stay as they are. See
+    embroidery/sequence.py.
+    """
+    from cli_anything_inkstitch.embroidery import sequence as seq
+    if not cap_mode:
+        raise UserError("tools sequence needs a mode; the only one so far is --cap")
+    with open_project(ctx, project_path, mutate=not dry_run) as (proj, tree):
+        changes = seq.plan(tree.getroot())
+        runs = seq.describe(changes)
+        moved = 0
+        if not dry_run and changes:
+            before_xml = etree.tostring(tree.getroot()).decode("utf-8")
+            moved = seq.apply(changes)
+            runs = seq.describe(changes)
+            push(proj.history, make_entry(
+                command=f"tools sequence --cap ({moved} moved)",
+                patch=document_replace(
+                    before_xml, etree.tostring(tree.getroot()).decode("utf-8"))))
+        else:
+            moved = sum(1 for r in runs for a, b in zip(r["before"], r["after"]) if a != b)
+        emit(ctx, {"mode": "cap", "dry_run": dry_run, "moved": moved, "runs": runs})
+
+
 @tools.command("break-apart")
 @click.option("--project", "project_path", type=click.Path(), default=None)
 @click.option("--id", "svg_id", required=True)
@@ -832,11 +867,69 @@ def break_apart(ctx, project_path, svg_id):
     _run_tool(ctx, project_path, "break_apart", [svg_id], {})
 
 
+def _ids_in(root) -> set[str]:
+    return {e.get("id") for e in root.iter() if isinstance(e.tag, str) and e.get("id")}
+
+
 @tools.command("cleanup")
 @click.option("--project", "project_path", type=click.Path(), default=None)
+@click.option("--fill-threshold-mm2", type=float, default=5.0, show_default=True,
+              help="Remove fills smaller than this area.")
+@click.option("--stroke-threshold-mm", type=float, default=1.35, show_default=True,
+              help="Remove running-stitch strokes shorter than this.")
+@click.option("--satin-threshold-mm", type=float, default=1.35, show_default=True,
+              help="Remove satin columns shorter than this.")
+@click.option("--keep-fills", is_flag=True, help="Never remove fills.")
+@click.option("--keep-strokes", is_flag=True, help="Never remove strokes.")
+@click.option("--keep-satins", is_flag=True, help="Never remove satins.")
+@click.option("--keep-empty-groups", is_flag=True, help="Keep empty groups and layers.")
+@click.option("--dry-run", is_flag=True,
+              help="List what would be removed; change nothing.")
 @click.pass_context
-def cleanup(ctx, project_path):
-    _run_tool(ctx, project_path, "cleanup", [], {})
+def cleanup(ctx, project_path, fill_threshold_mm2, stroke_threshold_mm, satin_threshold_mm,
+            keep_fills, keep_strokes, keep_satins, keep_empty_groups, dry_run):
+    """Remove tiny and empty objects (they cause thread breaks), with the
+    engine's own Cleanup extension.
+
+    Options map to lib/extensions/cleanup.py Cleanup.__init__ (rm_fill,
+    rm_stroke, rm_satin, fill_threshold in mm², stroke/satin_threshold in
+    mm, rm_groups). Elements with an empty `d` always go. --dry-run runs the
+    same removal on a scratch copy and reports the ids it would remove: the
+    engine's own dry run only prints them as text (Cleanup._dry_run).
+    """
+    import shutil
+    import tempfile
+    from pathlib import Path as _Path
+
+    from cli_anything_inkstitch.binary import run_extension_full
+    from cli_anything_inkstitch.project import ProjectFile
+
+    def b(flag):
+        return "false" if flag else "true"
+    args = {"rm_fill": b(keep_fills), "rm_stroke": b(keep_strokes),
+            "rm_satin": b(keep_satins), "rm_groups": b(keep_empty_groups),
+            "fill_threshold": fill_threshold_mm2, "stroke_threshold": stroke_threshold_mm,
+            "satin_threshold": satin_threshold_mm, "dry_run": "false"}
+    from cli_anything_inkstitch.commands._helpers import get_project_path
+    proj_file = get_project_path(ctx, project_path)
+    proj = ProjectFile.load(proj_file)
+    before = _ids_in(etree.parse(proj.svg_path).getroot())
+    if dry_run:
+        binary = require(ctx.obj.get("binary_override"), proj.session)
+        with tempfile.TemporaryDirectory() as d:
+            scratch = _Path(d) / "scratch.svg"
+            shutil.copy(proj.svg_path, scratch)
+            stdout, stderr = run_extension_full(binary, "cleanup", str(scratch), args=args,
+                                                capture_stdout=True)
+        after = _ids_in(etree.fromstring(stdout)) if stdout else before
+        emit(ctx, {"tool": "cleanup", "dry_run": True, "changed": False,
+                   "would_remove": sorted(before - after),
+                   **({"engine_message": engine_message(stderr)} if engine_message(stderr) else {})})
+        return
+    payload = run_tool_core(ctx, project_path, "cleanup", [], args)
+    after = _ids_in(etree.parse(ProjectFile.load(proj_file).svg_path).getroot())
+    payload["removed"] = sorted(before - after)
+    emit(ctx, payload)
 
 
 @tools.command("digitize-lineart")

@@ -1,0 +1,17 @@
+{
+  "name": "cap-structured-fill",
+  "stitch_type": "auto_fill",
+  "params": {
+    "fill_underlay": "True",
+    "fill_underlay_angle": "45 -45",
+    "fill_underlay_row_spacing_mm": "1.0",
+    "pull_compensation_mm": "0.15"
+  },
+  "why": "Structured front: light, crossed, diagonal underlay (Melco); pull comp at the low end for tatami on cap twill (embroidery-digitization skill: 0.1-0.15 mm, the rebuild adds ~0.13 mm).",
+  "sources": [
+    "Melco cap digitizing guide: light density, crossed and diagonal underlay",
+    "Structured vs unstructured caps: stronger underlay and tighter pull compensation on structured fronts, a softer balance on unstructured",
+    "skills/embroidery-digitization/SKILL.md fabric and fill pull-compensation tables"
+  ],
+  "starting_point": true
+}

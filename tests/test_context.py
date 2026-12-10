@@ -274,3 +274,51 @@ def test_get_context_handles_legacy_session_without_context_key(
     )
     assert result.exit_code == 0
     assert json.loads(result.output) == {"context": {}}
+
+
+# --- P3-1 cap context -----------------------------------------------------
+
+def _ctx(runner, project_path, *args):
+    return runner.invoke(root, ["--json", "document", "set-context", "--project",
+                                project_path, *args])
+
+
+def test_cap_style_and_frame_are_stored_and_surfaced(workdir, project_path):
+    runner = _open(workdir, project_path)
+    r = _ctx(runner, project_path, "--cap-style", "structured", "--cap-frame", "wide-angle")
+    assert r.exit_code == 0, r.output
+    assert json.loads(r.output)["context"] == {"cap_style": "structured",
+                                                "cap_frame": "wide-angle"}
+    r = runner.invoke(root, ["--json", "element", "list", "--project", project_path])
+    assert json.loads(r.output)["document_context"]["cap_style"] == "structured"
+
+
+def test_every_cap_choice_is_accepted(workdir, project_path):
+    from cli_anything_inkstitch.commands.document import CAP_FRAMES, CAP_STYLES
+    runner = _open(workdir, project_path)
+    assert set(CAP_STYLES) == {"structured", "unstructured", "trucker", "beanie"}
+    for style in CAP_STYLES:
+        assert _ctx(runner, project_path, "--cap-style", style).exit_code == 0
+    for frame in CAP_FRAMES:
+        assert _ctx(runner, project_path, "--cap-frame", frame).exit_code == 0
+
+
+def test_unknown_cap_values_are_refused_both_ways(workdir, project_path):
+    runner = _open(workdir, project_path)
+    assert _ctx(runner, project_path, "--cap-style", "snapback").exit_code != 0
+    r = _ctx(runner, project_path, "--set", "cap_frame=sideways")
+    assert r.exit_code != 0 and "cap_frame" in r.output
+    r = _ctx(runner, project_path, "--set", "cap_frame=flat")
+    assert r.exit_code == 0 and json.loads(r.output)["context"]["cap_frame"] == "flat"
+
+
+def test_cap_context_undo_and_unset(workdir, project_path):
+    runner = _open(workdir, project_path)
+    _ctx(runner, project_path, "--cap-style", "trucker")
+    r = runner.invoke(root, ["--json", "session", "undo", "--project", project_path])
+    assert r.exit_code == 0, r.output
+    r = runner.invoke(root, ["--json", "document", "get-context", "--project", project_path])
+    assert json.loads(r.output)["context"] == {}
+    _ctx(runner, project_path, "--cap-style", "beanie")
+    r = _ctx(runner, project_path, "--unset", "cap_style")
+    assert json.loads(r.output)["context"] == {}

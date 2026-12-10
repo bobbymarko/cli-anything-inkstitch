@@ -74,7 +74,7 @@ Document and project management.
 | `new` | Create a new project (no SVG attached yet) |
 | `open` | Open an existing SVG and create/attach a project |
 | `prep` | Assign IDs, inline CSS-class fills/strokes, and detect/handle Illustrator stroke-to-outline rings (`--illustrator-rings={detect\|skip\|fill-black\|satin}`) |
-| `set-context` | Capture design-intent context (material, stretch, thread, stabilizer, hoop_tension, intent, plus arbitrary `--set KEY=VALUE`). Surfaced in `element list` / `describe`. |
+| `set-context` | Capture design-intent context (material, stretch, thread, stabilizer, hoop_tension, intent, plus arbitrary `--set KEY=VALUE`). Caps: `--cap-style structured\|unstructured\|trucker\|beanie` and `--cap-frame wide-angle\|standard\|flat` (~270° cap driver, ~180° cap frame, hooped flat); both are validated also when set through `--set`, and the cap checks and presets read them. Surfaced in `element list` / `describe`. |
 | `get-context` | Print the design-intent context. |
 | `set-reference` | Attach reference artwork (`--image` PNG/JPG/SVG) the artifact editor overlays under the design for tracing/alignment. `--opacity 0..1` (default 0.4), `--visible/--hidden`, `--x/--y` (document units), `--scale`, `--clear`. Stored in the project session, NEVER in the SVG — the engine, gate, and exports never see it. Default fit stretches the image to the document viewBox, so a doc built from the same source art aligns 1:1 with no tweaking. |
 | `save` | Flush in-memory mutations to the SVG and project JSON |
@@ -115,9 +115,9 @@ The core digitization group. Set stitch type and parameters on individual elemen
 | `unset` | Remove specific params from an element |
 | `get` | Dump current params for an element (with defaults and types) |
 | `copy` | Copy params from one element `--from` to one or more `--to` elements (with `--only`/`--except` allowlists) |
-| `apply-preset` | Apply a saved preset of params |
+| `apply-preset` | Apply a saved or built-in preset of params. `--preset cap` picks the built-in cap preset for the project's cap style (`set-context --cap-style`; trucker uses structured) and the element (satin_column or tatami fill): `cap-structured-satin` (contour + zigzag underlay, pull comp 0.25 mm), `cap-structured-fill` (crossed 45/-45 underlay at 1.0 mm, pull comp 0.15 mm), `cap-unstructured-*` (lighter), `cap-beanie-*` (knit numbers). Starting points with their sources in the JSON (`why`, `sources`); a user preset of the same name wins. |
 | `save-preset` | Save the current params on an element as a named preset |
-| `list-presets` | List all available presets |
+| `list-presets` | List all available presets (user and built-in, `builtin: true`) |
 
 Param flags are kebab-cased versions of the inkstitch attribute names: `inkstitch:row_spacing_mm` ⇒ `--row-spacing-mm`. Booleans accept `true|false|yes|no|1|0`.
 
@@ -154,7 +154,8 @@ Binary-backed geometry rewrites — operations that require Ink/Stitch's stitch 
 | `flip-satin` | Swap rails on a satin column |
 | `auto-run` | Auto-route running-stitch elements. Stale `autorun-underpath` travel from a previous routing pass is dropped automatically (the engine would re-route travel as art, doubling the design); the payload reports `removed_stale_underpaths`, `--keep-underpaths` opts out |
 | `break-apart` | Split a compound path into individual subpaths |
-| `cleanup` | Remove empty `<path>` elements, fills below an area threshold, strokes/satins below a length threshold, and empty groups |
+| `sequence --cap` | Reorder for a cap (document order is stitch order): inside each run of siblings that sew one colour, rows go bottom-up (bill first) and each row centre-out (the unit nearest the centre line, then left outward, then right outward). Nothing passes an element of another colour, so colour changes and layering stay. Letter groups from `text-to-satin` and the engine's Auto-Route groups move whole. Every reordered unit but the run's last ends in `trim_after` (the old neighbour's keep/strip decision no longer holds); run `optimize-trims` afterwards to strip the needless ones. `--dry-run` lists the runs, before and after. One undo step. |
+| `cleanup` | Remove empty `<path>` elements, fills below an area threshold, strokes/satins below a length threshold, and empty groups (the engine's Cleanup). `--fill-threshold-mm2` (5), `--stroke-threshold-mm`/`--satin-threshold-mm` (1.35), `--keep-fills/--keep-strokes/--keep-satins/--keep-empty-groups`. `--dry-run` lists `would_remove` ids and changes nothing; a real run lists `removed` and is one undo step |
 | `digitize-lineart` | Raster line art → verified stroke-only design in one command: threshold → vtracer trace → px-unit document → engine centerlines → ink-fraction spur sweep (red/green overlay PNG rendered before anything is deleted) → reverse-coverage recovery of thin marks the trace dropped → auto-run + bean styling → gate. `--image`, one of `--width-mm`/`--height-mm`, `--spur-ink-threshold`, `--stitch-length-mm`, `--bean-repeats`, `--no-route`. Requires the `trace` extra (`pip install 'cli-anything-inkstitch[trace]'`); vtracer 0.6.x and 1.x both work (P1-8: same trace within 0.1 mm). Inspect the overlay PNG after every run — it is the visual proof the sweep deleted spurs and not drawing. Drawn ink that still has no stitches is painted magenta there and listed in the payload as `uncovered_ink: [{bbox_mm, area_mm2}]` with `coverage_ok: false` (human mode also warns on stderr). `gate_ok` only judges what was made, so check `coverage_ok` too: small text touching a shape is the usual loss (P1-24). Corner nubs shorter than a line width are not reported |
 
 #### When a binary tool does nothing
@@ -185,6 +186,8 @@ Static and binary-backed checks for digitization completeness and geometry healt
 | `run` | Invoke the Ink/Stitch troubleshoot extension; returns errors, warnings, type warnings as JSON. Each issue carries the `id` of the element it belongs to (`null` with `id_candidates` if it could not be settled), so you can go straight to `element describe --id`. `--strict` makes any error a non-zero exit. |
 | `static` | Run harness-only checks (no binary): missing required params, unknown attrs, param values — `invalid_param_value` error when a value is past the engine's own clamp (it would silently stitch as the bound), `unusual_param_value` warning outside the usual range |
 | `fix` | Categorize issues: auto-fixable ones (empty paths, tiny fills) are dispatched to `cleanup` (default `--auto`; pass `--no-auto` to skip). Manual issues come back with one-line suggestions. `--strict` exits non-zero if any errors remain. |
+| `lint` | Physical limits from the vectors and the engine's plan: satin width (`width_min`/`width_narrow`/`width_wide`/`width_max`; a satin with `max_stitch_length_mm` is judged by its split length), `stitch_long` (> 8 mm warning, > 12 mm error), `stitch_short` (4+ stitches under 0.3 mm in a row), `tiny_object` (< 1 mm), `text_small` (lettering capitals < 4 mm), `hoop` (plan bigger than the project hoop, rotation allowed). When the context names a cap (`set-context --cap-style/--cap-frame`): `cap_height` (structured/trucker 53.3 mm, unstructured/beanie 50.8 mm), `cap_width` (standard frame 114.3 mm, wide-angle 139.7 mm front only), `cap_bill_gap` (design bottom under 9.5 mm above the bill seam; set the planned gap with `--set cap_bill_gap_mm=12`). All are warnings and tunable: `--set cap_max_height_mm=…`, `cap_max_width_mm`, `cap_min_bill_gap_mm`. The payload's `cap` shows the limits in force. Cap lettering (`text-to-satin` groups): `cap_text_small` (under 0.25 in = 6.35 mm, `cap_min_text_mm`), `cap_text_underlay` (columns under 2 mm without center-walk underlay, or with zigzag: apply `--preset cap-small-text-satin`), `cap_text_narrow` (sewn width under 1 mm, with `suggest_pull_compensation_mm` per column: the fabric's share, 0.2 mm or 0.35 on a beanie (`cap_fabric_pull_comp_mm`), plus half the missing width). `--strict` exits non-zero on errors. |
+| `decode PATH` | What an exported machine file really holds — no project or binary needed: stitches, jumps, trims, color changes, stops, threads, longest stitch / jump / thread, bounding box (mm). JEF is read with the engine's trim settings. `longest_thread_mm` follows thread across untrimmed jumps, so a 14 mm stitch DST splits into jump + stitch reads 14 mm in every format. |
 
 
 ### Preview
@@ -194,7 +197,8 @@ Generate a stitch-plan preview SVG and extract stitch-plan statistics.
 | Command | Description |
 |---------|-------------|
 | `generate` | Render the stitch plan to an SVG file (`--render-mode simple\|realistic-300\|realistic-600\|realistic-vector`, `--needle-points`, `--visual-commands`, `--render-jumps`). Add `--raster --dpi 150` to also write a PNG via Inkscape showing what the *design* will look like (filled areas, not individual stitches). |
-| `stitch-sim` | **Primary QA tool.** Renders the actual needle path of any DST/PES file as a PNG — stitches as solid colored lines, jump stitches as dashed gray lines. No project file or Ink/Stitch binary required. Options: `--dst <file>`, `--out <png>`, `--thread-color <hex>`, `--width`, `--height`, `--show-jumps/--hide-jumps`. Run after every export to catch fill-direction problems, excessive jumps, and travel stitches before a physical test-sew. |
+| `stitch-sim` | **Primary QA tool.** Renders the actual needle path of any DST/PES file as a PNG — stitches as solid lines in each colour block's thread colour (a palette when the file stores none, e.g. DST), untrimmed travel as dashed dark grey, moves with the thread cut as dashed light grey. It follows the thread from needle drop to needle drop, so a long stitch DST stores as jump + stitch (> 12.1 mm on an axis) is drawn as the stitch it is; the JSON reports `split_stitches` and `untrimmed_travel`. No project file or Ink/Stitch binary required. Options: `--dst <file>`, `--out <png>`, `--thread-color <hex>`, `--width`, `--height`, `--show-jumps/--hide-jumps`. Run after every export to catch fill-direction problems, excessive jumps, and travel stitches before a physical test-sew. |
+| `density` | Low / ok / high heat map from the engine's plan. Low = the art's thread coverage (each stitch drawn 0.37 mm wide) under 0.37/0.6, i.e. rows wider than ~0.6 mm where fabric shows; high = needle-penetration hotspots (`--warn` 20, `--error` 35 per mm²). `--cell-mm`, `--out` (PNG: blue low, green ok, red high). |
 | `stats` | Return JSON with stitch count, color stops, and estimated runtime. A design with nothing stitchable is an `EngineOutputError` (exit 3), not a 0-stitch result. |
 | `rasterize` | Standalone SVG → PNG conversion via Inkscape (`--svg`, `--out`, `--dpi`). Useful for converting validation-layer SVGs or old previews into a visual. |
 
@@ -474,7 +478,24 @@ cli-anything-inkstitch --json validate fix --project $PROJ
 cli-anything-inkstitch --json validate run --project $PROJ --strict
 
 cli-anything-inkstitch preview generate --project $PROJ --out /tmp/logo-preview.svg
+
+# Physical limits before export: satin width, long/short stitches, tiny
+# objects, small lettering, hoop fit (vectors + the engine's plan)
+cli-anything-inkstitch --json validate lint --project $PROJ
+# → { ok, errors: [{object, check, message, ...}], warnings: [...] }
+
+# After export: what the machine file really holds (no project or binary needed)
+cli-anything-inkstitch --json validate decode /tmp/logo.dst
+# → { stitches, jumps, trims, color_changes, stops, threads, longest_stitch_mm,
+#     longest_jump_mm, longest_thread_mm, bounding_box: {width_mm, height_mm, ...} }
+# longest_thread_mm counts thread laid across untrimmed jumps too: a 14 mm satin
+# stitch DST splits into jump + stitch still reads 14 mm here.
 cli-anything-inkstitch --json preview stats --project $PROJ
+
+# Where fabric will show (low) and where needles pile up (high), from the plan
+cli-anything-inkstitch --json preview density --project $PROJ --out /tmp/density.png
+# → { coverage: {low_cells, low_share, ...}, low: [{area_mm2, coverage, bbox_mm}],
+#     high: [...hotspots], heatmap } — blue = low, green = ok, red = high
 
 cli-anything-inkstitch export file --project $PROJ --format dst --out /tmp/logo.dst
 cli-anything-inkstitch export zip  --project $PROJ --formats dst,pes,jef --out /tmp/logo.zip
@@ -566,12 +587,14 @@ Run this after every export — before loading into embroidery software or test-
 cli-anything-inkstitch preview stitch-sim \
     --dst /path/to/design.dst \
     --out /path/to/design-sim.png \
-    --thread-color "#e85454" \
     --width 1800 --height 1600
+# (--thread-color "#e85454" draws every block in one colour; leave it out to
+#  see which colour block is where)
 
 # Read the PNG and check:
 # - Fill rows sweep in the intended direction with no disconnected sections
-# - Dashed gray lines (jumps) are short and local — not crossing the whole design
+# - Dashed lines are short and local — not crossing the whole design
+#   (dark grey = untrimmed travel the thread lies across; light grey = moves with the thread cut)
 # - No unexpected travel curves inside a filled area (sign of compound-path holes)
 # - Scattered small elements travel in a logical geographic sequence
 # - Underlay cross-hatch is visible beneath the top fill rows
@@ -581,6 +604,16 @@ If you see long jumps between scattered elements → reorder them in SVG documen
 If you see travel curves inside a fill → the element has compound-path holes; use `contour_fill` or split the holes into a separate color.
 If you see disconnected fill sections at a shape tip → move the `starting_point` command to that tip so it's stitched first.
 
+
+### Before/after evidence for a change
+
+```bash
+python tools/evidence_compare.py --task P2-5 --before old.svg --after new.svg [--format dst]
+# SVGs are exported through the engine; machine files are read as they are.
+# Writes docs/evidence/<TASK>/compare.png (both whole designs side by side, one
+# scale, drawn along the thread like stitch-sim) and compare.json (validate
+# decode of each side and the difference).
+```
 
 ### Import an embroidery font
 

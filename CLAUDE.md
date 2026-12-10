@@ -150,6 +150,9 @@ src/cli_anything_inkstitch/
         files.py            # file discovery, filename→character parsing, DST/SVG unit constants
         analysis.py         # baseline detection, exit-advance detection, stitch→SVG paths
         bx.py               # Embrilliance BX binary parsing + descender thresholds
+        needle_path.py      # thread path per colour block from a machine file; DST split
+                            # stitches (jump + stitch) labelled "split", not travel
+        coverage.py         # thread coverage of the art (preview density)
     font_format/            # Pure logic: Ink/Stitch font directory format (no Click)
         svg_build.py        # →.svg building/loading/saving, guides, path x-range helpers
         metadata.py         # font.json load/save/defaults
@@ -182,3 +185,4 @@ src/cli_anything_inkstitch/
 - `SPEC.md` — full technical specification (command surface, project JSON schema, binary invocation, error model)
 - `skills/cli-anything-inkstitch/SKILL.md` — agent-facing usage doc (every command, every flag, examples)
 - `skills/embroidery-digitization/SKILL.md` — parameter-decision wisdom (stitch type selection, fabric-specific starting numbers, failure-mode diagnosis)
+- `skills/cap-digitizing/SKILL.md` — cap and beanie workflow (context, size checks, presets, small text, sequencing); `cap.py` holds the limits and their sources

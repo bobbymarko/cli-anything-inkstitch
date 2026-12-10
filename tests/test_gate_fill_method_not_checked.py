@@ -105,3 +105,12 @@ class TestRealEngine:
     def test_a_working_render_gives_no_not_checked_warning(self, tmp_path):
         r = run_gate(_project(tmp_path))
         assert _not_checked(r) == []
+
+    def test_explicit_engine_default_is_not_an_ignored_method(self, tmp_path):
+        """P2-8 find: a bootstrap schema without the mined default flagged an
+        explicit fill_method="tatami_fill" (3.3.0's default) as ignored."""
+        from cli_anything_inkstitch.schema.probe import default_fill_method
+        r = run_gate(_project(tmp_path, method=default_fill_method()))
+        assert not [f for f in r["errors"] if f["check"] == "ignored_fill_method"]
+        r = run_gate(_project(tmp_path, method="tatami_fill"))
+        assert not [f for f in r["errors"] if f["check"] == "ignored_fill_method"]
