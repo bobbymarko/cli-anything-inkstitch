@@ -18,7 +18,7 @@ from cli_anything_inkstitch.artifact.gate import flatten_path, run_gate  # noqa:
 from cli_anything_inkstitch.binary import discover  # noqa: E402
 from cli_anything_inkstitch.trace.rungs import pair_unpaired_rails, pairing_rungs  # noqa: E402
 
-from tests.test_artifact_gate import make_project  # noqa: E402
+from test_artifact_gate import make_project  # noqa: E402
 
 # a 40 x 4 mm column (1 unit = 1 mm); rail A has extra nodes bunched at its start, so node i of
 # A pairs with node i of B far down the column
