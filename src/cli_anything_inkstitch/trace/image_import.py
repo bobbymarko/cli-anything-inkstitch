@@ -22,8 +22,9 @@ the reason it exists:
 7. merge regions too small or too thin to stitch into their surroundings
    (merge_specks, P5-3: the engine's own Small Fill area, the narrowest
    satin's width) -- specks dropped, pinholes closed;
-8. trace each color's mask with vtracer (binary, spline mode -> smoothed
-   curves), refit the outlines within FIT_TOL_MM to cut nodes
+8. trace each color's regions as sub-pixel iso-lines of the blurred mask
+   (iso_contours, marching squares: no pixel staircase), refit the
+   outlines within FIT_TOL_MM into curves and lines
    (simplify_d), and place the paths in a px-user-unit document, one group
    per color, fill = the layer's color.
 
@@ -34,9 +35,7 @@ same pixel boundary instead of each guessing at it.
 from __future__ import annotations
 
 import re
-import tempfile
 from dataclasses import dataclass, field
-from pathlib import Path
 
 from lxml import etree
 
@@ -45,7 +44,6 @@ from cli_anything_inkstitch.trace.lineart import (
     INKSTITCH_NS,
     PX_PER_MM,
     SVG_NS,
-    trace_to_svg,
 )
 
 _SEG = re.compile(r"[LCQSTAHVlcqstahv]")
@@ -54,9 +52,6 @@ MIX_MAX_FRAC = 0.05         # edge_mixtures: a blend cluster is small...
 MIX_NEAR_PX = 3             # ...and lies within this of both its end colors
 MIX_EDGE_SHARE = 0.6        # ...for at least this share of its pixels
 MIX_SEG_DE = 25.0           # ...and is within this (CIE76) of their blend
-TRACE_TARGET_PX = 1200      # trace_upscale: aim for this long side...
-TRACE_UPSCALE_MIN = 2
-TRACE_UPSCALE_MAX = 4
 # Specks (P5-3).  The engine calls a fill under 20 px^2 a "Small Fill": it
 # cannot fill it and sews a running stitch round its outline instead
 # (lib/elements/fill_stitch.py validation_warnings, SmallShapeWarning,
@@ -70,6 +65,13 @@ SPECK_WIDTH_MM = 0.5
 # no stitch moves by a step the machine file can represent.  0.1 mm cut
 # more nodes (badge 1200 -> 382 vs 474) but visibly bowed straight edges.
 SIMPLIFY_MM = FIT_TOL_MM
+# ...but no tighter than this many source pixels.  A raster places an edge
+# only to within about half a pixel: a straight 43-degree slope comes out
+# of the mask with a one-pixel kink every ~17 px, and a fit at 0.4 px kept
+# each kink as a visible tick (and the engine's underlay rows broke up on
+# them).  0.6 px straightened them, 0.75 px leaves a margin; 0.8 px cut
+# the summit logo to 151 anchors with 99.8 % pixel agreement.
+QUANT_PX = 0.75
 SMOOTH_PX = 1.0             # trace_layers: Gaussian blur (source px) before tracing
 SLIVER_OPEN_PX = 3          # opening size: removes slivers <= 2 px wide (stage 3)
 MIN_COLOR_FRAC = 0.0         # stage 4 (off: merge_specks judges size physically)
@@ -80,7 +82,7 @@ MERGE_DELTA_E = 12.0        # CIE76; ~2 is "just noticeable", JPG whites sit < 5
 class ColorLayer:
     rgb: tuple
     pixels: int                       # pixel count before overlap growth
-    paths: list = field(default_factory=list)   # (d, transform) from vtracer
+    paths: list = field(default_factory=list)   # (d, transform) in source px
 
     @property
     def hex(self) -> str:
@@ -511,59 +513,183 @@ def simplify_d(d: str, tol: float, min_ring_pts: int = 3):
 
 def trace_layers(index, palette, background, overlap_px=0, workdir=None,
                  smooth_px: float = SMOOTH_PX):
-    """Trace every non-background color. Returns ImportResult."""
-    from PIL import Image, ImageFilter, ImageOps
-    up = trace_upscale(index.size)
+    """Trace every non-background color. Returns ImportResult.
+
+    Each connected region of a layer's mask is blurred by smooth_px and its
+    0.5 iso-line taken with marching squares (iso_contours): sub-pixel
+    outlines with no pixel staircase.  vtracer did this stage first, and
+    on edges near 45 degrees it kept short runs of the staircase as
+    "corners": 1-2 px notches every few px along a slope (visible at 4x),
+    and the engine's 45-degree underlay rows, running nearly parallel to
+    such a slope, broke into 0.18 mm stitches -- 13 in a row, a needle
+    hammering one spot (P5-4 cap logo; the vector original had none).
+    The outlines are dense polylines; build_document's refit turns them
+    into curves and straight lines.
+    """
+    import numpy as np
+    from PIL import Image, ImageFilter
+    from scipy import ndimage
+    pad = 2 + int(np.ceil(3 * smooth_px))
+    eight = np.ones((3, 3), dtype=bool)
     layers = []
-    with tempfile.TemporaryDirectory(dir=workdir) as tmp:
-        for n, (i, count, mask) in enumerate(
-                layer_masks(index, palette, background, overlap_px)):
-            png = Path(tmp) / f"layer{n}.png"
-            svg = Path(tmp) / f"layer{n}.svg"
-            if up > 1:
-                mask = mask.resize((mask.width * up, mask.height * up),
-                                   Image.BICUBIC)
+    for i, count, mask in layer_masks(index, palette, background, overlap_px):
+        m = np.asarray(mask) > 127
+        comp, _n = ndimage.label(m, structure=eight)
+        paths = []
+        for k, sl in enumerate(ndimage.find_objects(comp), start=1):
+            if sl is None:
+                continue
+            y0, x0 = sl[0].start, sl[1].start
+            sub = (comp[sl] == k).astype(np.uint8) * 255
+            sub = np.pad(sub, pad)
+            img = Image.fromarray(sub, "L")
             if smooth_px > 0:
-                mask = mask.filter(ImageFilter.GaussianBlur(smooth_px * up))
-            mask = mask.point(lambda v: 255 if v >= 128 else 0)
-            ImageOps.invert(mask).save(png)      # vtracer traces the dark ink
-            trace_to_svg(png, svg)
-            src = etree.parse(str(svg))
-            paths = [(p.get("d"), _scaled(p.get("transform"), up))
-                     for p in src.getroot().iter(f"{{{SVG_NS}}}path")
-                     if _is_ink(p)]
-            layers.append(ColorLayer(rgb=palette[i], pixels=count, paths=paths))
+                img = img.filter(ImageFilter.GaussianBlur(smooth_px))
+            f = np.asarray(img, dtype=np.float64) / 255.0
+            ox, oy = x0 - pad, y0 - pad
+            rings = [[(x + ox, y + oy) for x, y in r] for r in iso_contours(f)]
+            for shell, holes in nest_rings(rings):
+                paths.append((_rings_d([shell] + holes), None))
+        layers.append(ColorLayer(rgb=palette[i], pixels=count, paths=paths))
     bg = palette[background] if background is not None else None
     return ImportResult(size=index.size, background=bg, layers=layers,
                         index=index, palette=palette)
 
 
-def trace_upscale(size) -> int:
-    """Upscale factor for tracing a mask of this size.
+def _signed_area(r) -> float:
+    return 0.5 * sum(x0 * y1 - x1 * y0
+                     for (x0, y0), (x1, y1) in zip(r, r[1:] + r[:1]))
 
-    vtracer fits its curves to the pixel staircase; at 1x it joins the
-    outer stair corners and bloats a shape (a 145 px star came back 4 %
-    too big, IoU 0.957 against the true star).  Tracing a bicubic-smoothed
-    2x mask gave 0.982, 3-4x 0.983-0.985.  Small images, where one pixel
-    is a larger share of a shape, get the larger factor.
+
+def _rings_d(rings) -> str:
+    """Shell first, holes wound the other way: a renderer using the SVG
+    default nonzero rule (Inkscape, the editor) then shows the holes too.
+    The engine doesn't care (biggest sub-path = shell, rest = holes)."""
+    want = 1.0
+    out = []
+    for n, r in enumerate(rings):
+        sign = want if n == 0 else -want
+        out.append(r if _signed_area(r) * sign > 0 else r[::-1])
+    rings = out
+    return " ".join("M" + " L".join(f"{x:.3f},{y:.3f}" for x, y in r) + " Z"
+                    for r in rings)
+
+
+def _ring_area(r) -> float:
+    return 0.5 * abs(sum(x0 * y1 - x1 * y0
+                         for (x0, y0), (x1, y1) in zip(r, r[1:] + r[:1])))
+
+
+def _inside(pt, ring) -> bool:
+    x, y = pt
+    hit = False
+    for (x0, y0), (x1, y1) in zip(ring, ring[1:] + ring[:1]):
+        if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
+            hit = not hit
+    return hit
+
+
+def nest_rings(rings):
+    """[(shell, [holes])]: one entry per element the engine should get.
+
+    The engine makes a fill's shape from its biggest sub-path as the shell
+    and every other sub-path as a hole (lib/elements/fill_stitch.py
+    original_shape), so a path must hold exactly one shell.  A ring nested
+    in an even number of others is a shell; an odd number, a hole of the
+    smallest shell around it.
     """
-    long_side = max(size)
-    return max(TRACE_UPSCALE_MIN,
-               min(TRACE_UPSCALE_MAX, -(-TRACE_TARGET_PX // long_side)))
+    order = sorted(range(len(rings)), key=lambda j: _ring_area(rings[j]))
+    depth, parent = {}, {}
+    for j in order:
+        around = [k for k in order if k != j
+                  and _ring_area(rings[k]) > _ring_area(rings[j])
+                  and _inside(rings[j][0], rings[k])]
+        depth[j] = len(around)
+        parent[j] = min(around, key=lambda k: _ring_area(rings[k])) if around else None
+    out = {j: (rings[j], []) for j in range(len(rings)) if depth[j] % 2 == 0}
+    for j in range(len(rings)):
+        if depth[j] % 2 == 1 and parent[j] in out:
+            out[parent[j]][1].append(rings[j])
+    return [out[j] for j in sorted(out, key=lambda j: -_ring_area(rings[j]))]
 
 
-def _scaled(transform, up: int):
-    """vtracer transform of an up-x trace, mapped back to source px."""
-    if up == 1:
-        return transform
-    return f"scale({1 / up}) {transform or ''}".strip()
+# segments per case: pairs of edges (T, R, B, L); saddles 5/10 decided by centre
+_SEGS = {1: [("L", "B")], 2: [("B", "R")], 3: [("L", "R")], 4: [("T", "R")],
+         6: [("T", "B")], 7: [("L", "T")], 8: [("L", "T")], 9: [("T", "B")],
+         11: [("T", "R")], 12: [("L", "R")], 13: [("B", "R")], 14: [("L", "B")]}
+_SADDLE = {5: ([("L", "T"), ("B", "R")], [("T", "R"), ("L", "B")]),
+           10: ([("T", "R"), ("L", "B")], [("L", "T"), ("B", "R")])}
 
 
-def _is_ink(p) -> bool:
-    # vtracer binary mode writes only the dark shapes (holes ride along as
-    # sub-paths), all filled #000000; anything else is not ours.
-    fill = (p.get("fill") or "#000000").lower()
-    return fill in ("#000000", "#000", "black")
+def iso_contours(f, t=0.5):
+    """Closed iso-lines of field f at level t (marching squares).
+
+    f[i, j] sits at the pixel centre (j + 0.5, i + 0.5); returned rings are
+    lists of (x, y) in that pixel space.  f must be below t on its border
+    (pad it), so every line closes."""
+    import numpy as np
+    inside = f > t
+    a, b = inside[:-1, :-1], inside[:-1, 1:]
+    c, d = inside[1:, 1:], inside[1:, :-1]
+    case = a * 8 + b * 4 + c * 2 + d * 1
+    pt = {}
+
+    def edge(i, j, e):
+        if e == "T":
+            k = ("h", i, j)
+        elif e == "B":
+            k = ("h", i + 1, j)
+        elif e == "L":
+            k = ("v", i, j)
+        else:
+            k = ("v", i, j + 1)
+        if k not in pt:
+            kind, ii, jj = k
+            if kind == "h":
+                f0, f1 = f[ii, jj], f[ii, jj + 1]
+                s = (t - f0) / (f1 - f0)
+                pt[k] = (jj + 0.5 + s, ii + 0.5)
+            else:
+                f0, f1 = f[ii, jj], f[ii + 1, jj]
+                s = (t - f0) / (f1 - f0)
+                pt[k] = (jj + 0.5, ii + 0.5 + s)
+        return k
+
+    adj = {}
+    ys, xs = np.nonzero((case != 0) & (case != 15))
+    for i, j in zip(ys.tolist(), xs.tolist()):
+        cs = int(case[i, j])
+        if cs in _SADDLE:
+            centre = (f[i, j] + f[i, j + 1] + f[i + 1, j] + f[i + 1, j + 1]) / 4
+            segs = _SADDLE[cs][0 if centre > t else 1]
+        else:
+            segs = _SEGS[cs]
+        for e1, e2 in segs:
+            k1, k2 = edge(i, j, e1), edge(i, j, e2)
+            adj.setdefault(k1, []).append(k2)
+            adj.setdefault(k2, []).append(k1)
+    rings, seen = [], set()
+    for start in adj:
+        if start in seen:
+            continue
+        ring = [start]
+        seen.add(start)
+        prev, cur = None, start
+        while True:
+            nxt = [n for n in adj[cur] if n != prev]
+            if not nxt:
+                break
+            n = nxt[0]
+            if n == start:
+                break
+            if n in seen:
+                break
+            ring.append(n)
+            seen.add(n)
+            prev, cur = cur, n
+        if len(ring) >= 3:
+            rings.append([pt[k] for k in ring])
+    return rings
 
 
 def build_document(result: ImportResult, width_mm=None, height_mm=None,
@@ -610,13 +736,13 @@ def build_document(result: ImportResult, width_mm=None, height_mm=None,
             n += 1
             el = etree.SubElement(g, f"{{{SVG_NS}}}path")
             el.set("id", f"elem_{n}")
-            # Same composition as lineart.build_px_document: vtracer 0.6
-            # positions each path with translate(), 1.0 writes absolute-
-            # resolvable relative commands; transform_d handles both.
+            # source px -> document px (paths carry no transform of their own)
             m = matrix_multiply((kd, 0, 0, kd, 0, 0), parse_transform(transform))
             d_doc = transform_d(d, m)
             if simplify_mm > 0:
-                d_doc, b, a = simplify_d(d_doc, simplify_mm * PX_PER_MM)
+                # never tighter than the raster can place an edge
+                tol = max(simplify_mm * PX_PER_MM, QUANT_PX * kd)
+                d_doc, b, a = simplify_d(d_doc, tol)
                 nodes[0] += b
                 nodes[1] += a
             if not d_doc.strip():

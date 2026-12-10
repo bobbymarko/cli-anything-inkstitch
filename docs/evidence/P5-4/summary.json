@@ -1,0 +1,248 @@
+{
+  "import": {
+    "background": "transparent",
+    "layers": [
+      {
+        "group": "color_1",
+        "color": "#0f4678",
+        "area_mm2": 1109.5,
+        "elements": [
+          "elem_1",
+          "elem_2",
+          "elem_3",
+          "elem_4",
+          "elem_5",
+          "elem_6",
+          "elem_7",
+          "elem_8"
+        ],
+        "source_color": "#203b68",
+        "thread": {
+          "name": "Royal Blue",
+          "number": "1843",
+          "delta_e94": 3.53
+        }
+      },
+      {
+        "group": "color_2",
+        "color": "#f38b1c",
+        "area_mm2": 332.1,
+        "elements": [
+          "elem_9"
+        ],
+        "source_color": "#f08a25",
+        "thread": {
+          "name": "Honeydew",
+          "number": "1955",
+          "delta_e94": 0.9
+        }
+      },
+      {
+        "group": "color_3",
+        "color": "#ecece6",
+        "area_mm2": 38.0,
+        "elements": [
+          "elem_10",
+          "elem_11"
+        ],
+        "source_color": "#fcfcfd",
+        "thread": {
+          "name": "Blanc de Blanc",
+          "number": "1804",
+          "delta_e94": 4.37
+        }
+      }
+    ],
+    "fidelity": {
+      "agreement": 0.9984,
+      "layer_iou": {
+        "#203b68": 0.9953,
+        "#f08a25": 0.9933,
+        "#fcfcfd": 0.974
+      }
+    },
+    "specks": {
+      "count": 0,
+      "area_mm2": 0,
+      "by_color": [],
+      "largest": []
+    },
+    "nodes": {
+      "before": 6268,
+      "after": 154
+    },
+    "collisions": []
+  },
+  "sequence": {
+    "mode": "cap",
+    "dry_run": false,
+    "moved": 9,
+    "runs": [
+      {
+        "color": "#0f4678",
+        "before": [
+          "elem_1",
+          "elem_2",
+          "elem_3",
+          "elem_4",
+          "elem_5",
+          "elem_6",
+          "elem_7",
+          "elem_8"
+        ],
+        "after": [
+          "elem_5",
+          "elem_4",
+          "elem_3",
+          "elem_6",
+          "elem_7",
+          "elem_8",
+          "elem_2",
+          "elem_1"
+        ],
+        "trims_changed": 7
+      },
+      {
+        "color": "#ecece6",
+        "before": [
+          "elem_10",
+          "elem_11"
+        ],
+        "after": [
+          "elem_11",
+          "elem_10"
+        ],
+        "trims_changed": 1
+      }
+    ]
+  },
+  "trims": {
+    "decisions": [
+      {
+        "id": "elem_5",
+        "jump_mm": 15.97,
+        "action": "keep",
+        "reason": "crosses open fabric (9/9 exposed)"
+      },
+      {
+        "id": "elem_4",
+        "jump_mm": 8.03,
+        "action": "keep",
+        "reason": "crosses open fabric (9/9 exposed)"
+      },
+      {
+        "id": "elem_3",
+        "jump_mm": 36.57,
+        "action": "keep",
+        "reason": "crosses open fabric (9/9 exposed)"
+      },
+      {
+        "id": "elem_6",
+        "jump_mm": 9.44,
+        "action": "keep",
+        "reason": "crosses open fabric (9/9 exposed)"
+      },
+      {
+        "id": "elem_7",
+        "jump_mm": 4.75,
+        "action": "keep",
+        "reason": "crosses open fabric (9/9 exposed)"
+      },
+      {
+        "id": "elem_8",
+        "jump_mm": 67.4,
+        "action": "keep",
+        "reason": "crosses open fabric (9/9 exposed)"
+      },
+      {
+        "id": "elem_2",
+        "jump_mm": 45.98,
+        "action": "keep",
+        "reason": "crosses open fabric (9/9 exposed)"
+      },
+      {
+        "id": "elem_11",
+        "jump_mm": 21.48,
+        "action": "keep",
+        "reason": "crosses open fabric (9/9 exposed)"
+      }
+    ],
+    "kept": 8,
+    "stripped": 0,
+    "dry_run": false
+  },
+  "lint": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "checked_objects": 11,
+    "hoop": {
+      "width_mm": 100.0,
+      "height_mm": 100.0,
+      "name": "100x100"
+    },
+    "cap": {
+      "cap_style": "structured",
+      "cap_frame": "standard",
+      "max_height_mm": 53.3,
+      "max_width_mm": 114.3,
+      "min_bill_gap_mm": 9.5,
+      "bill_gap_mm": null
+    }
+  },
+  "gate": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "checked_objects": 11,
+    "engine_checked": true,
+    "engine": {
+      "stitches": 5603,
+      "trims": 8,
+      "satin_columns": 0,
+      "single_pass_columns": 0,
+      "multi_pass_columns": 0,
+      "untrimmed_moves": 0,
+      "untrimmed_mm": [],
+      "entry_jump_mm": 15.0,
+      "longest_stitch_mm": 3.09,
+      "cached": false,
+      "svg_sha256": "9f7c904ba8986b0a46784d841c18084a2f7b3ee49965de5e633257432ff2af9b",
+      "engine_seconds": 2.7
+    }
+  },
+  "export": {
+    "out": "/home/user/cli-anything-inkstitch/docs/evidence/P5-4/out/summit.dst",
+    "format": "dst",
+    "bytes": 17447,
+    "stitches": 5603,
+    "engine_check": {
+      "checked": true,
+      "errors": 0,
+      "warnings": 0,
+      "type_warnings": 0,
+      "issues": []
+    }
+  },
+  "decode": {
+    "format": "dst",
+    "stitches": 5603,
+    "jumps": 14,
+    "trims": 8,
+    "color_changes": 2,
+    "stops": 0,
+    "threads": 0,
+    "longest_stitch_mm": 3.11,
+    "longest_jump_mm": 9.0,
+    "longest_thread_mm": 3.11,
+    "bounding_box": {
+      "min_x_mm": -45.3,
+      "min_y_mm": -20.7,
+      "max_x_mm": 45.3,
+      "max_y_mm": 20.7,
+      "width_mm": 90.6,
+      "height_mm": 41.4
+    },
+    "path": "/home/user/cli-anything-inkstitch/docs/evidence/P5-4/out/summit.dst"
+  }
+}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="380" viewBox="0 0 800 380">
+<circle cx="520" cy="120" r="85" fill="#f08a24"/>
+<polygon points="60,250 230,70 320,165 400,95 560,250" fill="#1f3a68"/>
+<polygon points="230,70 268,110 245,102 228,118 212,100 196,108" fill="#ffffff"/>
+<polygon points="400,95 440,130 420,124 402,138 386,124 372,126" fill="#ffffff"/>
+<rect x="40" y="262" width="720" height="14" fill="#1f3a68"/>
+<text x="400" y="365" font-family="DejaVu Sans" font-weight="bold" font-size="92"
+      text-anchor="middle" fill="#1f3a68" letter-spacing="12">SUMMIT</text>
+</svg>

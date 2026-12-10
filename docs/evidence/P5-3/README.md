@@ -36,15 +36,19 @@ not size: it turned the 2 × 2 mm blue square red.
 ## Nodes
 
 Each traced outline is flattened and refit with svg/curvefit.py (corners
-kept as corners, error bounded both ways) within FIT_TOL_MM, 0.05 mm: with
-the engine's own flattening that stays under the 0.1 mm DST step.
+kept as corners, error bounded both ways) within FIT_TOL_MM, 0.05 mm, or
+0.75 source pixels if that is larger (`QUANT_PX`, added in P5-4: below
+that the refit keeps the pixel quantisation noise, and stair notches on
+45° slopes made cap underlay hammer). Numbers after the P5-4 tracer:
 
 | input | anchors before | after | largest outline shift |
 |---|---|---|---|
-| badge.png | 1200 | 474 | 0.051 mm |
-| badge.jpg | 1291 | 522 | 0.051 mm |
-| ring.jpg | 390 | 107 | 0.050 mm |
+| badge.png | 8806 | 217 | 0.114 mm |
+| badge.jpg | 8800 | 221 | 0.114 mm |
+| ring.jpg | 1994 | 31 | 0.152 mm |
 
-0.1 mm cut more (badge 1200 → 382) but bowed the straight edges of the
-lettering visibly in a 4× render, so the default stays at the editor's
-tolerance. `simplify_off_vs_on.png`: badge lettering at 4×, before | after.
+("Before" is the raw marching-squares polygon, one vertex per pixel edge.
+The shift is under one source pixel: 0.17 mm for the badge, 0.2 mm for
+the ring.) At P5-3 time, with vtracer, the badge went 1200 → 474 at
+0.05 mm; 0.1 mm bowed straight lettering edges visibly in a 4× render.
+`simplify_off_vs_on.png`: badge lettering at 4×, before | after.

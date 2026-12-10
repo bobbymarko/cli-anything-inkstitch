@@ -3,13 +3,13 @@
 `python docs/evidence/P5-1/make_evidence.py` regenerates everything here
 (needs Inkscape, used as the independent renderer).
 
-Three inputs with known answers:
+Three inputs with known answers (numbers from the P5-4 tracer):
 
 | input | background | layers (color, area, shapes) | agreement | control |
 |---|---|---|---|---|
-| badge.png (Inkscape render, transparent, anti-aliased) | transparent | yellow 2753 mm² ×2, navy 1062 mm² ×5, red 147 mm² ×1 | 99.85 % | 99.93 % |
-| badge.jpg (same, JPEG q60) | #feffff | yellow ×2, navy ×5, red ×1 | 99.84 % | 99.91 % |
-| ring.jpg (red ring + blue box, JPEG q70) | #fefdfd | red 1570 mm² ×1, blue 510 mm² ×1 | 99.89 % | 99.98 % |
+| badge.png (Inkscape render, transparent, anti-aliased) | transparent | yellow 2753 mm² ×2, navy 1062 mm² ×5, red 147 mm² ×1 | 99.80 % | 99.91 % |
+| badge.jpg (same, JPEG q60) | #feffff | yellow ×2, navy ×5, red ×1 | 99.78 % | 99.89 % |
+| ring.jpg (red ring + blue box, JPEG q70) | #fefdfd | red 1570 mm² ×1, blue 510 mm² ×1 | 99.81 % | 99.94 % |
 
 The shape counts are the true ones: yellow = the field plus the A's counter,
 navy = the frame plus A, C, M, E. The blue box is 130 × 100 px at 0.2 mm/px
@@ -41,12 +41,14 @@ pixel centres, and the known square paints exactly 200 px (unit test).
 - **Transparent PNGs**: semi-transparent edge pixels flattened onto white
   made a pink layer round the red ring. Transparency now takes part in the
   blend test as its own "color".
-- **vtracer at 1×** joins the outer corners of the pixel staircase: a 145 px
-  star came back 4 % too big (IoU 0.957). Tracing a 2–4× upscaled mask
-  with a 1 px Gaussian smooth gives smooth curves and IoU > 0.97 against
-  the analytic star (test). `smoothing_off_vs_on.png` is the badge's
-  lettering rendered at 4×: left without the smooth (the staircase is
-  traced faithfully), right with it; curve count 2270 → 1185.
+- **vtracer at 1×** joined the outer corners of the pixel staircase: a
+  145 px star came back 4 % too big (IoU 0.957). P5-1 first traced a 2–4×
+  upscaled mask; P5-4 replaced vtracer entirely (it left stair notches on
+  45° slopes that broke cap underlay into hammering stitches). Each colour
+  region is now blurred by `smooth_px` (default 1 px) and its 0.5 iso-line
+  taken with marching squares, then refit (P5-3). IoU > 0.97 against the
+  analytic star (test). `smoothing_off_vs_on.png` is the badge's lettering
+  at 4×: left `--smooth-px 0` (faceted), right the default (clean).
 
 Previews: `*_preview.png` are source | color-reduced | traced. The traced
 SVGs are kept (`*.svg`). Engine: tests check the engine stitches one color

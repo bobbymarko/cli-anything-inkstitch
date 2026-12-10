@@ -68,6 +68,22 @@ def _half_stitch_lock(pts, end: int, uu_per_mm: float) -> bool:
     return math.dist(pts[s], pts[end]) < tol and math.dist(pts[s + 1], pts[s + 3]) < tol
 
 
+def _hammering(pts, run: int, end: int, uu_per_mm: float) -> int:
+    """Short steps in the run ending at pts[end] that are not a lock.
+
+    A half-stitch lock is four short steps by design; a run that ends (or
+    starts) with one counts only the short steps besides it.  Without this,
+    one 0.23 mm final stitch before the engine's end lock read as "5
+    consecutive stitches under 0.3 mm" (P5-4 cap logo)."""
+    eff = run
+    if run >= 4 and _half_stitch_lock(pts, end, uu_per_mm):
+        eff -= 4
+    start = end - run
+    if eff >= 4 and _half_stitch_lock(pts, start + 4, uu_per_mm):
+        eff -= 4
+    return eff
+
+
 def _plan_findings(paths, uu_per_mm: float) -> list[dict]:
     out = []
     longs, worst, worst_at = 0, 0.0, None
@@ -85,10 +101,10 @@ def _plan_findings(paths, uu_per_mm: float) -> list[dict]:
                     run_at = [round(a[0] / uu_per_mm, 2), round(a[1] / uu_per_mm, 2)]
                 run += 1
             else:
-                if run >= SHORT_RUN and not (run == 4 and _half_stitch_lock(pts, i, uu_per_mm)):
+                if run >= SHORT_RUN and _hammering(pts, run, i, uu_per_mm) >= SHORT_RUN:
                     shorts.append((run, run_at))
                 run = 0
-        if run >= SHORT_RUN and not (run == 4 and _half_stitch_lock(pts, len(pts) - 1, uu_per_mm)):
+        if run >= SHORT_RUN and _hammering(pts, run, len(pts) - 1, uu_per_mm) >= SHORT_RUN:
             shorts.append((run, run_at))
     if longs:
         sev = "error" if worst > LONG_ERROR_MM else "warning"

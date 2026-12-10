@@ -64,6 +64,23 @@ def test_half_stitch_lock_is_not_a_short_run():
     assert [f["check"] for f in L._plan_findings([lead + walk + tail], 1.0)] == ["stitch_short"]
 
 
+def test_short_stitch_beside_a_lock_is_not_a_short_run():
+    # P5-4: one 0.23 mm final stitch, then the end lock -- 5 short steps,
+    # 4 of them the lock (lock_stitch.py half_stitch)
+    lead = [(0.0, 0.0), (1.0, 0.0), (1.33, 0.0)]
+    last = [(1.56, 0.0)]
+    lock = [(1.84, 0.0), (2.12, 0.0), (1.84, 0.0), (1.56, 0.0)]
+    assert L._plan_findings([lead + last + lock], 1.0) == []
+    # a lock at the START of a run, then one short stitch
+    assert L._plan_findings([lead[:2] + [(1.56, 0.0)] + lock + [(1.8, 0.0), (3.0, 0.0)]],
+                            1.0) == []
+    # but four real short steps before the lock are still a hammering
+    walk = [(1.0 + 0.14 * k, 0.0) for k in range(1, 5)]
+    lock2 = [(w[0] + 0.28 * d, 0.0) for w in [walk[-1]] for d in (1, 2, 1, 0)]
+    assert [f["check"] for f in L._plan_findings([lead[:2] + walk + lock2], 1.0)] \
+        == ["stitch_short"]
+
+
 def test_long_stitch_severity():
     warn = L._plan_findings([[(0, 0), (9, 0)]], 1.0)
     err = L._plan_findings([[(0, 0), (13, 0)]], 1.0)

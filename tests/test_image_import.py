@@ -13,7 +13,7 @@ import math
 import pytest
 
 np = pytest.importorskip("numpy")
-pytest.importorskip("vtracer")
+pytest.importorskip("scipy")
 
 from click.testing import CliRunner
 from PIL import Image, ImageDraw
@@ -247,12 +247,6 @@ class TestRasterize:
         assert bad["agreement"] < good["agreement"] - 0.01
 
 
-def test_upscale_factor_bounds():
-    assert ii.trace_upscale((300, 200)) == 4
-    assert ii.trace_upscale((600, 400)) == 2
-    assert ii.trace_upscale((4000, 3000)) == 2
-
-
 # ---- command ---------------------------------------------------------------------
 
 def _cli(*a):
@@ -465,7 +459,8 @@ class TestSimplify:
         a, b = rings(raw), rings(simp)
         assert shapely and len(a) == len(b)
         worst = max(x.hausdorff_distance(y) for x, y in zip(a, b)) / ii.PX_PER_MM
-        assert worst <= ii.SIMPLIFY_MM + 0.02     # tolerance + flattening slack
+        tol = max(ii.SIMPLIFY_MM, ii.QUANT_PX * 80 / 400)   # 0.2 mm per source px
+        assert worst <= tol + 0.02     # tolerance + flattening slack
 
 
 @pytest.mark.skipif(discover() is None, reason="Ink/Stitch binary not installed")
@@ -488,3 +483,84 @@ def test_engine_small_fill_warnings_go_with_the_specks(tmp_path):
 
     assert len(small_fills("--min-area-mm2", "0", "--min-width-mm", "0")) == 9
     assert small_fills() == []
+
+
+class TestTracer:
+    """Marching-squares tracing (P5-4): known rings, nesting, winding."""
+
+    @staticmethod
+    def _field(shape, boxes):
+        f = np.zeros(shape)
+        for (x0, y0, x1, y1), v in boxes:
+            f[y0:y1, x0:x1] = v
+        return f
+
+    def test_square_traces_to_its_pixel_edges(self):
+        # a 10 x 10 px block: centres at 5.5..14.5, so the 0.5 iso-line of
+        # the unblurred field runs half way between in and out pixels
+        f = self._field((22, 22), [((5, 5, 15, 15), 1.0)])
+        rings = ii.iso_contours(f)
+        assert len(rings) == 1
+        assert abs(ii._ring_area(rings[0]) - 100) < 2   # corners chamfered
+        xs = [x for x, _y in rings[0]]
+        assert min(xs) == pytest.approx(5.0) and max(xs) == pytest.approx(15.0)
+
+    def test_ring_with_an_island_in_its_hole(self):
+        # outer square, a hole in it, an island inside the hole
+        f = self._field((40, 40), [((4, 4, 36, 36), 1.0), ((10, 10, 30, 30), 0.0),
+                                   ((16, 16, 24, 24), 1.0)])
+        rings = ii.iso_contours(f)
+        assert len(rings) == 3
+        parts = ii.nest_rings(rings)
+        assert len(parts) == 2                       # frame + island
+        (frame, frame_holes), (island, island_holes) = parts
+        assert len(frame_holes) == 1 and island_holes == []
+        assert ii._ring_area(frame) > ii._ring_area(island)
+
+    def test_holes_wound_opposite_to_the_shell(self):
+        f = self._field((30, 30), [((3, 3, 27, 27), 1.0), ((10, 10, 20, 20), 0.0)])
+        (shell, holes), = ii.nest_rings(ii.iso_contours(f))
+        d = ii._rings_d([shell] + holes)
+        subs = [s for s in d.split("M") if s.strip()]
+        pts = [[tuple(map(float, q.strip(" LZ").split(","))) for q in s.split("L")]
+               for s in subs]
+        assert len(pts) == 2
+        assert ii._signed_area(pts[0]) * ii._signed_area(pts[1]) < 0
+
+    def test_a_43_degree_slope_traces_straight(self, tmp_path):
+        """vtracer kept one-pixel kinks along slopes near 45 degrees and cap
+        underlay hammered on them (P5-4).  The traced edge's distance to the
+        true line may carry a constant offset (anti-aliasing) but must not
+        wobble.  Control: the unsmoothed, unsimplified trace keeps the pixel
+        staircase, and the same measure sees it."""
+        from cli_anything_inkstitch.artifact.design_model import split_subpaths
+        from cli_anything_inkstitch.artifact.gate import flatten_path
+        W, H = 400, 300
+        ang = math.radians(43)
+        A = (40, 260)
+        B = (40 + 220, 260 - 220 * math.tan(ang))
+        img = Image.new("RGB", (W * SS, H * SS), WHITE)
+        ImageDraw.Draw(img).polygon([(A[0] * SS, A[1] * SS), (B[0] * SS, B[1] * SS),
+                                     (B[0] * SS, A[1] * SS)], fill=BLUE)
+        png = tmp_path / "tri.png"
+        img.resize((W, H), Image.LANCZOS).save(png)
+        nx, ny = math.sin(ang), math.cos(ang)
+
+        def wobble(**kw):
+            tree, kd, _r = ii.import_image(png, colors=4, width_mm=W / 5, **kw)
+            (path,) = list(tree.getroot().iter(f"{{{ii.SVG_NS}}}path"))
+            (sub,) = split_subpaths(path.get("d"))
+            ring = [(x / kd, y / kd) for x, y in flatten_path(sub, per_curve=24)]
+            pts = []                    # every 0.25 px along the outline
+            for (x0, y0), (x1, y1) in zip(ring, ring[1:] + ring[:1]):
+                n = max(1, int(math.hypot(x1 - x0, y1 - y0) * 4))
+                pts += [(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n)
+                        for k in range(n)]
+            d = [(x - A[0]) * nx + (y - A[1]) * ny for x, y in pts
+                 if A[0] + 20 < x < B[0] - 20 and B[1] + 15 < y < A[1] - 15]
+            d = [v for v in d if abs(v) < 3]            # the slope, not the legs
+            assert len(d) > 600
+            return max(d) - min(d)
+
+        assert wobble(smooth_px=0, simplify_mm=0) > 0.5     # control: staircase
+        assert wobble() < 0.35

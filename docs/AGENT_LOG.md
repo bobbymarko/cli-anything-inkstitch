@@ -1035,3 +1035,13 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: no
 
+### P5-4 — gate: PNG cap logo to DST with lint passing
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Status: done
+- What changed: trace/image_import.py traces with `trace_layers` (per connected region: Gaussian blur by `smooth_px`, 0.5 iso-line by marching squares in `iso_contours`, rings nested even/odd into shell + holes by `nest_rings`, holes wound opposite to shells in `_rings_d`) instead of vtracer at 2–4×; outline refit floor `QUANT_PX` = 0.75 source px. lint.py `_hammering`: a short-stitch run that reaches 4 steps only by counting a half-stitch lock is not a `stitch_short` run. New docs/evidence/P5-4/run_gate.py.
+- How it was verified: run_gate.py: 800 px transparent PNG → import-image 100 mm with Madeira Polyneon (3 threads, agreement 99.84 %) → structured cap context, cap preset on all 11 elements, `sequence --cap`, `optimize-trims` → `validate lint` ok with 0 warnings, `artifact gate --engine` ok (5603 stitches, 8 trims, 0 untrimmed moves) → DST, engine check clean, decode 5603 stitches / 2 colour changes / 90.6 × 41.4 mm. Control: the same logo as vectors with the same presets lints clean too. Whole-design sim and import preview checked by eye. Tests: tracer known answers (hole kept and wound opposite, island in a hole, 45° slope traces straight), lint lock exemption. P5-1 and P5-3 evidence regenerated with the new tracer. Full suite 1554 passed, 11 skipped, 2 xfailed.
+- Lessons / gotchas for future agents: the first import warned `stitch_short` ×3 where the vector control had none: vtracer left one-pixel stair notches on 45° edges and the 45° cap underlay broke into 0.18 mm stitches along them. Compare an import against the same design drawn as vectors; a lint warning that only the import has is a trace defect. Renders with the nonzero rule fill holes whose winding matches the shell; our fidelity rasterizer is even-odd, so only looking at a render caught it.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no (the physical cap sew-out is still P3-7)
+
