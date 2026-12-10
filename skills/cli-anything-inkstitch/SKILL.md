@@ -185,6 +185,8 @@ Static and binary-backed checks for digitization completeness and geometry healt
 | `run` | Invoke the Ink/Stitch troubleshoot extension; returns errors, warnings, type warnings as JSON. Each issue carries the `id` of the element it belongs to (`null` with `id_candidates` if it could not be settled), so you can go straight to `element describe --id`. `--strict` makes any error a non-zero exit. |
 | `static` | Run harness-only checks (no binary): missing required params, unknown attrs, param values — `invalid_param_value` error when a value is past the engine's own clamp (it would silently stitch as the bound), `unusual_param_value` warning outside the usual range |
 | `fix` | Categorize issues: auto-fixable ones (empty paths, tiny fills) are dispatched to `cleanup` (default `--auto`; pass `--no-auto` to skip). Manual issues come back with one-line suggestions. `--strict` exits non-zero if any errors remain. |
+| `lint` | Physical limits from the vectors and the engine's plan: satin width (`width_min`/`width_narrow`/`width_wide`/`width_max`; a satin with `max_stitch_length_mm` is judged by its split length), `stitch_long` (> 8 mm warning, > 12 mm error), `stitch_short` (4+ stitches under 0.3 mm in a row), `tiny_object` (< 1 mm), `text_small` (lettering capitals < 4 mm), `hoop` (plan bigger than the project hoop, rotation allowed). `--strict` exits non-zero on errors. |
+| `decode PATH` | What an exported machine file really holds — no project or binary needed: stitches, jumps, trims, color changes, stops, threads, longest stitch / jump / thread, bounding box (mm). JEF is read with the engine's trim settings. `longest_thread_mm` follows thread across untrimmed jumps, so a 14 mm stitch DST splits into jump + stitch reads 14 mm in every format. |
 
 
 ### Preview
@@ -195,6 +197,7 @@ Generate a stitch-plan preview SVG and extract stitch-plan statistics.
 |---------|-------------|
 | `generate` | Render the stitch plan to an SVG file (`--render-mode simple\|realistic-300\|realistic-600\|realistic-vector`, `--needle-points`, `--visual-commands`, `--render-jumps`). Add `--raster --dpi 150` to also write a PNG via Inkscape showing what the *design* will look like (filled areas, not individual stitches). |
 | `stitch-sim` | **Primary QA tool.** Renders the actual needle path of any DST/PES file as a PNG — stitches as solid lines in each colour block's thread colour (a palette when the file stores none, e.g. DST), untrimmed travel as dashed dark grey, moves with the thread cut as dashed light grey. It follows the thread from needle drop to needle drop, so a long stitch DST stores as jump + stitch (> 12.1 mm on an axis) is drawn as the stitch it is; the JSON reports `split_stitches` and `untrimmed_travel`. No project file or Ink/Stitch binary required. Options: `--dst <file>`, `--out <png>`, `--thread-color <hex>`, `--width`, `--height`, `--show-jumps/--hide-jumps`. Run after every export to catch fill-direction problems, excessive jumps, and travel stitches before a physical test-sew. |
+| `density` | Low / ok / high heat map from the engine's plan. Low = the art's thread coverage (each stitch drawn 0.37 mm wide) under 0.37/0.6, i.e. rows wider than ~0.6 mm where fabric shows; high = needle-penetration hotspots (`--warn` 20, `--error` 35 per mm²). `--cell-mm`, `--out` (PNG: blue low, green ok, red high). |
 | `stats` | Return JSON with stitch count, color stops, and estimated runtime. A design with nothing stitchable is an `EngineOutputError` (exit 3), not a 0-stitch result. |
 | `rasterize` | Standalone SVG → PNG conversion via Inkscape (`--svg`, `--out`, `--dpi`). Useful for converting validation-layer SVGs or old previews into a visual. |
 
@@ -583,12 +586,14 @@ Run this after every export — before loading into embroidery software or test-
 cli-anything-inkstitch preview stitch-sim \
     --dst /path/to/design.dst \
     --out /path/to/design-sim.png \
-    --thread-color "#e85454" \
     --width 1800 --height 1600
+# (--thread-color "#e85454" draws every block in one colour; leave it out to
+#  see which colour block is where)
 
 # Read the PNG and check:
 # - Fill rows sweep in the intended direction with no disconnected sections
-# - Dashed gray lines (jumps) are short and local — not crossing the whole design
+# - Dashed lines are short and local — not crossing the whole design
+#   (dark grey = untrimmed travel the thread lies across; light grey = moves with the thread cut)
 # - No unexpected travel curves inside a filled area (sign of compound-path holes)
 # - Scattered small elements travel in a logical geographic sequence
 # - Underlay cross-hatch is visible beneath the top fill rows
@@ -598,6 +603,16 @@ If you see long jumps between scattered elements → reorder them in SVG documen
 If you see travel curves inside a fill → the element has compound-path holes; use `contour_fill` or split the holes into a separate color.
 If you see disconnected fill sections at a shape tip → move the `starting_point` command to that tip so it's stitched first.
 
+
+### Before/after evidence for a change
+
+```bash
+python tools/evidence_compare.py --task P2-5 --before old.svg --after new.svg [--format dst]
+# SVGs are exported through the engine; machine files are read as they are.
+# Writes docs/evidence/<TASK>/compare.png (both whole designs side by side, one
+# scale, drawn along the thread like stitch-sim) and compare.json (validate
+# decode of each side and the difference).
+```
 
 ### Import an embroidery font
 

@@ -772,3 +772,13 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: a schema fact missing from the bootstrap tables silently changes gate results between a machine with an extracted cache and one without. Random split jitter can stretch a split piece past the split length; the engine gate measures the real stitches.
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: no
+
+### P2-6 — Phase 2 gate
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Status: done
+- What changed: CLI skill: `validate lint` and `validate decode` rows in the Validate table, `preview density` in the Preview table, stitch-sim QA notes for the new colours and travel shading, a "Before/after evidence" section for `tools/evidence_compare.py`. `docs/evidence/P2-6/run_phase2_tools.py` runs every Phase 2 tool on the five reference designs.
+- How it was verified: `docs/evidence/P2-6/summary.json` and the five stitch-sim renders, looked at whole. Every finding is an expected one (wide_shape's deliberately too-wide satin; small_lettering's self-crossing letter rails, which P1-26 owns). Density: 0 low / 0 high everywhere; cleanup dry run removes nothing; evidence_compare self-diff zero.
+- Lessons / gotchas for future agents: the editor gate checks rail crossings and lint does not, so small_lettering lints clean but fails the gate until P1-26 lands.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no

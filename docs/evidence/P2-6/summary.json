@@ -1,0 +1,310 @@
+{
+ "cap_logo": {
+  "cleanup_dry_run": {
+   "exit": 0,
+   "would_remove": []
+  },
+  "decode_dst": {
+   "color_changes": 2,
+   "jumps": 7,
+   "longest_stitch_mm": 3.31,
+   "longest_thread_mm": 3.31,
+   "stitches": 4874,
+   "trims": 3
+  },
+  "decode_pes": {
+   "color_changes": 2,
+   "jumps": 7,
+   "longest_stitch_mm": 3.31,
+   "longest_thread_mm": 3.31,
+   "stitches": 4874,
+   "trims": 5
+  },
+  "density": {
+   "exit": 0,
+   "high": 0,
+   "low_cells": 0
+  },
+  "evidence_compare_self_diff": {
+   "color_changes": 0,
+   "jumps": 0,
+   "longest_jump_mm": 0.0,
+   "longest_stitch_mm": 0.0,
+   "longest_thread_mm": 0.0,
+   "stitches": 0,
+   "stops": 0,
+   "trims": 0
+  },
+  "gate": {
+   "errors": [],
+   "ok": true,
+   "warnings": [
+    "satin_long"
+   ]
+  },
+  "lint": {
+   "errors": [],
+   "exit": 0,
+   "ok": true,
+   "warnings": []
+  },
+  "stitch_sim": {
+   "color_blocks": 3,
+   "split_stitches": 0,
+   "trims": 3,
+   "untrimmed_travel": 0
+  }
+ },
+ "round_patch": {
+  "cleanup_dry_run": {
+   "exit": 0,
+   "would_remove": []
+  },
+  "decode_dst": {
+   "color_changes": 1,
+   "jumps": 4,
+   "longest_stitch_mm": 4.13,
+   "longest_thread_mm": 4.13,
+   "stitches": 9104,
+   "trims": 0
+  },
+  "decode_pes": {
+   "color_changes": 1,
+   "jumps": 3,
+   "longest_stitch_mm": 4.13,
+   "longest_thread_mm": 4.13,
+   "stitches": 9104,
+   "trims": 1
+  },
+  "density": {
+   "exit": 0,
+   "high": 0,
+   "low_cells": 0
+  },
+  "evidence_compare_self_diff": {
+   "color_changes": 0,
+   "jumps": 0,
+   "longest_jump_mm": 0.0,
+   "longest_stitch_mm": 0.0,
+   "longest_thread_mm": 0.0,
+   "stitches": 0,
+   "stops": 0,
+   "trims": 0
+  },
+  "gate": {
+   "errors": [],
+   "ok": true,
+   "warnings": [
+    "satin_long"
+   ]
+  },
+  "lint": {
+   "errors": [],
+   "exit": 0,
+   "ok": true,
+   "warnings": []
+  },
+  "stitch_sim": {
+   "color_blocks": 2,
+   "split_stitches": 0,
+   "trims": 0,
+   "untrimmed_travel": 0
+  }
+ },
+ "small_lettering": {
+  "cleanup_dry_run": {
+   "exit": 0,
+   "would_remove": []
+  },
+  "decode_dst": {
+   "color_changes": 0,
+   "jumps": 22,
+   "longest_stitch_mm": 3.01,
+   "longest_thread_mm": 3.01,
+   "stitches": 1527,
+   "trims": 17
+  },
+  "decode_pes": {
+   "color_changes": 0,
+   "jumps": 19,
+   "longest_stitch_mm": 3.01,
+   "longest_thread_mm": 3.01,
+   "stitches": 1527,
+   "trims": 17
+  },
+  "density": {
+   "exit": 0,
+   "high": 0,
+   "low_cells": 0
+  },
+  "evidence_compare_self_diff": {
+   "color_changes": 0,
+   "jumps": 0,
+   "longest_jump_mm": 0.0,
+   "longest_stitch_mm": 0.0,
+   "longest_thread_mm": 0.0,
+   "stitches": 0,
+   "stops": 0,
+   "trims": 0
+  },
+  "gate": {
+   "errors": [
+    [
+     "text0_l2_c0",
+     "rail_self_cross"
+    ],
+    [
+     "text0_l3_c0",
+     "rail_self_cross"
+    ],
+    [
+     "text1_l6_c0",
+     "rail_self_cross"
+    ]
+   ],
+   "ok": false,
+   "warnings": [
+    "width_narrow",
+    "width_taper_ends"
+   ]
+  },
+  "lint": {
+   "errors": [],
+   "exit": 0,
+   "ok": true,
+   "warnings": [
+    "width_narrow"
+   ]
+  },
+  "stitch_sim": {
+   "color_blocks": 1,
+   "split_stitches": 0,
+   "trims": 17,
+   "untrimmed_travel": 0
+  }
+ },
+ "tight_curves": {
+  "cleanup_dry_run": {
+   "exit": 0,
+   "would_remove": []
+  },
+  "decode_dst": {
+   "color_changes": 1,
+   "jumps": 4,
+   "longest_stitch_mm": 3.61,
+   "longest_thread_mm": 3.61,
+   "stitches": 1668,
+   "trims": 0
+  },
+  "decode_pes": {
+   "color_changes": 1,
+   "jumps": 3,
+   "longest_stitch_mm": 3.61,
+   "longest_thread_mm": 3.61,
+   "stitches": 1668,
+   "trims": 1
+  },
+  "density": {
+   "exit": 0,
+   "high": 0,
+   "low_cells": 0
+  },
+  "evidence_compare_self_diff": {
+   "color_changes": 0,
+   "jumps": 0,
+   "longest_jump_mm": 0.0,
+   "longest_stitch_mm": 0.0,
+   "longest_thread_mm": 0.0,
+   "stitches": 0,
+   "stops": 0,
+   "trims": 0
+  },
+  "gate": {
+   "errors": [],
+   "ok": true,
+   "warnings": []
+  },
+  "lint": {
+   "errors": [],
+   "exit": 0,
+   "ok": true,
+   "warnings": []
+  },
+  "stitch_sim": {
+   "color_blocks": 2,
+   "split_stitches": 0,
+   "trims": 0,
+   "untrimmed_travel": 0
+  }
+ },
+ "wide_shape": {
+  "cleanup_dry_run": {
+   "exit": 0,
+   "would_remove": []
+  },
+  "decode_dst": {
+   "color_changes": 2,
+   "jumps": 298,
+   "longest_stitch_mm": 7.09,
+   "longest_thread_mm": 14.09,
+   "stitches": 2627,
+   "trims": 0
+  },
+  "decode_pes": {
+   "color_changes": 2,
+   "jumps": 4,
+   "longest_stitch_mm": 14.09,
+   "longest_thread_mm": 14.09,
+   "stitches": 2627,
+   "trims": 2
+  },
+  "density": {
+   "exit": 0,
+   "high": 0,
+   "low_cells": 0
+  },
+  "evidence_compare_self_diff": {
+   "color_changes": 0,
+   "jumps": 0,
+   "longest_jump_mm": 0.0,
+   "longest_stitch_mm": 0.0,
+   "longest_thread_mm": 0.0,
+   "stitches": 0,
+   "stops": 0,
+   "trims": 0
+  },
+  "gate": {
+   "errors": [
+    [
+     "wide_satin",
+     "width_max"
+    ]
+   ],
+   "ok": false,
+   "warnings": [
+    "width_split"
+   ]
+  },
+  "lint": {
+   "errors": [
+    [
+     "design",
+     "stitch_long"
+    ],
+    [
+     "wide_satin",
+     "width_max"
+    ]
+   ],
+   "exit": 0,
+   "ok": false,
+   "warnings": []
+  },
+  "stitch_sim": {
+   "color_blocks": 3,
+   "split_stitches": 289,
+   "trims": 0,
+   "untrimmed_travel": 0
+  }
+ }
+}
