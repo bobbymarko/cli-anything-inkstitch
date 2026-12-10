@@ -642,11 +642,12 @@ def auto_run(ctx, project_path, ids_csv, trim, preserve_order, break_up,
 @tools.command("guide-fill")
 @click.option("--project", "project_path", type=click.Path(), default=None)
 @click.option("--ids", "ids_csv", required=True, help="Fill element ids.")
-@click.option("--strategy", type=click.Choice(["parallel_offset", "copy", "buffer"]),
-              default="parallel_offset", show_default=True,
-              help="The engine's guided_fill_strategy: parallel_offset (rows offset from the "
-                   "guide, so they stay parallel round a bend), copy (every row a shifted copy "
-                   "of the guide: on a 140 deg arc the rows bunch up at the band's ends) or buffer.")
+@click.option("--strategy", type=click.Choice(["copy", "parallel_offset", "buffer"]),
+              default="copy", show_default=True,
+              help="The engine's guided_fill_strategy: copy (the engine's default; every row a "
+                   "shifted copy of the guide), parallel_offset (rows offset from the guide: "
+                   "more even round a strong bend, but on wide_shape it piled 36 stitches/mm2 "
+                   "into an acute corner) or buffer.")
 @click.option("--overwrite", is_flag=True, help="Replace a guide line the fill already has.")
 @click.pass_context
 def guide_fill_cmd(ctx, project_path, ids_csv, strategy, overwrite):

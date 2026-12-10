@@ -982,7 +982,7 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
 - Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #18
 - Status: done
-- What changed: new `tools guide-fill` (commands/tools.py) with `trace/rungs.py flow_guide`. The fill's centre line becomes a guide line marked by the engine's `selection_to_guide_line`, the fill becomes guided_fill (`guided_fill_strategy` written as the engine's dropdown index; default parallel_offset), and a fill sharing its group is wrapped in its own (lib/marker.py reads guides from the parent group).
+- What changed: new `tools guide-fill` (commands/tools.py) with `trace/rungs.py flow_guide`. The fill's centre line becomes a guide line marked by the engine's `selection_to_guide_line`, the fill becomes guided_fill (`guided_fill_strategy` written as the engine's dropdown index; default copy, the engine's: parallel_offset laid a density hotspot in wide_shape's acute corner, found at P4-7), and a fill sharing its group is wrapped in its own (lib/marker.py reads guides from the parent group).
 - How it was verified: tests/test_guide_fill.py (centre line of a straight and an arc band; wrap/mark/method; skip and overwrite; undo; engine control and arc band: p90 row angle off the band 67° → under 30°). Whole-design picture and table in docs/evidence/P4-6/.
 - Lessons / gotchas for future agents: the skeleton is pure Python and costs ~cells²; suggest_rungs' 2000-cell cap took 47 s on one band, and flow_guide caps at 500. A guide that stops short of the shape's ends is run on straight by the engine.
 - Follow-up tasks added to ROADMAP: none
