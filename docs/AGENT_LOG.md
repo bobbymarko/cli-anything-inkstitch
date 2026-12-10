@@ -616,7 +616,7 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 
 ### P1-28, P1-25, P1-36, P1-27 — Phase 1 batch (roadmap thread)
 - Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
-- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #10
 - Status: done
 - What changed:
   - P1-28: duplicate `text-to-satin` row removed from the CLI skill.
@@ -637,7 +637,7 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 
 ### P1-30, P1-31 — document version stamp, "changed", gate without engine
 - Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
-- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #10
 - Status: done
 - What changed:
   - P1-30: `document open` stamps a new document with the engine's current `inkstitch_svg_version` (4; pinned to `lib/update.py` by `tests/test_svg_version.py`), written as `inkstitch:inkstitch_svg_version` like the engine's. Unversioned documents that already carry params keep 3 (legacy). When several stamps exist, the engine-written one is kept. Tools judge `changed` by the art outside `<metadata>` and list metadata the engine wrote as `engine_metadata_written`.
