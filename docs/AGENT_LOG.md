@@ -388,3 +388,12 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
   - `BinaryError` keeps only the first 500 characters of stderr, so the cause at the end of a traceback is lost.
 - Follow-up tasks added to ROADMAP: P1-25 (`--y-repeats`, `--png-simple`, the DPI options are not exposed).
 - Needs Ruky to test on a machine?: yes, briefly. `export zip --formats dst --png-realistic` on a machine with Inkscape; open the `_realistic.png`.
+
+### P1-14 — GitHub Actions enabled on the fork
+- Date / agent: 2026-12-10 / Ruky (recorded by Claude Code, cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: — / —
+- Status: done (Ruky)
+- What changed: Ruky enabled workflows on the fork's Actions tab. "Allow all actions" was already selected in Settings → Actions → General.
+- How it was verified: not yet. PR #6's merge commit on main had 0 check runs, so Actions was off then. The first PR to main is the proof that it is on now. Agents can't read the Actions API through the session proxy (403), so check the PR's checks list instead.
+- Lessons / gotchas for future agents: "Allow all actions" in Settings is not enough on a fork; the Actions tab has its own enable button.
+- Needs Ruky to test on a machine?: no
