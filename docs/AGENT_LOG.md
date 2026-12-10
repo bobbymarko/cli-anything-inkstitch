@@ -1045,3 +1045,13 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: no (the physical cap sew-out is still P3-7)
 
+### P5-4 review round — satin lettering, fill angles
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Status: done, one open point (below)
+- What changed: Ruky reviewed the sewn cap logo (tatami lettering, one fill angle everywhere, rule off balance, open-looking fills, gaps at joins). `tools shapes-to-satin` gained `--wide-as-fill` (default on; `_wide_fill_reason`): a shape with a column over 7 mm whose width at least doubles stays a fill, the embroidery/wide_shapes.py advise rule. run_gate.py now satins the lettering and rule with `--fabric cap`, gives each fill colour its own angle (15 / -60 / 60), re-balances the stand-in art, imports at 85 mm (fits the 53.3 mm cap height) and saves the engine's realistic render.
+- How it was verified: run_gate.py: lint ok 0 warnings, gate ok (6099 stitches, 13 trims), DST 80 × 49.2 mm; realistic render looked at whole (docs/evidence/P5-4/source_vs_thread.png). tests/test_wide_as_fill.py (7: rule known answers; disc 18 mm stays fill, 2 mm bar satins; control: `--no-wide-as-fill` satins the disc). Full suite 1561 passed, 11 skipped, 2 xfailed. Density: fill rows are the engine default 0.25 mm (the sim only draws 1 px lines). Overlap 0.3 mm and pull comp were already in place.
+- Lessons / gotchas for future agents: the engine's realistic preview is an image placed beside the page (stitch_plan_preview.py translate), so rasterizing the page shows the plain design; take the embedded PNG (run_gate.py save_plan_png). Import width covers the whole PNG canvas, margins included.
+- Follow-up tasks added to ROADMAP: none. Open: the second M of SUMMIT fails the planner's outline check (4.2 % outside at 83–87 mm, no option helps) and falls back to fill; the first M passes. Same junction weakness as P1-26.
+- Needs Ruky to test on a machine?: no
+
