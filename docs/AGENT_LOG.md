@@ -672,3 +672,13 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
   - A test document born with inkstitch attrs and no version is stamped 3 and gets 3 mm fills, so differential tests should carry a version 4 stamp.
 - Follow-up tasks added to ROADMAP: P1-37 (`bean_stitch` writes a stroke_method the engine does not know).
 - Needs Ruky to test on a machine?: no
+
+### P1-33 — ring seam tie-in tail (checked: not a defect)
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Status: done (no code change)
+- What changed: `tests/test_ring_seam.py` (guard: the cap_logo and round_patch rings keep every needle drop, locks included, between their rails); evidence in `docs/evidence/P1-33/`.
+- How it was verified: radius of every ring needle drop in the engine's plan against the rail radii known by construction (control: max and min radius equal the outer and inner rail to 0.02 mm). Zoomed plan render around the seam.
+- Lessons / gotchas for future agents: at 2 px line width, a whole-design render can make a stitch on a circle's extreme point look like it sticks out past its neighbours. Measure radii before calling it a tail.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no
