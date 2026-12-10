@@ -634,3 +634,20 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
   - The lettering planner is numerically sensitive to translation. Plan in a fixed frame and move the result, or the same glyph can plan differently.
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: no
+
+### P1-30, P1-31 — document version stamp, "changed", gate without engine
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Status: done
+- What changed:
+  - P1-30: `document open` stamps a new document with the engine's current `inkstitch_svg_version` (4; pinned to `lib/update.py` by `tests/test_svg_version.py`), written as `inkstitch:inkstitch_svg_version` like the engine's. Unversioned documents that already carry params keep 3 (legacy). When several stamps exist, the engine-written one is kept. Tools judge `changed` by the art outside `<metadata>` and list metadata the engine wrote as `engine_metadata_written`.
+  - P1-31: with no binary, the gate gives one design-level `fill_method_not_checked` warning instead of nothing.
+- How it was verified:
+  - Found while reproducing P1-30: the old stamp (3) made the engine run its 3 → 4 update on every new document, which writes `max_stitch_length_mm="3"` onto fills. Differential test: open → `params set auto_fill` → export sews at most 3.0 mm with the old stamp and 4.0 mm now.
+  - A tool that does nothing on a fresh document now reports `changed: false`; a real engine edit (control) still reports `changed: true`.
+  - Full suite: 1307 passed, 11 skipped, 2 xfailed; the one failure was a faked-engine test that echoed the unchanged document and expected `changed: true`. It now sends a real edit, and a new test pins that an echo is no change.
+- Lessons / gotchas for future agents:
+  - The committed reference fixtures carry version 3, so baselines don't move. Rebuilding them now stamps 4, so their fills would sew at the engine's 4 mm default instead of 3 mm. Expect that if P1-29-style rebuilds happen again.
+  - The engine reads the first `inkstitch_svg_version` in document order and writes its own namespaced one, so stale plain stamps make it re-run its update forever.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no, but new designs now sew fills at 4 mm max stitch length (the engine's default) where they used to get 3 mm.
