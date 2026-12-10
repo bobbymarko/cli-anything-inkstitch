@@ -301,7 +301,7 @@ as plain auto fill. Support is MEASURED per binary version (a background
 probe renders each fill method vs auto fill; cached). Heed the warnings:
 `params set` returns `capability_warning` when a value provably has no
 effect on the installed engine, the editor badges those options, and the
-gate errors on elements using them (`ignored_fill_method`).
+gate errors on elements using them (`ignored_fill_method`). If the engine cannot render an element for that comparison, the gate says so with a `fill_method_not_checked` **warning** (with the engine's `reason`) instead of passing it silently.
 
 **Value ranges.** `params set` refuses a value past the engine's own clamp —
 the engine would silently stitch the bound instead (fill `row_spacing_mm`

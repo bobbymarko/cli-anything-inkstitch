@@ -472,3 +472,15 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
   - `extra_payload`'s truthiness doubles as "pre-processing changed the doc", so don't add report fields to it.
 - Follow-up tasks added to ROADMAP: P1-30.
 - Needs Ruky to test on a machine?: no
+
+### P1-18 — gate fill-method check: "not checked" instead of a silent pass
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Status: done
+- What changed: `artifact/gate.py` `plan_hash` returns a reason on failure. A failed render adds a `fill_method_not_checked` warning (engine stderr or exception text). SPEC gate row and the CLI skill updated.
+- How it was verified:
+  - `tests/test_gate_fill_method_not_checked.py` (6 tests; 4 fail on the old code, 1 runs a non-existent binary unmocked, 1 runs the real engine).
+  - Full suite: 1220 passed.
+- Lessons / gotchas for future agents: `check_ignored_fill_methods` imports `discover`/`run_extension_full` inside the function, so patch them on `cli_anything_inkstitch.binary`.
+- Follow-up tasks added to ROADMAP: P1-31 (no-binary case).
+- Needs Ruky to test on a machine?: no

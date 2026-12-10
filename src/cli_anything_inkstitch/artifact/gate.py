@@ -485,7 +485,8 @@ def check_ignored_fill_methods(project_file: str, design: dict) -> list[dict]:
         _PREVIEW_ARGS,
         extract_stitch_blocks,
     )
-    from cli_anything_inkstitch.binary import run_extension
+    from cli_anything_inkstitch.binary import run_extension_full
+    from cli_anything_inkstitch.engine_output import engine_message
     from cli_anything_inkstitch.project import ProjectFile
 
     from cli_anything_inkstitch.schema.probe import (
@@ -505,22 +506,23 @@ def check_ignored_fill_methods(project_file: str, design: dict) -> list[dict]:
     version = detect_binary_version(binary) or "unknown version"
     fm_attr = "{http://inkstitch.org/namespace}fill_method"
 
-    def plan_hash(svg_id: str) -> str | None:
+    def plan_hash(svg_id: str) -> tuple[str | None, str]:
+        """(hash of the element's stitch plan, '') or (None, why it failed)."""
         with tempfile.NamedTemporaryFile("wb", suffix=".svg", delete=False) as f:
             tree.write(f)
             path = f.name
         try:
-            out = run_extension(binary, "stitch_plan_preview", path,
-                                args=_PREVIEW_ARGS, ids=[svg_id],
-                                capture_stdout=True)
-        except Exception:  # noqa: BLE001 — a render failure isn't this check's finding
-            return None
+            out, stderr = run_extension_full(binary, "stitch_plan_preview", path,
+                                             args=_PREVIEW_ARGS, ids=[svg_id],
+                                             capture_stdout=True)
+        except Exception as exc:  # noqa: BLE001 — reported as "not checked", below
+            return None, f"{type(exc).__name__}: {str(exc)[:300]}"
         finally:
             Path(path).unlink(missing_ok=True)
         if not out:
-            return None
+            return None, engine_message(stderr) or "the engine rendered no stitch plan"
         blocks = extract_stitch_blocks(out)
-        return hashlib.sha256(_json.dumps(blocks).encode()).hexdigest()
+        return hashlib.sha256(_json.dumps(blocks).encode()).hexdigest(), ""
 
     findings: list[dict] = []
     for obj in targets:
@@ -535,12 +537,20 @@ def check_ignored_fill_methods(project_file: str, design: dict) -> list[dict]:
         # shared nudge keeps the pair apples-to-apples.
         d0 = elem.get("d") or ""
         elem.set("d", d0 + " l0.0013,0")
-        with_method = plan_hash(obj["id"])
+        with_method, why_a = plan_hash(obj["id"])
         elem.set(fm_attr, baseline_method)
-        as_auto = plan_hash(obj["id"])
+        as_auto, why_b = plan_hash(obj["id"])
         elem.set(fm_attr, method)
         elem.set("d", d0)
         if with_method is None or as_auto is None:
+            # a failed render is not evidence either way, but it is not a pass:
+            # say the check did not run (AUDIT L3, P1-18). Warning, not error --
+            # the engine failing here is not this element's fault.
+            findings.append(_finding(
+                "warning", obj["id"], "fill_method_not_checked",
+                f"could not check that fill_method='{method}' takes effect: the "
+                f"engine could not render this element ({why_a or why_b}).",
+                fill_method=method, binary_version=version, reason=why_a or why_b))
             continue
         if with_method == as_auto:
             findings.append(_finding(
