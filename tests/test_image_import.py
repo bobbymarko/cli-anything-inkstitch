@@ -577,11 +577,80 @@ class TestTracer:
                 n = max(1, int(math.hypot(x1 - x0, y1 - y0) * 4))
                 pts += [(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n)
                         for k in range(n)]
-            d = [(x - A[0]) * nx + (y - A[1]) * ny for x, y in pts
-                 if A[0] + 20 < x < B[0] - 20 and B[1] + 15 < y < A[1] - 15]
-            d = [v for v in d if abs(v) < 3]            # the slope, not the legs
-            assert len(d) > 600
-            return max(d) - min(d)
+            xd = [(x, (x - A[0]) * nx + (y - A[1]) * ny) for x, y in pts
+                  if A[0] + 20 < x < B[0] - 20 and B[1] + 15 < y < A[1] - 15]
+            xd = [(x, v) for x, v in xd if abs(v) < 3]  # the slope, not the legs
+            assert len(xd) > 600
+            # a straight edge may sit a little off or tilted (the sharpened
+            # corners at its ends carry the blur's bias); wobble is what is
+            # left about its own best-fit line
+            xs, vs = np.array([x for x, _ in xd]), np.array([v for _, v in xd])
+            k, c = np.polyfit(xs, vs, 1)
+            res = vs - (k * xs + c)
+            assert np.abs(vs).max() < 0.6                   # within 0.6 px of the true line
+            return float(res.max() - res.min())
 
         assert wobble(smooth_px=0, simplify_mm=0) > 0.5     # control: staircase
         assert wobble() < 0.35
+
+
+class TestCorners:
+    """sharpen_corners: the blur rounds corners; they come back (P5-4 Ms)."""
+
+    @staticmethod
+    def _ring(draw):
+        from PIL import ImageFilter
+        im = Image.new("L", (80, 80), 0)
+        draw(ImageDraw.Draw(im))
+        f = np.asarray(im.filter(ImageFilter.GaussianBlur(1.0)), dtype=float) / 255
+        (ring,) = ii.iso_contours(f)
+        return ring
+
+    def test_rectangle_corners_come_back(self):
+        ring = self._ring(lambda d: d.rectangle((15, 10, 54, 39), fill=255))
+        sharp = ii.sharpen_corners(ring)
+        def near(r, cx, cy):
+            return min(math.hypot(x - cx, y - cy) for x, y in r)
+        for cx, cy in [(15, 10), (55, 10), (55, 40), (15, 40)]:
+            assert near(ring, cx, cy) > 0.6          # control: the blur rounded it
+            assert near(sharp, cx, cy) < 0.2
+
+    @pytest.mark.parametrize("radius", [20, 8, 5, 3])
+    def test_circles_are_left_alone(self, radius):
+        ring = self._ring(lambda d: d.ellipse((40 - radius, 40 - radius,
+                                               40 + radius, 40 + radius), fill=255))
+        assert ii.sharpen_corners(ring) == ring
+
+    def test_traced_ms_overlap_less(self, tmp_path):
+        """DejaVu Sans Bold "MM" rendered by Inkscape at the P5-4 gate's
+        resolution (fixture), traced at 44 mm wide.  Without sharpening the
+        rounded corners moved the planner's cuts: the Ms' columns overlapped
+        2.0-2.6 mm^2 at the joins (the bulk Ruky saw) and stuck out 0.4-0.5 %;
+        the vector Ms overlap 0.98.  With it, both Ms plan as satin with less
+        overlap and less outside."""
+        pytest.importorskip("cli_anything_inkstitch.planner.art_columns")
+        from pathlib import Path
+
+        from cli_anything_inkstitch.svg.document import save_svg
+        png = Path(__file__).parent / "fixtures" / "image_import" / "dejavu_bold_mm.png"
+        out = {}
+        for tag in ("sharp", "soft"):
+            orig = ii.sharpen_corners
+            if tag == "soft":
+                ii.sharpen_corners = lambda r, scale=1.0: r     # control: no sharpening
+            try:
+                tree, _kd, _r = ii.import_image(png, colors=4, width_mm=44)
+            finally:
+                ii.sharpen_corners = orig
+            svg, proj = tmp_path / f"{tag}.svg", tmp_path / f"{tag}.json"
+            save_svg(tree, str(svg))
+            assert _cli("document", "open", "--project", str(proj), "--svg", str(svg)).exit_code == 0
+            res = _cli("tools", "shapes-to-satin", "--project", str(proj), "--fabric", "cap")
+            assert res.exit_code == 0, res.output
+            out[tag] = json.loads(res.output)["shapes"]
+        assert len(out["sharp"]) == 2
+        assert all(s["stitch"] == "satin" and s["plan_ok"] for s in out["sharp"])
+        worst = {k: (max(s["overlap_mm2"] for s in v), max(s["outside_pct"] for s in v))
+                 for k, v in out.items()}
+        assert worst["sharp"][0] < worst["soft"][0] - 0.3
+        assert worst["sharp"][1] < worst["soft"][1]

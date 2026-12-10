@@ -42,19 +42,19 @@
   },
   "nodes": {
     "badge.png": {
-      "before": 8806,
-      "after": 217,
-      "max_shift_mm": 0.114
+      "before": 8566,
+      "after": 198,
+      "max_shift_mm": 0.112
     },
     "badge.jpg": {
-      "before": 8800,
-      "after": 221,
+      "before": 8583,
+      "after": 199,
       "max_shift_mm": 0.114
     },
     "ring.jpg": {
-      "before": 1994,
-      "after": 31,
-      "max_shift_mm": 0.152
+      "before": 1971,
+      "after": 30,
+      "max_shift_mm": 0.149
     }
   }
 }

@@ -627,10 +627,12 @@ reference pipeline.
    it the sun became one 17 mm satin column.
 7. A bar that stays even and under 7 mm is a satin; over 7 mm split it
    (`params auto-split`).
-8. Two copies of the same letter can plan differently (pixel noise): one M
-   passed the satin check, the other fell back to tatami. Check that repeated
-   letters got the same stitch type. M junctions are still bulky (open,
-   planner work).
+8. Keep corners sharp when tracing. The blur that removes the staircase
+   rounds every corner, and the satin planner cuts letters at their
+   corners: rounded Ms got diagonals fanning into their stems, bulky joins,
+   and one M fell back to tatami while the other was satin. The import puts
+   corners back (`sharpen_corners`). Still check that repeated letters got
+   the same stitch type.
 
 **Layering and order**
 9. A raster can't say which shape is in front. Ask or infer it, then sew

@@ -39,13 +39,13 @@ Each traced outline is flattened and refit with svg/curvefit.py (corners
 kept as corners, error bounded both ways) within FIT_TOL_MM, 0.05 mm, or
 0.75 source pixels if that is larger (`QUANT_PX`, added in P5-4: below
 that the refit keeps the pixel quantisation noise, and stair notches on
-45° slopes made cap underlay hammer). Numbers after the P5-4 tracer:
+45° slopes made cap underlay hammer). Numbers after the P5-4 tracer (with corner sharpening):
 
 | input | anchors before | after | largest outline shift |
 |---|---|---|---|
-| badge.png | 8806 | 217 | 0.114 mm |
-| badge.jpg | 8800 | 221 | 0.114 mm |
-| ring.jpg | 1994 | 31 | 0.152 mm |
+| badge.png | 8566 | 198 | 0.112 mm |
+| badge.jpg | 8583 | 199 | 0.114 mm |
+| ring.jpg | 1971 | 30 | 0.149 mm |
 
 ("Before" is the raw marching-squares polygon, one vertex per pixel edge.
 The shift is under one source pixel: 0.17 mm for the badge, 0.2 mm for

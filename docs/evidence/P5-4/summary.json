@@ -54,11 +54,11 @@
       }
     ],
     "fidelity": {
-      "agreement": 0.9985,
+      "agreement": 0.9984,
       "layer_iou": {
-        "#f08a24": 0.996,
-        "#213c69": 0.9964,
-        "#fcfdfd": 0.9841
+        "#f08a24": 0.9963,
+        "#213c69": 0.996,
+        "#fcfdfd": 0.9788
       }
     },
     "specks": {
@@ -68,8 +68,8 @@
       "largest": []
     },
     "nodes": {
-      "before": 8246,
-      "after": 181
+      "before": 8063,
+      "after": 143
     },
     "collisions": []
   },
@@ -79,7 +79,7 @@
       "stitch": "satin",
       "columns": 1,
       "column_widths_mm": [
-        2.04
+        1.97
       ],
       "wide_as_fill": null
     },
@@ -88,18 +88,23 @@
       "stitch": "satin",
       "columns": 4,
       "column_widths_mm": [
-        2.16,
-        1.85,
-        2.45,
-        2.28
+        1.83,
+        2.41,
+        1.84,
+        2.36
       ],
       "wide_as_fill": null
     },
     {
       "shape": "elem_7",
-      "stitch": "fill",
-      "columns": 0,
-      "column_widths_mm": null,
+      "stitch": "satin",
+      "columns": 4,
+      "column_widths_mm": [
+        2.05,
+        2.47,
+        1.82,
+        2.17
+      ],
       "wide_as_fill": null
     },
     {
@@ -107,7 +112,7 @@
       "stitch": "satin",
       "columns": 1,
       "column_widths_mm": [
-        2.56
+        2.53
       ],
       "wide_as_fill": null
     },
@@ -116,7 +121,7 @@
       "stitch": "satin",
       "columns": 1,
       "column_widths_mm": [
-        2.52
+        2.42
       ],
       "wide_as_fill": null
     },
@@ -125,8 +130,8 @@
       "stitch": "satin",
       "columns": 2,
       "column_widths_mm": [
-        2.55,
-        1.89
+        2.54,
+        1.81
       ],
       "wide_as_fill": null
     },
@@ -135,7 +140,7 @@
       "stitch": "satin",
       "columns": 1,
       "column_widths_mm": [
-        2.08
+        2.16
       ],
       "wide_as_fill": null
     },
@@ -169,7 +174,6 @@
     }
   ],
   "fill_angles": {
-    "elem_7": "15",
     "elem_1": "-60",
     "elem_2": "15",
     "elem_11": "60",
@@ -178,7 +182,7 @@
   "sequence": {
     "mode": "cap",
     "dry_run": false,
-    "moved": 7,
+    "moved": 9,
     "runs": [
       {
         "color": "#0f4678",
@@ -189,10 +193,26 @@
           "elem_6_c3"
         ],
         "after": [
-          "elem_6_c2",
           "elem_6_c1",
           "elem_6_c0",
+          "elem_6_c2",
           "elem_6_c3"
+        ],
+        "trims_changed": 2
+      },
+      {
+        "color": "#0f4678",
+        "before": [
+          "elem_7_c0",
+          "elem_7_c1",
+          "elem_7_c2",
+          "elem_7_c3"
+        ],
+        "after": [
+          "elem_7_c1",
+          "elem_7_c0",
+          "elem_7_c2",
+          "elem_7_c3"
         ],
         "trims_changed": 2
       },
@@ -223,58 +243,76 @@
   "trims": {
     "decisions": [
       {
+        "id": "elem_6_c1",
+        "jump_mm": 7.46,
+        "action": "keep",
+        "reason": "crosses open fabric (3/9 exposed)"
+      },
+      {
+        "id": "elem_6_c0",
+        "jump_mm": 8.29,
+        "action": "keep",
+        "reason": "crosses open fabric (7/9 exposed)"
+      },
+      {
         "id": "elem_6_c2",
-        "jump_mm": 9.63,
+        "jump_mm": 10.13,
         "action": "keep",
         "reason": "crosses open fabric (2/9 exposed)"
       },
       {
-        "id": "elem_6_c1",
-        "jump_mm": 5.98,
-        "action": "keep",
-        "reason": "crosses open fabric (9/9 exposed)"
-      },
-      {
-        "id": "elem_6_c0",
-        "jump_mm": 6.82,
-        "action": "keep",
-        "reason": "crosses open fabric (6/9 exposed)"
-      },
-      {
         "id": "elem_6_c3",
-        "jump_mm": 8.08,
+        "jump_mm": 8.31,
         "action": "keep",
         "reason": "crosses open fabric (9/9 exposed)"
       },
       {
         "id": "elem_5_c0",
-        "jump_mm": 7.8,
+        "jump_mm": 8.62,
         "action": "keep",
         "reason": "crosses open fabric (9/9 exposed)"
       },
       {
         "id": "elem_4_c0",
+        "jump_mm": 43.97,
         "action": "keep",
-        "reason": "color change",
-        "jump_mm": null
+        "reason": "crosses open fabric (9/9 exposed)"
       },
       {
-        "id": "elem_7",
+        "id": "elem_7_c1",
+        "jump_mm": 7.5,
         "action": "keep",
-        "reason": "color change",
-        "jump_mm": null
+        "reason": "crosses open fabric (4/9 exposed)"
+      },
+      {
+        "id": "elem_7_c0",
+        "jump_mm": 8.12,
+        "action": "keep",
+        "reason": "crosses open fabric (8/9 exposed)"
+      },
+      {
+        "id": "elem_7_c2",
+        "jump_mm": 10.1,
+        "action": "strip",
+        "reason": "jump covered by later stitching (8/9 samples)"
+      },
+      {
+        "id": "elem_7_c3",
+        "jump_mm": 11.35,
+        "action": "keep",
+        "reason": "crosses open fabric (9/9 exposed)"
       },
       {
         "id": "elem_8_c0",
-        "jump_mm": 14.56,
+        "jump_mm": 14.09,
         "action": "keep",
         "reason": "crosses open fabric (9/9 exposed)"
       },
       {
         "id": "elem_9_c1",
-        "jump_mm": 78.97,
+        "jump_mm": 5.4,
         "action": "keep",
-        "reason": "crosses open fabric (7/9 exposed)"
+        "reason": "crosses open fabric (6/9 exposed)"
       },
       {
         "id": "elem_3_c0",
@@ -284,19 +322,19 @@
       },
       {
         "id": "elem_1",
-        "jump_mm": 21.05,
+        "jump_mm": 44.1,
         "action": "keep",
         "reason": "crosses open fabric (9/9 exposed)"
       },
       {
         "id": "elem_2",
-        "jump_mm": 1.95,
-        "action": "strip",
-        "reason": "short jump (1.9mm)"
+        "jump_mm": 25.26,
+        "action": "keep",
+        "reason": "crosses open fabric (9/9 exposed)"
       },
       {
         "id": "elem_11",
-        "jump_mm": 29.38,
+        "jump_mm": 25.18,
         "action": "keep",
         "reason": "crosses open fabric (9/9 exposed)"
       },
@@ -307,7 +345,7 @@
         "jump_mm": null
       }
     ],
-    "kept": 13,
+    "kept": 16,
     "stripped": 1,
     "dry_run": false
   },
@@ -315,7 +353,7 @@
     "ok": true,
     "errors": [],
     "warnings": [],
-    "checked_objects": 15,
+    "checked_objects": 18,
     "hoop": {
       "width_mm": 100.0,
       "height_mm": 100.0,
@@ -334,80 +372,112 @@
     "ok": true,
     "errors": [],
     "warnings": [],
-    "checked_objects": 15,
+    "checked_objects": 18,
     "engine_checked": true,
     "engine": {
-      "stitches": 6105,
-      "trims": 13,
-      "satin_columns": 10,
-      "single_pass_columns": 10,
+      "stitches": 5846,
+      "trims": 16,
+      "satin_columns": 14,
+      "single_pass_columns": 14,
       "multi_pass_columns": 0,
       "untrimmed_moves": 0,
       "untrimmed_mm": [],
-      "entry_jump_mm": 23.7,
-      "longest_stitch_mm": 4.32,
+      "entry_jump_mm": 23.5,
+      "longest_stitch_mm": 3.91,
       "cached": false,
-      "svg_sha256": "bfb9dbfa79312b026aef743216a44240c2b841d4a795884e1a7b2647db2aa8ea",
-      "engine_seconds": 3.4
+      "svg_sha256": "03f3c4fc8fe1931e7275bfb7ce987c05b3f0bf400c15494c066d695a28890920",
+      "engine_seconds": 3.6
     }
   },
   "export": {
     "out": "/home/user/cli-anything-inkstitch/docs/evidence/P5-4/out/summit.dst",
     "format": "dst",
-    "bytes": 19031,
-    "stitches": 6105,
+    "bytes": 18281,
+    "stitches": 5846,
     "engine_check": {
       "checked": true,
       "errors": 0,
-      "warnings": 4,
+      "warnings": 8,
       "type_warnings": 0,
       "issues": [
         {
           "category": "warning",
           "name": "Satin has no rungs",
+          "id": "elem_6_c1",
+          "label": "",
+          "x_mm": 40.348,
+          "y_mm": 44.229
+        },
+        {
+          "category": "warning",
+          "name": "Satin has no rungs",
           "id": "elem_6_c3",
           "label": "",
-          "x_mm": 34.268,
-          "y_mm": 44.743
+          "x_mm": 34.294,
+          "y_mm": 44.227
+        },
+        {
+          "category": "warning",
+          "name": "Satin has no rungs",
+          "id": "elem_7_c1",
+          "label": "",
+          "x_mm": 50.977,
+          "y_mm": 44.227
+        },
+        {
+          "category": "warning",
+          "name": "Satin has no rungs",
+          "id": "elem_7_c3",
+          "label": "",
+          "x_mm": 57.105,
+          "y_mm": 53.395
         },
         {
           "category": "warning",
           "name": "Satin has no rungs",
           "id": "elem_8_c0",
           "label": "",
-          "x_mm": 67.649,
-          "y_mm": 44.155
+          "x_mm": 67.615,
+          "y_mm": 53.395
         },
         {
           "category": "warning",
           "name": "Satin has no rungs",
           "id": "elem_9_c0",
           "label": "",
-          "x_mm": 77.99,
-          "y_mm": 52.965
+          "x_mm": 77.982,
+          "y_mm": 53.395
         },
         {
           "category": "warning",
-          "name": "Satin has exactly two rungs",
+          "name": "Satin has no rungs",
           "id": "elem_9_c1",
           "label": "",
-          "x_mm": 76.806,
-          "y_mm": 43.685
+          "x_mm": 72.3,
+          "y_mm": 45.522
+        },
+        {
+          "category": "warning",
+          "name": "Satin has no rungs",
+          "id": "elem_3_c0",
+          "label": "",
+          "x_mm": 82.294,
+          "y_mm": 40.384
         }
       ]
     }
   },
   "decode": {
     "format": "dst",
-    "stitches": 6105,
-    "jumps": 23,
-    "trims": 13,
+    "stitches": 5846,
+    "jumps": 24,
+    "trims": 16,
     "color_changes": 3,
     "stops": 0,
     "threads": 0,
-    "longest_stitch_mm": 4.3,
-    "longest_jump_mm": 13.3,
-    "longest_thread_mm": 4.3,
+    "longest_stitch_mm": 3.9,
+    "longest_jump_mm": 12.8,
+    "longest_thread_mm": 3.9,
     "bounding_box": {
       "min_x_mm": -40.0,
       "min_y_mm": -24.6,
