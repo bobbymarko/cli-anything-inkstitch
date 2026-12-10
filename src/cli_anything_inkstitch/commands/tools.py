@@ -874,26 +874,26 @@ def digitize_lineart(ctx, project_path, image_path, width_mm, height_mm,
         apply_edits(project_path, [
             {"op": "convert_element", "id": f"elem_{i}", "to": "run"}])
 
-    # 5: align art onto the raster's pixel grid so kd maps geometry ↔ ink
-    # (the engine writes px-space absolute coordinates; position must be
-    # measured, never assumed)
+    # 5: align art onto the raster's pixel grid so kd maps geometry <-> ink.
+    # The engine writes px-space absolute coordinates, so position is
+    # measured, never assumed: register the centerlines onto the ink's medial
+    # axis (lineart.stroke_offset). Matching the strokes' bbox to the ink's
+    # bbox (the old step) put them half a line width off and, at higher
+    # scan resolutions, deleted real outlines as spurs (P1-35).
     def strokes():
         return [(o["id"], flatten_path(o["d"]))
                 for o in read_design(project_path)["objects"]
                 if len(flatten_path(o["d"])) >= 2]
 
-    pts_all = [p for _sid, pts in strokes() for p in pts]
-    if not pts_all:
+    found = strokes()
+    if not found:
         raise UserError("centerline extraction produced no strokes")
-    dx = 0.0 - min(p[0] for p in pts_all)
-    dy = 0.0 - min(p[1] for p in pts_all)
-    ink = lineart.ink_bbox(img)
-    dx += ink[0] * kd
-    dy += ink[1] * kd
-    if abs(dx) > 0.01 or abs(dy) > 0.01:
+    ox, oy = lineart.stroke_offset(
+        img, [[(x / kd, y / kd) for x, y in pts] for _sid, pts in found])
+    if ox or oy:
         apply_edits(project_path, [
             {"op": "set_path", "id": o["id"],
-             "d": transform_d(o["d"], (1, 0, 0, 1, dx, dy))}
+             "d": transform_d(o["d"], (1, 0, 0, 1, ox * kd, oy * kd))}
             for o in read_design(project_path)["objects"]])
 
     # 6: stroke→ink verification; overlay rendered BEFORE any deletion

@@ -194,6 +194,16 @@ class TestUncoveredInk:
         assert len(out) == 1
         assert max(x for x, _ in out[0]) == 150
 
+    def test_stroke_offset_measures_a_known_shift(self):
+        # P1-35: step 5 measures where the centerlines sit instead of
+        # snapping bboxes together
+        img = Image.new("L", (120, 120), 255)
+        ImageDraw.Draw(img).rectangle((20, 20, 100, 100), outline=0, width=6)
+        axis = [(22.5, 22.5), (97.5, 22.5), (97.5, 97.5), (22.5, 97.5), (22.5, 22.5)]
+        assert lineart.stroke_offset(img, [axis]) == (0, 0)
+        assert lineart.stroke_offset(img, [[(x - 3, y - 3) for x, y in axis]]) == (3, 3)
+        assert lineart.stroke_offset(img, [[(x + 2, y - 1) for x, y in axis]]) == (-2, 1)
+
     def test_local_half_thickness_is_the_marks_not_the_edge_distance(self):
         img = Image.new("L", (60, 40), 255)
         ImageDraw.Draw(img).rectangle((10, 10, 50, 18), fill=0)  # 9 px thick
@@ -322,6 +332,13 @@ class TestDigitizeLineartEndToEnd:
         tops = [o for o in design["objects"]
                 if o.get("params", {}).get("path_type") == "autorun-top"]
         assert tops, "no routed tops in the design"
+        # 0) position (P1-35): the square's 6 px outline spans x 40-45 of
+        #    the drawing, the crop starts 8 px before the ink, so its
+        #    centerline sits at 10.5 source px. Bbox snapping put it at 8.
+        left = min(x / kd for o in tops for x, _ in flatten_path(o["d"]))
+        top = min(y / kd for o in tops for _, y in flatten_path(o["d"]))
+        assert left == pytest.approx(10.5, abs=1.0)
+        assert top == pytest.approx(10.5, abs=1.0)
         # 1) stroke→ink: every stitched top runs over actual drawing
         for o in tops:
             pts = flatten_path(o["d"])
@@ -380,8 +397,13 @@ class TestUncoveredInkOnTheCommand:
         assert r.exit_code == 0, r.output
         return json.loads(r.stdout), variants, image
 
-    def test_dropped_text_is_reported_and_nothing_else(self, tmp_path):
-        payload, variants, image = self._run(tmp_path, "base")
+    @pytest.mark.parametrize("scale", [1, 2])
+    def test_dropped_text_is_reported_and_nothing_else(self, tmp_path, scale):
+        # scale 2 (P1-35): the old bbox alignment shifted the centerlines
+        # ~7 px, deleted the eye outline and arc as spurs, and the sewn
+        # file lost half the ellipse
+        payload, variants, image = self._run(tmp_path, f"base{scale}", scale=scale)
+        assert payload["spurs_removed"] == []
         assert payload["gate_ok"] is True       # the gate alone says nothing
         assert payload["coverage_ok"] is False
         assert payload["uncovered_ink"], "dropped letters not reported"
@@ -392,7 +414,7 @@ class TestUncoveredInkOnTheCommand:
         x0, y0, _x1, _y1 = lineart.ink_bbox(bw(Image.open(image)))
         ox, oy = max(0, x0 - 8), max(0, y0 - 8)
         mm_per_px = 80 / lineart.threshold_image(image).size[0]
-        tx0, ty0, tx1, ty1 = lineart.ink_bbox(bw(variants.draw(only={"text"})))
+        tx0, ty0, tx1, ty1 = lineart.ink_bbox(bw(variants.draw(scale=scale, only={"text"})))
         tx1, ty1 = tx1 + 1, ty1 + 1
         tol = 0.5
         for u in payload["uncovered_ink"]:

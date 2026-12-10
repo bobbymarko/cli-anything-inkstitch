@@ -587,3 +587,17 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
   - `pyproject` sets `addopts = "-q"`, so `pytest -q` prints no pass/fail summary line; check the exit code or pass `-o addopts=""`.
 - Follow-up tasks added to ROADMAP: P1-35 (step-5 alignment deletes real strokes at higher resolution).
 - Needs Ruky to test on a machine?: no
+
+### P1-35 — digitize-lineart step 5 measures, not snaps
+- Date / agent: 2026-12-10 / Claude Code (cloud session, follow-up to P1-24)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Status: done
+- What changed: `lineart.stroke_offset` registers the centerlines onto the ink's distance field; step 5 of `tools digitize-lineart` applies that measured offset instead of matching bboxes. `uncovered_ink` shares the helpers.
+- How it was verified:
+  - Probe (`docs/evidence/P1-35/probe_offset.py`): before step 5 the engine's strokes already sat on the ink's centerline (10.5 px for a 6 px line after an 8 px margin). The measured offset is (0, 0) on all four control images.
+  - base_2x: spurs removed 4 → 0; eye outline unstitched 55.6% → 0.0%; only the text reported. Whole sewn designs inspected (`preview stitch-sim`).
+  - New and extended tests fail on the old step 5 and pass now.
+  - Full suite: 1287 passed, 12 skipped (same environmental skips as P1-24), 2 xfailed (pytest exit code 0).
+- Lessons / gotchas for future agents: "position must be measured" was right, but a bbox is the wrong measurement for centerlines, which sit half a line width inside their ink.
+- Follow-up tasks added to ROADMAP: P1-36 (recovery pass stitches a chord across a thick ring).
+- Needs Ruky to test on a machine?: no

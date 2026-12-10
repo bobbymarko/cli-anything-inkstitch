@@ -305,6 +305,42 @@ def register_strokes(line_px: list, to_bg: dict, search: int | None = None) -> t
     return best_off
 
 
+def _ink_and_depth(img):
+    """(ink pixel set, distance of each pixel to the background) in source px."""
+    w, h = img.size
+    ipx = img.load()
+    ink = {(x, y) for y in range(h) for x in range(w) if ipx[x, y] < 128}
+    background = [(x, y) for y in range(h) for x in range(w) if (x, y) not in ink]
+    return ink, _bfs_distance(w, h, background)
+
+
+def _line_pixels(size, polys_src):
+    """Pixels a 1 px rasterization of the polylines touches."""
+    from PIL import Image, ImageDraw
+    w, h = size
+    lines = Image.new("L", (w, h), 0)
+    draw = ImageDraw.Draw(lines)
+    for pts in polys_src:
+        if len(pts) >= 2:
+            draw.line(pts, fill=255, width=1)
+    lpx = lines.load()
+    return [(x, y) for y in range(h) for x in range(w) if lpx[x, y]]
+
+
+def stroke_offset(img, stroke_polys_src) -> tuple[int, int]:
+    """Measured (dx, dy), source px, that puts the strokes on the ink's medial axis.
+
+    digitize-lineart's step 5 used to match the strokes' bbox to the ink's
+    bbox. A centerline lies half a line width inside its ink, so that moved
+    the whole design up-left by half the outermost line's width (P1-35:
+    ~3 px at 4.5 px/mm, ~7 px at 8.8 px/mm, where real outlines then scored
+    as spurs and were deleted). Registering on the distance field measures
+    the offset instead of assuming the bboxes coincide.
+    """
+    _ink, to_bg = _ink_and_depth(img)
+    return register_strokes(_line_pixels(img.size, stroke_polys_src), to_bg)
+
+
 # Uncovered pixels this close form one patch: stray centerline fragments
 # crossing a letter cut its leftover ink into pieces that together are the
 # letter (P1-24 controls: 6–37 px pieces of a 4 mm "Ruky" at 4.5 px/mm).
@@ -345,32 +381,16 @@ def uncovered_ink(img, stroke_polys_src, px_per_mm: float,
     least min_mm2 and reaching past stitched ink by more than
     min_depth_ratio x their half-thickness (UNCOVERED_MIN_DEPTH_RATIO).
     """
-    from PIL import Image, ImageDraw
     gap = max(1, round(gap_mm * px_per_mm))
     min_size = max(1, min_mm2 * px_per_mm ** 2)
     w, h = img.size
-    ipx = img.load()
-    ink = {(x, y) for y in range(h) for x in range(w) if ipx[x, y] < 128}
-    background = [(x, y) for y in range(h) for x in range(w) if (x, y) not in ink]
-    to_bg = _bfs_distance(w, h, background)
-    lines = Image.new("L", (w, h), 0)
-    draw = ImageDraw.Draw(lines)
-    for pts in stroke_polys_src:
-        if len(pts) >= 2:
-            draw.line(pts, fill=255, width=1)
-    lpx = lines.load()
-    line_px = [(x, y) for y in range(h) for x in range(w) if lpx[x, y]]
+    ink, to_bg = _ink_and_depth(img)
+    line_px = _line_pixels(img.size, stroke_polys_src)
     dx, dy = register_strokes(line_px, to_bg)
     on_line = [(x + dx, y + dy) for x, y in line_px
                if 0 <= x + dx < w and 0 <= y + dy < h]
     if registered_polys_src:
-        extra = Image.new("L", (w, h), 0)
-        edraw = ImageDraw.Draw(extra)
-        for pts in registered_polys_src:
-            if len(pts) >= 2:
-                edraw.line(pts, fill=255, width=1)
-        epx = extra.load()
-        on_line += [(x, y) for y in range(h) for x in range(w) if epx[x, y]]
+        on_line += _line_pixels(img.size, registered_polys_src)
     to_line = _bfs_distance(w, h, on_line)
     half = local_half_thickness(ink, to_bg)
     left = {p for p in ink if to_line.get(p, 10 ** 9) > half[p] + slack}
