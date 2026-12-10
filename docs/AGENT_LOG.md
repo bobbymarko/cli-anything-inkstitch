@@ -1055,3 +1055,13 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Follow-up tasks added to ROADMAP: none. Open: the second M of SUMMIT fails the planner's outline check (4.2 % outside at 83–87 mm, no option helps) and falls back to fill; the first M passes. Same junction weakness as P1-26.
 - Needs Ruky to test on a machine?: no
 
+
+### P5-4 second review round — sew order, letter spacing
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Status: done, M junctions open
+- What changed: `document import-image --sew-first '#rrggbb,...'` (trace/image_import.py layer_masks `first`): listed colours sew first, the rest largest first; the overlap grows under whatever sews later. The gate sews the sun first so the mountain's slope is the visible edge, and the stand-in art's letter spacing is 22 px (was 12).
+- How it was verified: tests/test_image_import.py test_sew_first_puts_the_box_under_the_ring (box becomes color_1 and grows under the ring; control: default order puts the ring first). Gate: lint ok 0 warnings, gate ok, 6105 stitches; realistic render looked at whole (source_vs_thread.png). test_image_import + test_wide_as_fill: 39 passed.
+- Lessons / gotchas for future agents: a raster can't say which shape is in front; largest-first put the sun over the mountain and its row ends beaded over the slope. Joint overlap and mitre options don't change a failing M plan: the outline check runs before the join tidy.
+- Follow-up tasks added to ROADMAP: none. Open: M junctions (one M fails the outline check at 3.2 % outside and sews as fill; the other is satin but bulky at the top-left join). Planner junction work, P1-26 area.
+- Needs Ruky to test on a machine?: a test stitch-out of out/summit.dst on a cap when convenient (with P3-7).

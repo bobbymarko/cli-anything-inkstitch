@@ -4,7 +4,7 @@
 (mountains, sun, snow caps, a rule and the word SUMMIT) with Inkscape,
 exports it as an 800 px transparent PNG, and then uses only the CLI:
 
-1. `document import-image --width-mm 85 --palette "Madeira Polyneon"`
+1. `document import-image --width-mm 85 --palette "Madeira Polyneon" --sew-first "#f08a24"`
 2. `document set-context --cap-style structured --cap-frame standard`
 3. `tools shapes-to-satin --fabric cap`: the lettering and the rule become
    satin columns; the mountain, sun and snow caps stay fills
@@ -22,8 +22,8 @@ exports it as an 800 px transparent PNG, and then uses only the CLI:
 | Import | 3 colour layers; pixel agreement 99.85 % (layer IoU 0.997 / 0.996 / 0.984) |
 | Threads | Royal Blue 1843 (ΔE94 3.4), 1955 (ΔE94 0.8), Blanc de Blanc 1804 (ΔE94 4.1) |
 | Lint | **ok, 0 warnings, 0 errors** (cap limits 114.3 × 53.3 mm) |
-| Gate (engine) | **ok**; 6099 stitches, 13 trims, 0 untrimmed moves, longest stitch 4.48 mm |
-| DST decode | 6099 stitches, 2 colour changes, 80.0 × 49.2 mm |
+| Gate (engine) | **ok**; 6105 stitches, 13 trims, 0 untrimmed moves, longest stitch 4.32 mm |
+| DST decode | 6105 stitches, 2 colour changes, 80.0 × 49.2 mm |
 
 `source_vs_thread.png` is the source art beside the engine's realistic
 render. `out/summit_sim.png` is the needle path (DST carries no thread
@@ -56,6 +56,21 @@ The first version sewed everything as tatami at one angle. After review:
 - **Engine warnings.** The export's engine check lists "Satin has no rungs"
   and "Satin has exactly two rungs" on some columns: both shown harmless in
   P1-22 (docs/evidence/P1-22): the engine pairs the same points either way.
+
+## Second review round (Ruky, 2026-12-10)
+
+- **Sun behind the mountain.** The sun sewed after the mountain (import
+  order was largest area first), so its row ends beaded over the navy
+  slope. New `import-image --sew-first`: the sun sews first, runs 0.3 mm
+  under the mountain, and the mountain's slope is the edge you see.
+- **Letter spacing.** The stand-in art's letter spacing went from 12 to
+  22 px: satin with cap pull compensation sews bolder than the vector.
+- **Bar height.** The rule is a 2 mm satin; the 7 mm split rule
+  (`params auto-split`, wide_shapes.py) covers it if the logo is scaled up.
+- **M junctions: open.** Joint overlap 0 to 0.4 mm, mitred joints and the
+  other planner options leave the Ms' plans unchanged; one M still fails
+  the outline check (3.2 % outside) and sews as a fill. This needs work
+  in the satin planner's junction handling (P1-26).
 
 ## Control: the same logo as vectors
 

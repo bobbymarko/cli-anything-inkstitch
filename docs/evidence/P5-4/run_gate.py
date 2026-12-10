@@ -42,7 +42,7 @@ LOGO_SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="580" height="380" v
 <polygon points="452,95 492,130 472,124 454,138 438,124 424,126" fill="#ffffff"/>
 <rect x="112" y="262" width="545" height="14" fill="#1f3a68"/>
 <text x="384.5" y="365" font-family="DejaVu Sans" font-weight="bold" font-size="92"
-      text-anchor="middle" fill="#1f3a68" letter-spacing="12">SUMMIT</text>
+      text-anchor="middle" fill="#1f3a68" letter-spacing="22">SUMMIT</text>
 </svg>"""
 
 
@@ -89,6 +89,7 @@ def main():
 
     imp = cli("document", "import-image", "--project", str(proj), "--image", str(png),
               "--width-mm", "85", "--palette", "Madeira Polyneon",
+              "--sew-first", "#f08a24",          # the sun is behind the mountain
               "--preview", str(OUT / "import_preview.png"))
     summary["import"] = {k: imp[k] for k in ("background", "layers", "fidelity",
                                              "specks", "nodes", "collisions")}
@@ -106,7 +107,8 @@ def main():
     # never +-45 (the cap preset's underlay angles, skills/cap-digitizing
     # SKILL.md) or 90 (parallel to the cap's centre seam), and adjacent
     # colours at least 45 degrees apart.
-    angle_of = dict(zip([layer["color"] for layer in imp["layers"]], ("15", "-60", "60")))
+    by_thread = {"Royal Blue": "15", "Honeydew": "-60", "Blanc de Blanc": "60"}
+    angle_of = {layer["color"]: by_thread[layer["thread"]["name"]] for layer in imp["layers"]}
     summary["fill_angles"] = {}
     for i, thread in fills.items():
         cli("params", "apply-preset", "--project", str(proj), "--id", i, "--preset", "cap")

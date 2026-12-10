@@ -381,10 +381,14 @@ def pick_background(index, palette):
     return best if border.count(best) * 2 >= len(border) else None
 
 
-def layer_masks(index, palette, background, overlap_px: int = 0):
+def layer_masks(index, palette, background, overlap_px: int = 0, first=()):
     """[(palette idx, pixel count, mask "1"-ish L image)] in stitch order.
 
-    Largest area first.  With overlap_px > 0 each mask also claims the
+    The palette indexes in `first` lead, in that order; the rest follow,
+    largest area first.  A raster can't say which shape lies behind which
+    (the sun behind the mountain), and the colour sewn later covers the
+    seam, so the shape that should look in front has to sew last.  With
+    overlap_px > 0 each mask also claims the
     pixels of LATER layers within overlap_px of itself (they are stitched
     on top, so the underlap stays hidden and the seam can't open).
     """
@@ -393,6 +397,8 @@ def layer_masks(index, palette, background, overlap_px: int = 0):
     order = sorted((i for i in range(len(palette))
                     if i != background and hist[i] > 0),
                    key=lambda i: -hist[i])
+    lead = [i for i in dict.fromkeys(first) if i in order]
+    order = lead + [i for i in order if i not in lead]
     masks = {i: index.point(lambda v, i=i: 255 if v == i else 0) for i in order}
     out = []
     for n, i in enumerate(order):
@@ -512,7 +518,7 @@ def simplify_d(d: str, tol: float, min_ring_pts: int = 3):
 # ---- tracing + document -------------------------------------------------------
 
 def trace_layers(index, palette, background, overlap_px=0, workdir=None,
-                 smooth_px: float = SMOOTH_PX):
+                 smooth_px: float = SMOOTH_PX, first=()):
     """Trace every non-background color. Returns ImportResult.
 
     Each connected region of a layer's mask is blurred by smooth_px and its
@@ -532,7 +538,7 @@ def trace_layers(index, palette, background, overlap_px=0, workdir=None,
     pad = 2 + int(np.ceil(3 * smooth_px))
     eight = np.ones((3, 3), dtype=bool)
     layers = []
-    for i, count, mask in layer_masks(index, palette, background, overlap_px):
+    for i, count, mask in layer_masks(index, palette, background, overlap_px, first):
         m = np.asarray(mask) > 127
         comp, _n = ndimage.label(m, structure=eight)
         paths = []
@@ -761,11 +767,13 @@ def import_image(image_path, colors=6, width_mm=None, height_mm=None,
                  background="auto", overlap_mm=0.0,
                  min_color_frac=MIN_COLOR_FRAC, smooth_px=SMOOTH_PX,
                  speck_area_mm2=SPECK_AREA_MM2, speck_width_mm=SPECK_WIDTH_MM,
-                 simplify_mm=SIMPLIFY_MM):
+                 simplify_mm=SIMPLIFY_MM, sew_first=()):
     """Whole pipeline. Returns (tree, kd, ImportResult).
 
     background: "auto" (transparent, else dominant border color), "none"
-    (stitch every color), or a "#rrggbb" color to drop.
+    (stitch every color), or a "#rrggbb" color to drop.  sew_first:
+    "#rrggbb" colors (nearest layer each) that sew first, in that order;
+    the shapes that should look in front sew last.
     """
     rgb, clear = load_flat(image_path)
     index, palette = reduce_colors(rgb, colors, min_color_frac, clear)
@@ -791,7 +799,11 @@ def import_image(image_path, colors=6, width_mm=None, height_mm=None,
         index, specks = merge_specks(index, palette,
                                      speck_area_mm2 * src_px_per_mm ** 2,
                                      speck_width_mm * src_px_per_mm)
-    result = trace_layers(index, palette, bg, overlap_px, smooth_px=smooth_px)
+    real = [i for i, c in enumerate(palette) if c is not None and i != bg]
+    first = [min(real, key=lambda i: _dist2(palette[i], _parse_hex(h)))
+             for h in sew_first] if real else []
+    result = trace_layers(index, palette, bg, overlap_px, smooth_px=smooth_px,
+                          first=first)
     mm2 = 1 / src_px_per_mm ** 2
     result.specks = [dict(sp, area_mm2=round(sp["area_px"] * mm2, 3))
                      for sp in specks]

@@ -162,6 +162,27 @@ class TestOverlap:
         ys, xs = np.nonzero(grown)
         assert np.hypot(xs - 150, ys - 150).max() < 130 + 6
 
+    def test_sew_first_puts_the_box_under_the_ring(self, tmp_path):
+        """The blue box sews first when asked: it becomes color_1 and it is
+        the box that grows under the ring, not the ring under the box."""
+        png = tmp_path / "a.png"
+        _draw((400, 300), RING_RECT).save(png)
+        ring, rect = _truth_ring_rect()
+        tree, kd, r = ii.import_image(png, colors=6, width_mm=80, overlap_mm=1.0,
+                                      simplify_mm=0, sew_first=["#1428a0"])
+        assert _near(r.layers[0].rgb, BLUE) and _near(r.layers[1].rgb, RED)
+        for g in list(tree.getroot()):
+            if g.get("id") == "color_2":
+                tree.getroot().remove(g)
+        blue = np.asarray(ii.rasterize_layers(tree, kd, r.size)) == 1
+        grown = blue & ~rect
+        assert grown.sum() > 300                       # it reaches under the ring
+        assert (grown & ring).sum() / grown.sum() > 0.9
+        # control: default order (ring first) leaves the box its own size
+        tree0, kd0, r0 = ii.import_image(png, colors=6, width_mm=80, overlap_mm=1.0,
+                                         simplify_mm=0)
+        assert _near(r0.layers[0].rgb, RED)
+
 
 # ---- color reduction details -----------------------------------------------------
 

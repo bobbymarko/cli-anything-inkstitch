@@ -95,6 +95,12 @@ def open_cmd(ctx, project_path, svg_path, force):
               help="How far each color runs under the colors stitched after "
                    "it, so pull can't open a gap at the seam "
                    "[default: the shapes-to-satin tuck, 0.3].")
+@click.option("--sew-first", default=None,
+              help="Comma-separated #rrggbb colors that sew first, in this "
+                   "order (nearest layer each); the rest follow, largest "
+                   "first. A raster can't tell which shape is in front: put "
+                   "the ones behind first (a sun behind a mountain), so the "
+                   "front shape sews last and keeps a crisp edge.")
 @click.option("--min-area-mm2", type=float, default=None,
               help="Regions smaller than this merge into their surroundings "
                    "(specks dropped, pinholes closed) [default: the engine's "
@@ -114,14 +120,15 @@ def open_cmd(ctx, project_path, svg_path, force):
               help="Overwrite an existing SVG / re-point an attached project.")
 @click.pass_context
 def import_image(ctx, project_path, image_path, svg_out, width_mm, height_mm,
-                 colors, background, overlap_mm, min_area_mm2, min_width_mm,
+                 colors, background, overlap_mm, sew_first, min_area_mm2, min_width_mm,
                  simplify_mm, palette, preview_path, force):
     """Trace a color raster into a px-unit SVG of fill shapes, one group per color.
 
     Pipeline (trace/image_import.py documents each stage): flatten alpha ->
     cluster to <= --colors flat colors (k-means in Lab) -> fold anti-alias
-    slivers -> drop the background -> trace each color with vtracer (spline
-    curves) -> one <g id="color_N"> per color, largest area first.  Every
+    slivers -> drop the background -> merge specks -> trace each color
+    (blur + marching squares, refit to curves) -> one <g id="color_N"> per
+    color, largest area first (or --sew-first).  Every
     shape is a plain fill; style them with `params` / `tools` afterwards.
     The payload's `fidelity` compares the traced layers with the
     color-reduced source pixel by pixel.
@@ -156,7 +163,8 @@ def import_image(ctx, project_path, image_path, svg_out, width_mm, height_mm,
     try:
         tree, kd, result = ii.import_image(
             image_path, colors=colors, width_mm=width_mm, height_mm=height_mm,
-            background=background, overlap_mm=overlap_mm, **knobs)
+            background=background, overlap_mm=overlap_mm,
+            sew_first=[s for s in (sew_first or "").split(",") if s.strip()], **knobs)
     except (ValueError, RuntimeError) as exc:
         raise UserError(str(exc)) from exc
     painted = ii.rasterize_layers(tree, kd, result.size)
