@@ -15,6 +15,7 @@ from cli_anything_inkstitch.cli import root
 from cli_anything_inkstitch.commands import tools as tools_mod
 from cli_anything_inkstitch.project import ProjectFile
 from cli_anything_inkstitch.svg.document import sha256_of
+from engine_fakes import stdout_only
 
 SVG = """<svg xmlns="http://www.w3.org/2000/svg"
      xmlns:inkstitch="http://inkstitch.org/namespace"
@@ -47,7 +48,7 @@ def test_run_tool_records_undoable_history(tmp_path, monkeypatch):
         return etree.tostring(tree.getroot())
 
     monkeypatch.setattr(tools_mod, "require", lambda *a, **k: "/fake/inkstitch")
-    monkeypatch.setattr(tools_mod, "run_extension", fake_run_extension)
+    monkeypatch.setattr(tools_mod, "run_extension_full", stdout_only(fake_run_extension))
 
     r = CliRunner().invoke(root, ["--json", "tools", "convert-to-satin",
                                   "--project", proj_path, "--ids", "elem_run"])

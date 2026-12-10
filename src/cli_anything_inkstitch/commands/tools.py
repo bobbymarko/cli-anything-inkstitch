@@ -7,7 +7,8 @@ from collections import Counter
 import click
 from lxml import etree
 
-from cli_anything_inkstitch.binary import require, run_extension
+from cli_anything_inkstitch.binary import require, run_extension_full
+from cli_anything_inkstitch.engine_output import engine_message
 from cli_anything_inkstitch.commands._helpers import open_project, require_ids
 from cli_anything_inkstitch.errors import UserError
 from cli_anything_inkstitch.history import document_replace, make_entry, push
@@ -414,8 +415,14 @@ def run_tool_core(ctx, project_path, extension_name, ids, args, *,
                 # pre-processing changed the document — the binary reads from
                 # disk, so flush before invoking it
                 save_svg(_tree, proj.svg_path)
-        stdout = run_extension(binary, extension_name, proj.svg_path,
-                                args=args, ids=ids, capture_stdout=True)
+        # stderr is where the engine says why it did nothing: it calls
+        # inkex.errormsg and exits 0 with no output (inkstitch.py; e.g.
+        # lib/extensions/auto_satin.py "Please select at least one satin
+        # column."). Pass it on instead of guessing (P1-17).
+        stdout, stderr = run_extension_full(binary, extension_name, proj.svg_path,
+                                            args=args, ids=ids, capture_stdout=True)
+        says = engine_message(stderr)
+        heard = {"engine_message": says} if says else {}
         if not stdout:
             if extra_payload:
                 # pre-processing already changed the doc; record + keep it
@@ -428,8 +435,9 @@ def run_tool_core(ctx, project_path, extension_name, ids, args, *,
                 proj.save()
             # Empty stdout = nothing applicable; not an error.
             return {"tool": extension_name, "ids": ids, "changed": bool(extra_payload),
-                    "note": "no changes — selection may not match tool requirements",
-                    **extra_payload}
+                    "note": (f"no changes — Ink/Stitch says: {says}" if says else
+                             "no changes — selection may not match tool requirements"),
+                    **extra_payload, **heard}
         new_tree = etree.ElementTree(etree.fromstring(stdout))
         ensure_inkstitch_namespace(new_tree)
         # engine tools may leave their px-space correction transform as an
@@ -504,7 +512,7 @@ def run_tool_core(ctx, project_path, extension_name, ids, args, *,
         proj.svg_sha256 = save_svg(new_tree, proj.svg_path)
         proj.save()
         payload = {"tool": extension_name, "ids": ids, "changed": True,
-                   "bytes": len(stdout), **extra_payload}
+                   "bytes": len(stdout), **extra_payload, **heard}
         if baked:
             payload["baked_transforms"] = baked
         if unit_warning:

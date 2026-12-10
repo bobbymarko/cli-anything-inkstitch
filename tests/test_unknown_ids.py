@@ -62,7 +62,7 @@ def test_unknown_id_is_refused_before_the_engine(proj, module, args):
     args = [a.replace("{t}", str(t)) for a in args]
     target = {"export": "cli_anything_inkstitch.commands.export.run_extension_full",
               "preview": "cli_anything_inkstitch.commands.preview.run_extension_full",
-              "tools": "cli_anything_inkstitch.commands.tools.run_extension"}[module]
+              "tools": "cli_anything_inkstitch.commands.tools.run_extension_full"}[module]
     svg_before = (t / "d.svg").read_bytes()
     with patch(target, side_effect=_never):
         r = _run(*args[:2], "--project", p, *args[2:])

@@ -19,6 +19,7 @@ from cli_anything_inkstitch.cli import root
 from cli_anything_inkstitch.project import ProjectFile
 from cli_anything_inkstitch.svg.document import sha256_of
 from cli_anything_inkstitch.trace.rungs import suggest_rungs
+from engine_fakes import stdout_only
 
 
 def _bar_d(x0=10, y0=40, length=120, width=12):
@@ -168,8 +169,7 @@ class TestEngineDialogPrevention:
         proj_path, svg = _project(tmp_path, body)
         invoked = []
         monkeypatch.setattr(tools_mod, "require", lambda *a, **k: "/fake")
-        monkeypatch.setattr(tools_mod, "run_extension",
-                            lambda *a, **k: invoked.append(1) or b"")
+        monkeypatch.setattr(tools_mod, "run_extension_full", stdout_only(lambda *a, **k: invoked.append(1) or b""))
         result = CliRunner().invoke(
             root, ["--json", "tools", "fill-to-satin", "--project", proj_path,
                    "--ids", "f1,r1"])
@@ -193,8 +193,7 @@ class TestEngineDialogPrevention:
         proj_path, svg = _project(tmp_path, body)
         empty_out = SVG_TMPL.format(body="").encode()
         monkeypatch.setattr(tools_mod, "require", lambda *a, **k: "/fake")
-        monkeypatch.setattr(tools_mod, "run_extension",
-                            lambda *a, **k: empty_out)
+        monkeypatch.setattr(tools_mod, "run_extension_full", stdout_only(lambda *a, **k: empty_out))
         result = CliRunner().invoke(
             root, ["--json", "tools", "fill-to-satin", "--project", proj_path,
                    "--ids", ",".join(["f1"] + [f"rr{i}" for i in range(len(rungs))])])

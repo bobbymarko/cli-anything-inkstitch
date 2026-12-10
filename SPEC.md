@@ -310,6 +310,8 @@ tools cleanup               --project <abs>  [--keep-empty-groups]
 
 Each invokes the inkstitch binary with `--extension=<name>` and an `--id=…` for each target. The binary rewrites the SVG; the harness diffs the affected subtree and records a `subtree_replace` history entry.
 
+When the engine has something to say, the payload carries it as `engine_message`: the engine's stderr, joined into one line (`engine_output.engine_message`). An extension that finds nothing to work on calls `inkex.errormsg` and exits 0 with no output, so a `changed: false` payload's `note` quotes that reason (`"no changes — Ink/Stitch says: Please select at least one satin column."`). With no reason given, the note stays `"no changes — selection may not match tool requirements"` (P1-17).
+
 ---
 
 ### 2.9 `validate` group

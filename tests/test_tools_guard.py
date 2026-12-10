@@ -34,6 +34,7 @@ from cli_anything_inkstitch.svg.units import (
     parse_doc_length_px,
     unit_scale_warning,
 )
+from engine_fakes import stdout_only
 
 SVG_NS = "http://www.w3.org/2000/svg"
 
@@ -161,7 +162,7 @@ class TestScaleDriftGuard:
              extra_args=()):
         proj_path, svg = make_project(tmp_path, doc.format(body=body))
         monkeypatch.setattr(tools_mod, "require", lambda *a, **k: "/fake")
-        monkeypatch.setattr(tools_mod, "run_extension", fake)
+        monkeypatch.setattr(tools_mod, "run_extension_full", stdout_only(fake))
         r = CliRunner().invoke(root, ["--json", "tools", "auto-run",
                                       "--project", proj_path,
                                       "--ids", "s1,s2", *extra_args])
@@ -223,7 +224,7 @@ class TestUnderpathStrip:
         proj_path, _svg = make_project(tmp_path, PX_DOC.format(body=ROUTED_BODY))
         seen = {}
         monkeypatch.setattr(tools_mod, "require", lambda *a, **k: "/fake")
-        monkeypatch.setattr(tools_mod, "run_extension", self._fake_recording(seen))
+        monkeypatch.setattr(tools_mod, "run_extension_full", stdout_only(self._fake_recording(seen)))
         r = CliRunner().invoke(root, ["--json", "tools", "auto-run",
                                       "--project", proj_path,
                                       "--ids", "top1,under1,top2"])
@@ -239,7 +240,7 @@ class TestUnderpathStrip:
         proj_path, _svg = make_project(tmp_path, PX_DOC.format(body=ROUTED_BODY))
         seen = {}
         monkeypatch.setattr(tools_mod, "require", lambda *a, **k: "/fake")
-        monkeypatch.setattr(tools_mod, "run_extension", self._fake_recording(seen))
+        monkeypatch.setattr(tools_mod, "run_extension_full", stdout_only(self._fake_recording(seen)))
         r = CliRunner().invoke(root, ["--json", "tools", "auto-run",
                                       "--project", proj_path,
                                       "--ids", "top1,under1,top2",

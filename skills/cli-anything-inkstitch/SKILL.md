@@ -158,6 +158,10 @@ Binary-backed geometry rewrites — operations that require Ink/Stitch's stitch 
 | `cleanup` | Remove empty `<path>` elements, fills below an area threshold, strokes/satins below a length threshold, and empty groups |
 | `digitize-lineart` | Raster line art → verified stroke-only design in one command: threshold → vtracer trace → px-unit document → engine centerlines → ink-fraction spur sweep (red/green overlay PNG rendered before anything is deleted) → reverse-coverage recovery of thin marks the trace dropped → auto-run + bean styling → gate. `--image`, one of `--width-mm`/`--height-mm`, `--spur-ink-threshold`, `--stitch-length-mm`, `--bean-repeats`, `--no-route`. Requires the `trace` extra (`pip install 'cli-anything-inkstitch[trace]'`); vtracer 0.6.x and 1.x both work (P1-8: same trace within 0.1 mm). Inspect the overlay PNG after every run — it is the visual proof the sweep deleted spurs and not drawing |
 
+#### When a binary tool does nothing
+
+Read the payload's `engine_message`: it is Ink/Stitch's own reason, for example `"Please select at least one satin column."` from `auto-satin` on a fill. `changed: false` with only the generic note means the engine gave no reason. On a freshly opened document the first engine run can still report `changed: true` while `engine_message` says the tool did nothing: the engine returns the document after upgrading its version metadata (P1-30).
+
 #### Geometry safety around binary tools
 
 Engine extensions write geometry in **px space** with a compensating

@@ -452,3 +452,23 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: compare new work against `docs/evidence/baseline/` (the Phase 1 output). Folders P0-3 to P1-7 refer to `baseline-P0-3/`.
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: no
+
+### P1-17 — `tools *` passes on the engine's reason
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Status: done
+- What changed:
+  - `commands/tools.py run_tool_core` uses `run_extension_full`. Engine stderr goes into the payload as `engine_message` and into the no-change `note`.
+  - Tests that faked `tools_mod.run_extension` now patch `run_extension_full` through `tests/engine_fakes.py`.
+  - SPEC §2.8 and the CLI skill updated.
+- How it was verified:
+  - The engine run directly shows the errormsg on stderr with exit 0 and empty stdout.
+  - `tests/test_tools_engine_message.py`: 5 tests, a real-engine differential among them; 4 of the 5 fail on the old code.
+  - Full suite: 1214 passed, 11 skipped (pytest's own exit code 0).
+  - Reference renders are byte-identical to the baseline.
+- Lessons / gotchas for future agents:
+  - Run directly, the binary needs `INKSTITCH_OFFLINE_SCRIPT=true`, and a document with no `inkstitch_svg_version` makes it want a display.
+  - A first tool run after `document open` returns the version-upgraded document even when the tool did nothing (P1-30).
+  - `extra_payload`'s truthiness doubles as "pre-processing changed the doc", so don't add report fields to it.
+- Follow-up tasks added to ROADMAP: P1-30.
+- Needs Ruky to test on a machine?: no

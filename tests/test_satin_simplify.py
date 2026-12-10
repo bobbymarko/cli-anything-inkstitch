@@ -27,6 +27,7 @@ from cli_anything_inkstitch.commands import tools as tools_mod
 from cli_anything_inkstitch.project import ProjectFile
 from cli_anything_inkstitch.svg.document import sha256_of
 from cli_anything_inkstitch.trace.satinize import simplify_satin_d
+from engine_fakes import stdout_only
 
 
 def _arc_pts(cx, cy, r, a0, a1, n):
@@ -177,8 +178,7 @@ class TestPipelineHook:
                     ) + untouched
         fake_out = SVG_TMPL.format(body=out_body).encode()
         monkeypatch.setattr(tools_mod, "require", lambda *a, **k: "/fake")
-        monkeypatch.setattr(tools_mod, "run_extension",
-                            lambda *a, **k: fake_out)
+        monkeypatch.setattr(tools_mod, "run_extension_full", stdout_only(lambda *a, **k: fake_out))
         result = CliRunner().invoke(
             root, ["--json", "tools", "auto-satin", "--project", proj_path,
                    "--ids", "s1"], catch_exceptions=False)
@@ -213,8 +213,7 @@ class TestNormalizeEngineSatins:
             f'd="{_dense_satin_d(20)}"/>')
         fake_out = SVG_TMPL.format(body=out_body).encode()
         monkeypatch.setattr(tools_mod, "require", lambda *a, **k: "/fake")
-        monkeypatch.setattr(tools_mod, "run_extension",
-                            lambda *a, **k: fake_out)
+        monkeypatch.setattr(tools_mod, "run_extension_full", stdout_only(lambda *a, **k: fake_out))
         result = CliRunner().invoke(
             root, ["--json", "tools", "auto-satin", "--project", proj_path,
                    "--ids", "s1"], catch_exceptions=False)
