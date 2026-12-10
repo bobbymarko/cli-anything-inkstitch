@@ -109,12 +109,11 @@ old cut of the B and the 20 mm E as stacked (`search_junctions=False`).
 sides rebuilt from main and from this branch. Everything is identical except
 the "B", which is satin again instead of fill (1533 → 1546 stitches, jumps 4 →
 4). `images/B_6mm_sewn_underlay_off.png` shows the B sewn alone: the stem and
-both bowls are clean, but **the waist is still a tangle**. The upper bowl's end,
+both bowls are clean, but **the waist is still a tangle** (fixed by P1-26b, below). The upper bowl's end,
 a short fanned piece and the lower bowl cross there between columns. No
 within-column check sees it (top-layer crossings 0). The search found only one
 re-cut of this B that passes the checks (`controls/bcands.py`), so the search
-cannot do better. A clean B waist needs the bowls' end cuts themselves
-reworked.
+alone could not do better.
 
 The committed reference fixture is **not** rebuilt here. That would
 re-baseline the gate (P1-29 style), which is Ruky's call.
@@ -135,3 +134,48 @@ re-baseline the gate (P1-29 style), which is Ruky's call.
 
 Scripts under `survey/` and `controls/` were run from `/tmp/p126` and import
 each other by that path. Adjust `sys.path` to re-run them.
+
+## P1-26b — the "B" waist (joined bowls)
+
+What the waist tangle was: the planner split each bowl into two columns at its
+right side, with no drawn corner there (2 "hard seams", `column_checks.seams`).
+The lower bowl's upper piece then fanned into the waist, under the upper
+bowl's end. No check within one column could see that.
+
+**A measure that sees it:** whole-letter top-layer crossings, counted within
+each column and between columns, with underlay and lock stitches off
+(`join/xinproc2.py`). The re-cut DejaVu Sans Bold "B" at 6 mm scores **79**.
+
+**The fix (`glyph_columns._join_text_seams`):** the strokes behind each hard
+seam are chained into one, the letter is re-planned with plan_text's own steps,
+and each joined column's rails are laid on the outline (`follow_outline`). This
+is what `plan_shapes` already did for artwork. The joined plan is kept only if
+it passes flat_check, flag_stacked and the search gate, has fewer hard seams and
+has no more fans. The "B" becomes stem + upper bowl + lower bowl. Whole-letter
+crossings go **79 → 41**, every column scores 0, and the waist is clean
+(`images/B_6mm_sewn_underlay_off_joined.png` next to
+`images/B_6mm_sewn_underlay_off.png`; whole design in
+`images/small_lettering_before_after.png`, where everything but the B is
+unchanged).
+
+**Why the join applies only to re-cut letters:** I measured every letter it
+would change if allowed everywhere: 16 survey plans plus 3 at 10 mm
+(`join/joined_list.py`, `join/changed2.py`). Whole-letter crossings went down
+for 18 of 19, for example Inter Bold "B" 6 mm **144 → 53**, Liberation Sans
+"m" 10 mm 80 → 52 and FreeSans "5" 29 → 7. They went up for one: Caladea "c"
+6 mm, **4 → 19**, where the ball terminal folds into the joined column.
+
+Counting within columns only, 5 of those letters looked worse. In 4 of them the
+crossings had only moved from between two columns to inside the joined one, and
+the whole-letter count went down. The plain within-column count from P1-10 is
+the wrong yardstick for a change that alters how many columns there are.
+
+No plan-level measure separated the Caladea "c" from the rest: rung turn, tilt,
+piece length and the gate measures all overlap. I also tried a plan-level
+zigzag estimate (`join/proxy.py`). Checked against the engine on these 19, it
+got the direction wrong on 5, so it is not used.
+
+So only letters the junction search re-cut are joined. In the survey that is
+the DejaVu "B" alone. At 10/20/30 mm nothing changes beyond P1-26's 9 letters.
+Letters that pass as planned, such as Inter Bold "B" with its 144 crossings,
+are logged as P1-26c.

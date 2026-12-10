@@ -156,3 +156,23 @@ class TestEngineSewsTheReCut:
         assert old_plan != new_plan
         assert old > 0          # measured 44: the tail column laid along the ring
         assert new == 0
+
+
+@needs_planner
+class TestJoinSeams:
+    """P1-26b: in a re-cut letter, a stroke split into two columns with no drawn corner between them
+    (a hard seam) is joined into one column with rails on the outline."""
+
+    def test_B_bowls_are_one_column_each(self):
+        from cli_anything_inkstitch.trace.glyph_columns import plan_text, seam_report
+        (split,) = plan_text(FONT, "B", 6.0, join_seams=False)
+        (joined,) = plan_text(FONT, "B", 6.0)
+        assert split.ok and joined.ok
+        assert seam_report(split)["hard_seams"] == 2 and len(split.columns) == 5
+        assert seam_report(joined)["hard_seams"] == 0 and len(joined.columns) == 3
+        assert joined.check["joined_strokes"]
+
+    @pytest.mark.parametrize("ch", ["H", "o", "N", "k", "6", "S", "3", "m"])
+    def test_a_letter_that_passes_as_planned_is_not_joined(self, ch):
+        a, b = _plan(ch, 6.0, search=False), _plan(ch, 6.0)
+        assert _cols(a) == _cols(b) and "joined_strokes" not in b.check

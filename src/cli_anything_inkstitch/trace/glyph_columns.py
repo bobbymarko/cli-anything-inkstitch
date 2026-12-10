@@ -211,7 +211,8 @@ def plan_text(font_path: str | Path, text: str, height_mm: float, *,
               letter_spacing_pct: float | None = None,
               width_mm: float | None = None,
               merge_joins: bool = False,
-              search_junctions: bool = True) -> list[PlannedLetter]:
+              search_junctions: bool = True,
+              join_seams: bool = True) -> list[PlannedLetter]:
     """Plan `text` (one line) as satin columns, centred on (0, 0), mm, y up.
 
     height_mm is the font's capital height (the sCapHeight in its OS/2
@@ -224,6 +225,11 @@ def plan_text(font_path: str | Path, text: str, height_mm: float, *,
     search_junctions: a letter that fails as planned is re-planned with its
     junctions cut other ways (_search_junctions, P1-26); False plans each
     letter by the planner's own rule only.
+    join_seams: in a letter the junction search re-cut, where the planner split
+    one stroke into two columns that meet end to end with no drawn corner (a
+    hard seam: a "B" bowl cut at its right side), they are joined into one
+    column with rails on the outline, kept only if the letter still passes
+    (_join_text_seams, P1-26b).
     """
     ac, col = require_planner()
     font_path = with_cap_height(font_path)
@@ -238,7 +244,7 @@ def plan_text(font_path: str | Path, text: str, height_mm: float, *,
             raise UserError("--width-mm needs at least two characters; "
                             "a single letter's width comes from its height")
         base = plan_text(font_path, text, height_mm, letter_spacing_pct=0.0,
-                         search_junctions=search_junctions)
+                         search_junctions=search_junctions, join_seams=join_seams)
         xs = [p[0] for lt in base for c in lt.contours for p in c]
         letter_spacing_pct = (width_mm - (max(xs) - min(xs))) / gaps / height_mm * 100
     # Layout as the planner's columns.word_columns (advance widths plus spacing, the
@@ -302,6 +308,8 @@ def plan_text(font_path: str | Path, text: str, height_mm: float, *,
         planned = flag_stacked(_from_letter(lt, bool(check["ok"]), check))
         if search_junctions and not planned.ok and options:
             planned = _search_junctions(native, nbox, sh.char, height_mm, spacing, ac, col, options) or planned
+        if join_seams and planned.ok and "junction_choices" in planned.check:
+            planned = _join_text_seams(native, nbox, sh.char, height_mm, spacing, ac, col, planned) or planned
         out.append(_shifted(planned, shift))
     return out
 
@@ -320,6 +328,84 @@ def _plan_glyph(native, nbox, char, height_mm, spacing, ac, col, choices=None, o
     lt = col.Letter(char, [ac.trim_tips(c) for c in cols], native, nbox,
                     strokes, butt_overlap=col.BUTT_OVERLAP_MM)
     return lt, ac.flat_check(lt)
+
+
+# Hard seams in lettering (P1-26b). The planner can cut one stroke into two columns that meet end to
+# end where the outline has no corner: DejaVu Sans Bold "B" at 6 mm had each bowl in two pieces split
+# at its right side, and the lower bowl's upper piece fanned into the waist, so its stitches tangled
+# with the upper bowl's there. plan_shapes already joins such pieces for artwork (_join_seamed_strokes,
+# column_checks.seams); this does the same with plan_text's own steps: the strokes behind each hard
+# seam are chained into one, the letter is re-planned, and each joined column's rails are laid on the
+# outline (follow_outline). The joined plan is kept only if it passes every check a plan must pass
+# (flat_check, flag_stacked, the search gate), has fewer hard seams and no more fans.
+# Only re-cut letters (the junction search's) are joined, so no letter that passes as planned changes.
+# Measured on all 19 survey and 10 mm letters it would join: whole-letter top-layer crossings (within
+# and between columns, underlay and ties off) went down for 18 (DejaVu Sans Bold "B" 6 mm 79 -> 41,
+# Inter Bold "B" 6 mm 144 -> 53) and up for Caladea "c" 6 mm (4 -> 19: its ball terminal folds into
+# the joined column). No plan-level measure separated that one (docs/evidence/P1-26/README.md, P1-26b),
+# so letters that pass as planned are left alone until one does.
+def _join_text_seams(native, nbox, char, height_mm, spacing, ac, col, planned) -> PlannedLetter | None:
+    from cli_anything_inkstitch.trace import column_checks as cc
+
+    choices = planned.check.get("junction_choices")
+    choices = {tuple(map(int, k.split(":"))): tuple(v) for k, v in choices.items()} if choices else None
+    lt, _chk = _plan_glyph(native, nbox, char, height_mm, spacing, ac, col, choices=choices)
+    if len(lt.columns) < 2 or len(lt.strokes) != len(lt.columns):
+        return None
+    cols = [[(tuple(map(float, a)), tuple(map(float, b))) for a, b in c.pairs] for c in lt.columns]
+    contours = [[tuple(map(float, p)) for p in c] for c in native]
+    seams = cc.seams(cols, contours, [bool(c.closed) for c in lt.columns])
+    joins = [x["columns"] for x in seams if x["kind"] == "hard_seam"]
+    if not joins:
+        return None
+    parent = list(range(len(cols)))
+
+    def find(k):
+        while parent[k] != k:
+            k = parent[k]
+        return k
+    for a, b in joins:
+        parent[find(a)] = find(b)
+    groups, seen = [], {}
+    for k in range(len(cols)):
+        r = find(k)
+        if r not in seen:
+            seen[r] = len(groups)
+            groups.append([])
+        groups[seen[r]].append(k)
+    strokes = _chain(lt.strokes, groups)
+    try:
+        new_cols = col.letter_columns(strokes, native, nbox, spacing,
+                                      col.RING_OVERLAP_MM, col.BUTT_OVERLAP_MM, tuck=True)
+        new_cols = [ac.trim_tips(c) for c in new_cols]
+    except Exception:  # noqa: BLE001 - a chain the planner can't carry through is no candidate
+        return None
+    if len(new_cols) != len(groups):
+        return None
+    for g, grp in enumerate(groups):
+        if len(grp) > 1 and not new_cols[g].closed:
+            pairs = [(tuple(map(float, a)), tuple(map(float, b))) for a, b in new_cols[g].pairs]
+            on = follow_outline(pairs, contours)
+            new_cols[g] = col.Column(pairs=[(tuple(a), tuple(b)) for a, b in on],
+                                     curve=[False] * len(on), closed=False)
+    lt2 = col.Letter(char, new_cols, native, nbox, strokes, butt_overlap=col.BUTT_OVERLAP_MM)
+    check = ac.flat_check(lt2)
+    if not check["ok"]:
+        return None
+    new = flag_stacked(_from_letter(lt2, True, check))
+    if not new.ok:
+        return None
+    q = plan_quality(new)
+    if not _search_gate(q):
+        return None
+    before, after = seam_report(planned), seam_report(new)
+    if not (after["hard_seams"] < before["hard_seams"] and after["fans"] <= before["fans"]):
+        return None
+    new.check["joined_strokes"] = [list(grp) for grp in groups if len(grp) > 1]
+    new.check["join_quality"] = q
+    if choices:
+        new.check["junction_choices"] = planned.check["junction_choices"]
+    return new
 
 
 # Junction search (P1-26). The planner cuts a letter at each medial-axis junction by one rule: the

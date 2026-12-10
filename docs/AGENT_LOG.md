@@ -722,3 +722,18 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
   - The reference fixture was not rebuilt. Rebuilding makes small_lettering's "B" satin (1533 → 1546 stitches), and that needs a P1-29-style re-baseline.
 - Follow-up tasks added to ROADMAP: P1-26a (seam crossings in loops, Needs Ruky), P1-26b (B waist between-column tangle, other weak re-cuts).
 - Needs Ruky to test on a machine?: no
+
+### P1-26b — the "B" waist: join split bowl pieces
+- Date / agent: 2026-12-10 / Claude Code (cloud session, P1-26 thread)
+- Branch / PR: `claude/project-thread-p8at56` / PR #14
+- Status: done (P1-26c follow-up for letters that pass as planned)
+- What changed:
+  - `glyph_columns._join_text_seams` (plan_text `join_seams=True`): in a letter the junction search re-cut, strokes split at a hard seam (`column_checks.seams`) are chained, re-planned with plan_text's steps, and the joined columns' rails are laid on the outline. The result is kept only if every check and the gate pass, with fewer hard seams and no more fans. This is plan_shapes' existing artwork join, applied to text.
+- How it was verified:
+  - A whole-letter crossing count (within + between columns, underlay and ties off) sees the tangle: DejaVu Sans Bold "B" 6 mm 79 → 41; all its columns 0. Sewn render and whole small_lettering looked at: only the B changes.
+  - Allowed on all letters, the join helped 18 of 19 and hurt Caladea "c" (4 → 19). No plan-level measure separated it; a zigzag estimate failed its engine control 5/19. So the join is limited to re-cut letters.
+  - Survey unchanged (59 failing, none newly failing); 10/20/30 mm: nothing new changes. Full suite: 1364 passed, 15 skipped, 2 xfailed.
+- Lessons / gotchas for future agents:
+  - Within-column crossing counts move when the number of columns changes: joining two columns turns between-column crossings into within-column ones. Compare whole-letter counts for such changes.
+- Follow-up tasks added to ROADMAP: P1-26c.
+- Needs Ruky to test on a machine?: no
