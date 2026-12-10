@@ -654,7 +654,7 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 
 ### P1-32 — mined param table; stitch types the engine never reads
 - Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
-- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #11
 - Status: done
 - What changed:
   - `schema/engine_params.json` (new, written by `schema extract --write-clamp-table` next to the clamp table): type, default, unit, value_kind, options/enum/labels and gui_text of every param the bootstrap schema lists, mined from the engine. `bootstrap_schema()` lets it win over the hand values. Fixes e.g. auto_fill max stitch 3.0 → 4.0, running stitch length 1.5 → 2.5, cross_stitch fill_coverage float 1.0 → int 50, `ties` boolean → dropdown index, guided_fill_strategy labels → index.
