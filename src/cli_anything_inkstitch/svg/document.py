@@ -12,7 +12,19 @@ from cli_anything_inkstitch.errors import ProjectError
 from cli_anything_inkstitch.svg.attrs import SVG_NS, ensure_inkstitch_namespace
 
 
-INKSTITCH_SVG_VERSION = 3  # matches lib/update.py INKSTITCH_SVG_VERSION
+# The engine's current document version: lib/update.py INKSTITCH_SVG_VERSION
+# (pinned to the source by tests/test_svg_version.py; CLAUDE.md rule 2). Was
+# hand-written as 3 while the engine moved to 4, so every document this CLI
+# opened was "outdated" to the engine (P1-30).
+INKSTITCH_SVG_VERSION = 4
+_INK_NS = "http://inkstitch.org/namespace"
+# What an unversioned document that already carries Ink/Stitch params gets.
+# The engine treats such a file as legacy (version 0) and asks the user before
+# upgrading it (lib/update.py automatic_version_update -> RequestUpdate, a GUI
+# dialog that fails headless). Stamping 3 keeps this CLI's earlier behaviour
+# for those files: the engine still runs its 3 -> 4 upgrade (_update_to_four:
+# auto_fill -> tatami_fill, legacy fill, fill stitch length 3).
+LEGACY_UNVERSIONED_STAMP = 3
 
 
 def parse_svg(path: str | Path):
@@ -62,13 +74,50 @@ def _ensure_inkstitch_version(root) -> None:
     if metadata is None:
         metadata = etree.SubElement(root, f"{{{ns}}}metadata")
         root.insert(0, metadata)
-    # Remove any duplicates, keep at most one.
-    existing = [c for c in metadata if etree.QName(c.tag).localname == "inkstitch_svg_version"]
-    for dup in existing[1:]:
-        metadata.remove(dup)
+    # Keep at most one. The engine reads the FIRST match in document order
+    # (lib/update.py: findone("//*[local-name()='inkstitch_svg_version']"))
+    # but writes its own as inkstitch:inkstitch_svg_version (lib/metadata.py
+    # InkStitchMetadata._find_item). A document this CLI stamped before
+    # P1-30 can hold both: our stale plain "3" first, the engine's "4" after
+    # it, so the engine re-ran its upgrade on every call. The engine-written
+    # one is the current one: keep it.
+    existing = [c for c in metadata.iter()
+                if isinstance(c.tag, str) and etree.QName(c.tag).localname == "inkstitch_svg_version"]
+    keep = next((c for c in existing if etree.QName(c.tag).namespace == _INK_NS),
+                existing[0] if existing else None)
+    for dup in existing:
+        if dup is not keep:
+            dup.getparent().remove(dup)
     if not existing:
-        el = etree.SubElement(metadata, "inkstitch_svg_version")
-        el.text = str(INKSTITCH_SVG_VERSION)
+        # written the way the engine writes it (lib/metadata.py _find_item:
+        # inkex.addNS(name, "inkstitch"))
+        el = etree.SubElement(metadata, f"{{{_INK_NS}}}inkstitch_svg_version")
+        # lib/update.py update_inkstitch_document: an unversioned document
+        # with no Ink/Stitch attribute at all is a new document and gets the
+        # current version with no update. Stamping an older version made the
+        # engine "upgrade" every new document on its first run: it reported
+        # a change that wasn't one and wrote max_stitch_length_mm="3" onto
+        # every fill (_update_to_four), so fills sewed at 3 mm, not the
+        # engine's 4 mm default (P1-30).
+        el.text = str(LEGACY_UNVERSIONED_STAMP if _has_inkstitch_params(root)
+                      else INKSTITCH_SVG_VERSION)
+
+
+
+def _has_inkstitch_params(root) -> bool:
+    """The engine's own test for a non-new document (lib/update.py
+    update_inkstitch_document search_string): an element in the Ink/Stitch
+    namespace, an attribute in it, or a legacy embroider_* attribute."""
+    for el in root.iter():
+        if not isinstance(el.tag, str):
+            continue
+        if etree.QName(el).namespace == _INK_NS and etree.QName(el).localname != "inkstitch_svg_version":
+            return True
+        for name in el.attrib:
+            q = etree.QName(name)
+            if q.namespace == _INK_NS or (q.namespace is None and name.startswith("embroider_")):
+                return True
+    return False
 
 
 def write_svg_atomic(tree, path: str | Path, *, pretty: bool = False) -> str:

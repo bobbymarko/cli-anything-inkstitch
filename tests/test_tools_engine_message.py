@@ -67,10 +67,22 @@ class TestFaked:
     def test_a_message_alongside_output_is_kept_too(self, tmp_path, monkeypatch):
         proj = _project(tmp_path, FILL_SVG)
         doc = (tmp_path / "d.svg").read_bytes()
+        assert b'id="sq"' in doc
+        edited = doc.replace(b'id="sq"', b'id="sq" opacity="0.5"')
+        monkeypatch.setattr(tools_mod, "require", lambda *a, **k: "/fake/inkstitch")
+        monkeypatch.setattr(tools_mod, "run_extension_full", lambda *a, **k: (edited, SAYS))
+        p = _auto_satin(proj, "sq")
+        assert p["changed"] is True and p["engine_message"] == SAYS
+
+    def test_the_document_echoed_back_is_no_change(self, tmp_path, monkeypatch):
+        # P1-30: output alone is not a change; the art is compared
+        proj = _project(tmp_path, FILL_SVG)
+        doc = (tmp_path / "d.svg").read_bytes()
         monkeypatch.setattr(tools_mod, "require", lambda *a, **k: "/fake/inkstitch")
         monkeypatch.setattr(tools_mod, "run_extension_full", lambda *a, **k: (doc, SAYS))
         p = _auto_satin(proj, "sq")
-        assert p["changed"] is True and p["engine_message"] == SAYS
+        assert p["changed"] is False and p["engine_message"] == SAYS
+        assert SAYS in p["note"]
 
 
 @pytest.mark.skipif(discover() is None, reason="Ink/Stitch binary not installed")

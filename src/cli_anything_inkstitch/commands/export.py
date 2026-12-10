@@ -85,7 +85,23 @@ def file_cmd(ctx, project_path, fmt, out, ids, require_gate, engine_check_on):
                    "Needs Inkscape on PATH: Ink/Stitch calls it to rasterize.")
 @click.option("--svg", "include_svg", is_flag=True)
 @click.option("--threadlist", is_flag=True)
+@click.option("--png-simple", is_flag=True,
+              help="Add the engine's simple line render (<name>_simple.png). "
+                   "Needs Inkscape on PATH.")
+# lib/extensions/zip.py Zip.__init__: --png-simple-line-width (mm, dest
+# line_width, default 0.3; generate_output_files converts "<n>mm" to document
+# units), --dpi-realistic / --dpi-simple (int, default 300 each, passed to
+# generate_png). Defaults here are the engine's.
+@click.option("--png-simple-line-width-mm", "png_simple_line_width_mm", type=float, default=0.3,
+              help="Line width of the simple render, mm (engine default 0.3).")
+@click.option("--dpi-realistic", "dpi_realistic", type=int, default=300,
+              help="Resolution of the realistic render (engine default 300).")
+@click.option("--dpi-simple", "dpi_simple", type=int, default=300,
+              help="Resolution of the simple render (engine default 300).")
 @click.option("--x-repeats", "x_repeats", type=int, default=1)
+# lib/extensions/zip.py Zip.__init__ --y-repeats (int, default 1); without it
+# _make_offsets lays out a single row and --y-spacing-mm does nothing (P1-25).
+@click.option("--y-repeats", "y_repeats", type=int, default=1)
 # Repeat spacing, mm. Defaults are the engine's own (lib/extensions/zip.py
 # Zip.__init__ --x-spacing/--y-spacing default=100; _make_offsets multiplies by
 # PIXELS_PER_MM). Tunable: the distance between repeated copies of the design.
@@ -97,7 +113,8 @@ def file_cmd(ctx, project_path, fmt, out, ids, require_gate, engine_check_on):
               help="Skip the engine's own validation pass (troubleshoot) after "
                    "writing; saves one engine run.")
 @click.pass_context
-def zip_cmd(ctx, project_path, fmts, out, png_realistic, include_svg, threadlist, x_repeats,
+def zip_cmd(ctx, project_path, fmts, out, png_realistic, include_svg, threadlist,
+            png_simple, png_simple_line_width_mm, dpi_realistic, dpi_simple, x_repeats, y_repeats,
             x_spacing_mm, y_spacing_mm, engine_check_on):
     out = require_absolute(out, "out")
     args = {f"format-{f.strip()}": "true" for f in fmts.split(",") if f.strip()}
@@ -107,11 +124,20 @@ def zip_cmd(ctx, project_path, fmts, out, png_realistic, include_svg, threadlist
         # render_stitch_plan(realistic=True). `format-png` is pyembroidery's plain
         # PNG writer instead -- the wrong picture, and nothing said so (P1-16).
         args["format-png-realistic"] = "true"
+    if png_simple:
+        # Zip.__init__ --format-png-simple (dest png_simple) -> <base>_simple.png
+        args["format-png-simple"] = "true"
+    if png_realistic or png_simple:
+        args["dpi-realistic"] = str(dpi_realistic)
+        args["dpi-simple"] = str(dpi_simple)
+    if png_simple:
+        args["png-simple-line-width"] = str(png_simple_line_width_mm)
     if include_svg:
         args["format-svg"] = "true"
     if threadlist:
         args["format-threadlist"] = "true"
     args["x-repeats"] = str(x_repeats)
+    args["y-repeats"] = str(y_repeats)
     args["x-spacing"] = str(x_spacing_mm)
     args["y-spacing"] = str(y_spacing_mm)
     with open_project(ctx, project_path) as (proj, _tree):
@@ -123,9 +149,10 @@ def zip_cmd(ctx, project_path, fmts, out, png_realistic, include_svg, threadlist
             # png_simple.py generate_png shells out to `inkscape`; without it the
             # engine dies with inkex CommandNotFound at the end of a long
             # traceback that BinaryError's message truncates away.
-            if png_realistic and "CommandNotFound" in (e.stderr or ""):
-                raise UserError("--png-realistic needs Inkscape on PATH (Ink/Stitch calls it to "
-                                "render the PNG); install Inkscape or drop --png-realistic") from e
+            if (png_realistic or png_simple) and "CommandNotFound" in (e.stderr or ""):
+                flag = "--png-realistic" if png_realistic else "--png-simple"
+                raise UserError(f"{flag} needs Inkscape on PATH (Ink/Stitch calls it to "
+                                f"render the PNG); install Inkscape or drop {flag}") from e
             raise
         # an empty design makes the engine echo the input SVG (exit 0); no
         # formats makes an empty zip -- check the archive holds what was asked

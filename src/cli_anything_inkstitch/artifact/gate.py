@@ -478,17 +478,6 @@ def check_ignored_fill_methods(project_file: str, design: dict) -> list[dict]:
 
     from cli_anything_inkstitch.binary import detect_binary_version, discover
 
-    binary = discover()
-    if not binary:
-        return []      # measurement needs the engine; static checks still ran
-    from cli_anything_inkstitch.artifact.design_model import (
-        _PREVIEW_ARGS,
-        extract_stitch_blocks,
-    )
-    from cli_anything_inkstitch.binary import run_extension_full
-    from cli_anything_inkstitch.engine_output import engine_message
-    from cli_anything_inkstitch.project import ProjectFile
-
     from cli_anything_inkstitch.schema.probe import (
         default_fill_method,
         fill_method_aliases,
@@ -501,6 +490,27 @@ def check_ignored_fill_methods(project_file: str, design: dict) -> list[dict]:
                and o["params"]["fill_method"] not in aliases]
     if not targets:
         return []
+    binary = discover()
+    if not binary:
+        # The measurement needs the engine. Not checked is not a pass (P1-18),
+        # so say it once for the design: per element it would be noise in the
+        # editor, which gates after every edit (P1-31). A warning, not an
+        # error: a missing engine is not the design's fault.
+        return [_finding(
+            "warning", "design", "fill_method_not_checked",
+            f"could not check that the fill method of {len(targets)} fill(s) takes "
+            "effect: no Ink/Stitch binary found. An installed engine older than "
+            "the method would stitch them as plain auto fill without saying so.",
+            ids=[o["id"] for o in targets],
+            fill_methods=sorted({o["params"]["fill_method"] for o in targets}),
+            reason="no Ink/Stitch binary found")]
+    from cli_anything_inkstitch.artifact.design_model import (
+        _PREVIEW_ARGS,
+        extract_stitch_blocks,
+    )
+    from cli_anything_inkstitch.binary import run_extension_full
+    from cli_anything_inkstitch.engine_output import engine_message
+    from cli_anything_inkstitch.project import ProjectFile
     proj = ProjectFile.load(project_file)
     tree = etree.parse(proj.svg_path)
     version = detect_binary_version(binary) or "unknown version"

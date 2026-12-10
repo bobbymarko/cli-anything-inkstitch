@@ -194,18 +194,28 @@ def stroke_cover_mask(size, stroke_polys_src, width: int = 9):
     return mask
 
 
+# Half-width of stroke_cover_mask's band (width 9). A component whose ink is
+# thicker than this is part of a thick shape, not a thin dropped mark: the
+# band can't measure its coverage, and component_centerline would cut a chord
+# across it (P1-36: the 30 px eye ring of the base_2x control got a V).
+RECOVER_MAX_HALF_PX = 4
+
+
 def uncovered_ink_components(img, mask, min_size: int = 40,
-                             max_cover: float = 0.4):
+                             max_cover: float = 0.4,
+                             max_half: int | None = RECOVER_MAX_HALF_PX):
     """Connected ink components mostly missed by the stroke mask.
 
     These are the thin accent marks the centerline pass drops (measured:
     fill_to_stroke skipped 6 accent ticks on the rose design).  Components
     touching covered ink (junction slivers) exceed max_cover and are not
-    returned.
+    returned. Components thicker than max_half (largest ink disk radius, px)
+    are not thin marks and are not returned either (P1-36).
     """
     w, h = img.size
     ipx, mpx = img.load(), mask.load()
     ink = {(x, y) for y in range(h) for x in range(w) if ipx[x, y] < 128}
+    to_bg = _ink_and_depth(img)[1] if max_half is not None else {}
     seen: set = set()
     missed = []
     for start in ink:
@@ -224,6 +234,8 @@ def uncovered_ink_components(img, mask, min_size: int = 40,
                         seen.add(n)
                         q.append(n)
         if len(comp) < min_size:
+            continue
+        if max_half is not None and max(to_bg[p] for p in comp) > max_half:
             continue
         covered = sum(1 for x, y in comp if mpx[x, y] > 0)
         if covered / len(comp) < max_cover:
@@ -363,6 +375,26 @@ UNCOVERED_MIN_MM2 = 1.0
 UNCOVERED_MIN_DEPTH_RATIO = 2.0
 
 
+def _judge_ink(img, stroke_polys_src, slack=UNCOVERED_SLACK_PX, registered_polys_src=()):
+    """(ink, uncovered ink, local half-thickness, registration offset).
+
+    An ink pixel is covered when a stroke (registered onto the medial axis)
+    passes within the mark's local half-thickness + slack.
+    """
+    w, h = img.size
+    ink, to_bg = _ink_and_depth(img)
+    line_px = _line_pixels(img.size, stroke_polys_src)
+    dx, dy = register_strokes(line_px, to_bg)
+    on_line = [(x + dx, y + dy) for x, y in line_px
+               if 0 <= x + dx < w and 0 <= y + dy < h]
+    if registered_polys_src:
+        on_line += _line_pixels(img.size, registered_polys_src)
+    to_line = _bfs_distance(w, h, on_line)
+    half = local_half_thickness(ink, to_bg)
+    left = {p for p in ink if to_line.get(p, 10 ** 9) > half[p] + slack}
+    return ink, left, half, (dx, dy)
+
+
 def uncovered_ink(img, stroke_polys_src, px_per_mm: float,
                   slack: float = UNCOVERED_SLACK_PX,
                   min_mm2: float = UNCOVERED_MIN_MM2, registered_polys_src=(),
@@ -384,16 +416,7 @@ def uncovered_ink(img, stroke_polys_src, px_per_mm: float,
     gap = max(1, round(gap_mm * px_per_mm))
     min_size = max(1, min_mm2 * px_per_mm ** 2)
     w, h = img.size
-    ink, to_bg = _ink_and_depth(img)
-    line_px = _line_pixels(img.size, stroke_polys_src)
-    dx, dy = register_strokes(line_px, to_bg)
-    on_line = [(x + dx, y + dy) for x, y in line_px
-               if 0 <= x + dx < w and 0 <= y + dy < h]
-    if registered_polys_src:
-        on_line += _line_pixels(img.size, registered_polys_src)
-    to_line = _bfs_distance(w, h, on_line)
-    half = local_half_thickness(ink, to_bg)
-    left = {p for p in ink if to_line.get(p, 10 ** 9) > half[p] + slack}
+    ink, left, half, (dx, dy) = _judge_ink(img, stroke_polys_src, slack, registered_polys_src)
     # how far each leftover pixel lies from stitched ink, through the ink
     covered = [p for p in ink if p not in left]
     depth = _bfs_distance(w, h, covered, passable=ink) if min_depth_ratio > 0 else {}

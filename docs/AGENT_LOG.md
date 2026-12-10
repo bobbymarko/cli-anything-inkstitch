@@ -613,3 +613,41 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: run plain `pytest` (as CI does), not only `python -m pytest`, which adds the working directory to `sys.path` and hides bad imports. A test that hashes files breaks on Windows checkouts unless `.gitattributes` keeps them byte-exact.
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: no
+
+### P1-28, P1-25, P1-36, P1-27 — Phase 1 batch (roadmap thread)
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #10
+- Status: done
+- What changed:
+  - P1-28: duplicate `text-to-satin` row removed from the CLI skill.
+  - P1-25: `export zip` gains `--y-repeats`, `--png-simple`, `--png-simple-line-width-mm`, `--dpi-realistic`, `--dpi-simple` (names and defaults from `lib/extensions/zip.py Zip.__init__`); `check_zip` requires `*_simple.png` when asked. SPEC and skill updated.
+  - P1-36: the recovery pass skips ink components thicker than its 9 px band (`RECOVER_MAX_HALF_PX`), so a thick ring is no longer "recovered" as a chord.
+  - P1-27: `plan_text` plans each glyph in its own font frame and moves the result into place.
+  - `tests/test_flat_joints.py` had a second `from tests.` import (only reached with the engine installed).
+- How it was verified:
+  - P1-25: real-engine differentials (`TestRealEngineP1_25`): y spacing moves the second row only with 2 rows; doubling DPI doubles the PNG; thicker line width puts more thread on the canvas (also checked by eye). Inkscape was installed in the container for this (`apt-get install inkscape`).
+  - P1-36: controls unchanged at 1x; base_2x recovers only the tick; whole sewn design checked (`docs/evidence/P1-36/`).
+  - P1-27: B plans identically at five positions; small_lettering letters keep pass/fail (`docs/evidence/P1-27/`).
+  - New tests fail on the old code.
+- Lessons / gotchas for future agents:
+  - With Inkscape installed, tests that skipped before (realistic render) run too.
+  - The lettering planner is numerically sensitive to translation. Plan in a fixed frame and move the result, or the same glyph can plan differently.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no
+
+### P1-30, P1-31 — document version stamp, "changed", gate without engine
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #10
+- Status: done
+- What changed:
+  - P1-30: `document open` stamps a new document with the engine's current `inkstitch_svg_version` (4; pinned to `lib/update.py` by `tests/test_svg_version.py`), written as `inkstitch:inkstitch_svg_version` like the engine's. Unversioned documents that already carry params keep 3 (legacy). When several stamps exist, the engine-written one is kept. Tools judge `changed` by the art outside `<metadata>` and list metadata the engine wrote as `engine_metadata_written`.
+  - P1-31: with no binary, the gate gives one design-level `fill_method_not_checked` warning instead of nothing.
+- How it was verified:
+  - Found while reproducing P1-30: the old stamp (3) made the engine run its 3 → 4 update on every new document, which writes `max_stitch_length_mm="3"` onto fills. Differential test: open → `params set auto_fill` → export sews at most 3.0 mm with the old stamp and 4.0 mm now.
+  - A tool that does nothing on a fresh document now reports `changed: false`; a real engine edit (control) still reports `changed: true`.
+  - Full suite: 1307 passed, 11 skipped, 2 xfailed; the one failure was a faked-engine test that echoed the unchanged document and expected `changed: true`. It now sends a real edit, and a new test pins that an echo is no change.
+- Lessons / gotchas for future agents:
+  - The committed reference fixtures carry version 3, so baselines don't move. Rebuilding them now stamps 4, so their fills would sew at the engine's 4 mm default instead of 3 mm. Expect that if P1-29-style rebuilds happen again.
+  - The engine reads the first `inkstitch_svg_version` in document order and writes its own namespaced one, so stale plain stamps make it re-run its update forever.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no, but new designs now sew fills at 4 mm max stitch length (the engine's default) where they used to get 3 mm.

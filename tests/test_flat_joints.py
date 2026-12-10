@@ -142,7 +142,7 @@ class TestEngineCoversTheJoint:
 
         from cli_anything_inkstitch.artifact.design_model import extract_stitch_blocks, stitch_plan_svg
         from cli_anything_inkstitch.cli import root
-        from tests.test_artifact_gate import make_project
+        from test_artifact_gate import make_project
 
         proj = make_project(tmp_path, self.T)
         r = CliRunner().invoke(root, ["--json", "tools", "shapes-to-satin", "--project", proj, "--fabric", "twill", *opts])
