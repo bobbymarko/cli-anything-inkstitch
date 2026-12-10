@@ -803,3 +803,13 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: the size is the plan's needle extent, not the art's bounding box, so pull compensation and underlay are included.
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: no (P3-7 covers the cap sew-out)
+
+### P3-3 — tools sequence --cap
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Status: done
+- What changed: `tools sequence --cap [--dry-run]` and `embroidery/sequence.py`. Document order is stitch order (`lib/elements/utils/nodes.py iterate_nodes`). Siblings are cut into runs that sew one colour (`node_to_elements`: fill, then stroke, reversed by stroke_first), and only units inside a run move, so no colour change is added and no fill passes its outline. Inside a run: rows by vertical overlap, bottom row first; in a row, the unit nearest the design's centre line, then left outward, then right outward. `text-to-satin` letter groups and groups holding engine `*-underpath` travel are moved whole, never reordered inside (that would strand the route). After a reorder every unit but the run's last ends in `trim_after`; the last keeps the old last unit's trim state.
+- How it was verified: tests/test_tools_sequence.py: two rows of three squares sew bc, bl, br, tc, tl, tr, checked in the engine's own PES output against the original order as the control; colours never pass each other; letters inside a group are ordered; dry run and undo; trims; and a two-word engine test where the longest thread goes from 22.0 mm (original order) to 4.0 mm. On the reference designs: cap_logo moves 2 letters, small_lettering 12 units, round_patch none. Looked at the whole small_lettering before/after (docs/evidence/P3-3/).
+- Lessons / gotchas for future agents: reordering changes which jumps exist, so trims have to move with it. A design that relied on a long jump being read as a trim (DST: 3+ jumps) loses that trim when the jump gets shorter. PES hides it, because its reader treats long jumps as trims, so check DST.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: yes, in P3-7 (sequence on the cap reference design)

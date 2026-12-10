@@ -84,7 +84,7 @@ Status key: `[ ]` open · `[~]` in progress · `[x]` done · `⚠` blocked
 
 - [x] **P3-1** Add cap context to `document set-context`: cap style (structured, unstructured, trucker, beanie), frame type. *Needs: P2-6* — done by claude (roadmap thread session), branch claude/eshu-ruky-cli-setup-9c4pes, PR pending (`--cap-style`, `--cap-frame wide-angle|standard|flat`; stored as context keys cap_style/cap_frame, validated through `--set` too; tests in tests/test_context.py)
 - [x] **P3-2** Cap size check: warn when design exceeds cap limits or sits too close to the bill seam (tunable defaults). *Needs: P3-1* — done by claude (roadmap thread session), branch claude/eshu-ruky-cli-setup-9c4pes, PR pending (`cap.py` limits with sources, read by `validate lint` as cap_height / cap_width / cap_bill_gap warnings; overrides through context; tests/test_cap_limits.py)
-- [ ] **P3-3** `tools sequence --cap`: reorder elements bottom-up and center-out, respecting color grouping. *Needs: P3-1*
+- [x] **P3-3** `tools sequence --cap`: reorder elements bottom-up and center-out, respecting color grouping. *Needs: P3-1* — done by claude (roadmap thread session), branch claude/eshu-ruky-cli-setup-9c4pes, PR pending (embroidery/sequence.py; reorders only inside single-colour runs, letters and Auto-Route groups move whole, trims re-placed after the reorder; engine differential and the trim regression in tests/test_tools_sequence.py; evidence docs/evidence/P3-3/)
 - [ ] **P3-4** Cap presets: stronger underlay and pull compensation for structured fronts. *Needs: P3-1*
 - [ ] **P3-5** Small cap text rules: center-run underlay, minimum sizes, widening suggestions. *Needs: P3-4*
 - [ ] **P3-6** Write `skills/cap-digitizing/SKILL.md`. *Needs: P3-2 … P3-5*

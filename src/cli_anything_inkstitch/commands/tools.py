@@ -824,6 +824,41 @@ def optimize_trims(ctx, project_path, min_jump_mm, dry_run):
         emit(ctx, payload)
 
 
+@tools.command("sequence")
+@click.option("--project", "project_path", type=click.Path(), default=None)
+@click.option("--cap", "cap_mode", is_flag=True,
+              help="Cap order: bottom-up (bill first), centre-out, colours kept.")
+@click.option("--dry-run", is_flag=True, help="Report the new order without changing anything.")
+@click.pass_context
+def sequence_cmd(ctx, project_path, cap_mode, dry_run):
+    """Reorder elements for stitching (document order is stitch order).
+
+    --cap: inside each run of siblings that sew one colour, sew rows from the
+    bottom up and each row from the centre line outward (centre, then left
+    outward, then right outward). No element passes one of another colour, so
+    colour changes and fill-under-outline layering stay as they are. See
+    embroidery/sequence.py.
+    """
+    from cli_anything_inkstitch.embroidery import sequence as seq
+    if not cap_mode:
+        raise UserError("tools sequence needs a mode; the only one so far is --cap")
+    with open_project(ctx, project_path, mutate=not dry_run) as (proj, tree):
+        changes = seq.plan(tree.getroot())
+        runs = seq.describe(changes)
+        moved = 0
+        if not dry_run and changes:
+            before_xml = etree.tostring(tree.getroot()).decode("utf-8")
+            moved = seq.apply(changes)
+            runs = seq.describe(changes)
+            push(proj.history, make_entry(
+                command=f"tools sequence --cap ({moved} moved)",
+                patch=document_replace(
+                    before_xml, etree.tostring(tree.getroot()).decode("utf-8"))))
+        else:
+            moved = sum(1 for r in runs for a, b in zip(r["before"], r["after"]) if a != b)
+        emit(ctx, {"mode": "cap", "dry_run": dry_run, "moved": moved, "runs": runs})
+
+
 @tools.command("break-apart")
 @click.option("--project", "project_path", type=click.Path(), default=None)
 @click.option("--id", "svg_id", required=True)
