@@ -1,0 +1,6 @@
+small_lettering 1527 1527
+cap_logo 4874 4874
+small_lettering: 31 penetrations move, the farthest by 0.000 mm
+cap_logo: 7 penetrations move, the farthest by 0.000 mm
+small_lettering/text1_l6_c0 as built vs rung 7 removed: stitches 1527 vs 1527, farthest move 0.031 mm
+small_lettering/text1_l6_c0 as built vs rung 7 extended 1.3x: stitches 1527 vs 1527, farthest move 0.000 mm

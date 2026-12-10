@@ -1,0 +1,33 @@
+== Satin has no rungs: original vs engine-implied rungs drawn in (element rendered ALONE)
+   Rendered alone, some differ only in the opening tie-in (first ~5 stitches; the
+   endings match). In the whole design both forms are identical to <0.001 mm:
+   see render_compare.txt. So these rows are informative, not a verdict.
+cap_logo/text0_l1_c0                                       6449b3da13c9 (  36)  99914dea3dac (  36)  DIFFERENT
+cap_logo/text0_l2_c0                                       8a0de424af40 (  64)  8a0de424af40 (  64)  IDENTICAL
+small_lettering/text0_l1_c0                                7a2785c46c4d (  39)  b3848b10b46b (  39)  DIFFERENT
+small_lettering/text0_l1_c1                                5006942f2dc6 (  29)  ce652e4e5d22 (  27)  DIFFERENT
+small_lettering/text0_l4_c0                                7dd008ecc763 (  49)  7dd008ecc763 (  49)  IDENTICAL
+small_lettering/text0_l5_c0                                215cbbdfe75a (  49)  215cbbdfe75a (  49)  IDENTICAL
+small_lettering/text0_l7_c0                                c027b548db56 (  37)  c027b548db56 (  37)  IDENTICAL
+small_lettering/text0_l7_c1                                773d270bff8c (  28)  d7cb97f5ec09 (  25)  DIFFERENT
+small_lettering/text0_l7_c2                                cf5e58df07cf (  43)  2f13b01a84fd (  41)  DIFFERENT
+small_lettering/text0_l8_c0                                72cfa7851a8c (  45)  72cfa7851a8c (  45)  IDENTICAL
+small_lettering/text0_l8_c2                                267d6636d7c4 (  47)  b4d4ed3a8750 (  45)  DIFFERENT
+small_lettering/autosatin7195                              2664a6a054bd (  21)  2664a6a054bd (  21)  IDENTICAL
+small_lettering/text1_l2_c0                                ca0fccc0bc88 (  33)  ca0fccc0bc88 (  33)  IDENTICAL
+small_lettering/text1_l2_c1                                244dfb878b23 (  35)  e0010872c3aa (  33)  DIFFERENT
+small_lettering/text1_l3_c0                                a2326ad094a5 (  27)  a2326ad094a5 (  27)  IDENTICAL
+small_lettering/text1_l5_c0                                670bcf5631f3 (  27)  555718df552b (  27)  DIFFERENT
+CONTROL small_lettering/text0_l7_c0 rungs drawn in vs first rung moved 1 px c027b548db56 (  37)  a9f43d443790 (  39)  DIFFERENT
+
+== Rail is a closed path: 'Z' vs explicit line back to the start
+cap_logo/logo_border                                       7f337134dab5 ( 943)  7f337134dab5 ( 943)  IDENTICAL
+round_patch/patch_border                                   d3da39f1777b (1661)  d3da39f1777b (1661)  IDENTICAL
+
+== Rung doesn't intersect rails: see render_compare.txt (subpath 7 of
+   small_lettering/text1_l6_c0 ends exactly on a rail node; shapely here calls
+   that an intersection, the engine's validation does not)
+
+== Satin has exactly two rungs: engine takes the 2 longest subpaths as rails
+small_lettering/text0_l4_c1: lengths [12.7, 14.13, 4.85, 4.59] -> rails [0, 1] (written as rails: [0, 1]) OK
+small_lettering/text0_l4_c2: lengths [13.37, 13.75, 5.19, 2.91] -> rails [0, 1] (written as rails: [0, 1]) OK

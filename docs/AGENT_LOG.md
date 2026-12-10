@@ -534,3 +534,20 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: a test SVG declaring `inkstitch_svg_version` 3 gets `max_stitch_length_mm=3` stamped on its fills by the engine (`lib/update.py _update_to_four`), so "default" measures 3 mm, not 4. Declare version 4 in measurement fixtures.
 - Follow-up tasks added to ROADMAP: P1-32 (wrong bootstrap defaults/types; ripple ranges).
 - Needs Ruky to test on a machine?: no, though the bounds are starting points until a sew-out (P3-7) confirms them.
+
+### P1-22 — reference-design engine warnings: all harmless
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Status: done
+- What changed: no builder change. `tests/test_reference_designs.py::test_engine_warnings_are_the_accepted_set` pins the 21 accepted warnings, with each verdict stated next to the set.
+- How it was verified:
+  - Each warned element was rewritten into the form its warning asks for (closed rail broken at the start node, implied rungs drawn in, dangling rung extended) and rendered by the engine. Plans were identical across the whole design: no penetration moves more than 0.001 mm.
+  - Control: sliding a rung 1 px changes the plan.
+  - Two-rung rails checked against the engine's longest-two rule.
+  - Whole-design renders inspected by eye.
+  - Full suite: 1261 passed, 11 skipped, 2 xfailed (pytest exit code 0).
+- Lessons / gotchas for future agents:
+  - An element rendered alone (`stitch_plan_svg(ids=[…])`) can differ from the same element in the design in its opening tie-in, so compare whole designs.
+  - The engine's rung-intersection validation is stricter than shapely on a rung that ends exactly on a rail node, while stitching still uses that rung.
+- Follow-up tasks added to ROADMAP: P1-33 (ring seam tail).
+- Needs Ruky to test on a machine?: no
