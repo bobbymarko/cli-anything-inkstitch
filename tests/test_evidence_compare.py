@@ -50,9 +50,9 @@ def test_split_stitch_is_drawn_as_one_thread(tmp_path):
     _write(b, 3, long_mm=14)
     segs = [s for blk in ec.threads_of(b) for s in blk["segments"]]
     longest = max(segs, key=lambda s: ((s[1][0] - s[0][0]) ** 2 + (s[1][1] - s[0][1]) ** 2))
-    a, c, travel = longest
+    a, c, kind = longest
     assert abs(c[0] - a[0]) == pytest.approx(14.0, abs=0.05)   # one 14 mm thread
-    assert travel                                              # stored via a jump
+    assert kind == "split"                                     # stored via a jump
 
 
 def test_cli_default_out_dir_is_the_task_folder(tmp_path, monkeypatch):

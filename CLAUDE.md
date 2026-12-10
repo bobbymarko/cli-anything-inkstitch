@@ -150,6 +150,9 @@ src/cli_anything_inkstitch/
         files.py            # file discovery, filename→character parsing, DST/SVG unit constants
         analysis.py         # baseline detection, exit-advance detection, stitch→SVG paths
         bx.py               # Embrilliance BX binary parsing + descender thresholds
+        needle_path.py      # thread path per colour block from a machine file; DST split
+                            # stitches (jump + stitch) labelled "split", not travel
+        coverage.py         # thread coverage of the art (preview density)
     font_format/            # Pure logic: Ink/Stitch font directory format (no Click)
         svg_build.py        # →.svg building/loading/saving, guides, path x-range helpers
         metadata.py         # font.json load/save/defaults

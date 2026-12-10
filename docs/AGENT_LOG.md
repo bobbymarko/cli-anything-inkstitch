@@ -752,3 +752,13 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: draw from needle drops, not from the command stream, or DST's split satin stitches show as travel (the same trap as P2-7).
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: no
+
+### P2-7 — stitch-sim colours and DST split stitches
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Status: done
+- What changed: new `embroidery/needle_path.py` (`thread_blocks`, `split_limit_mm`) follows the thread per colour block and labels each segment stitch / split / travel / jump. `preview stitch-sim` draws from it, one colour per block, split stitches as thread, untrimmed travel dashed dark grey, cut-thread moves dashed light grey; it reports `color_blocks`, `colors`, `split_stitches`, `untrimmed_travel`, `split_limit_mm`. `tools/evidence_compare.py` uses the same module (it used a Euclidean 12.1 mm test before; pyembroidery splits per axis).
+- How it was verified: tests/test_preview_stitch_sim.py: known-answer patterns written with the engine's writer settings (DST split 14 mm stitch, 8 mm untrimmed travel, trimmed move, a 10 × 11 mm diagonal DST keeps whole, PES keeps 14 mm whole, limit read from the writer). The two render tests fail on the old code. Old vs new render of the whole wide_shape DST (docs/evidence/P2-7/), and the new render of cap_logo DST (three colours, no split stitches, 3 trims).
+- Lessons / gotchas for future agents: the baseline `*.sim.png` images were not produced by the old stitch-sim code; don't use them as its reference. PES snaps thread colours to its palette (#ff0000 reads back as #ed171f).
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no
