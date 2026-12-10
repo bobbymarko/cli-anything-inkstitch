@@ -323,7 +323,10 @@ When the engine has something to say, the payload carries it as `engine_message`
 validate run         --project <abs>  [--strict]                 # invokes inkstitch troubleshoot, parses validation_layer
 validate static      --project <abs>                             # harness-side checks only (no binary)
 validate fix         --project <abs>  [--auto-only]              # apply auto-fixable suggestions
+validate decode      <machine file> [--format <ext>]             # decode an exported file (no project, no binary)
 ```
+
+`validate decode` reads a machine file with pyembroidery and reports `{format, stitches, jumps, trims, color_changes, stops, threads, longest_stitch_mm, longest_jump_mm, longest_thread_mm, bounding_box{min/max x/y, width_mm, height_mm}}`. `longest_stitch_mm` is between consecutive stitch records only. `longest_thread_mm` runs from one needle drop to the next unless a trim, colour change or stop cuts the thread. It is the same in every format, even where the format splits a long stitch into jump + stitch (DST > ~12.1 mm, JEF > 12.7 mm), and it also catches untrimmed travel. JEF is read with `{trims: True, trim_at: 3, trim_distance: None}` (`engine_output.JEF_READ_SETTINGS`), because the default reader loses JEF trims and invents others (P1-5).
 
 `validate run` invokes `inkstitch --extension=troubleshoot` with arguments to suppress the visual layer (or generates it then strips it from the working SVG before commit), parses the warnings/errors out of the layer's `<text>` nodes, returns:
 

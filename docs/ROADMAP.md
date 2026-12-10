@@ -71,7 +71,7 @@ Status key: `[ ]` open · `[~]` in progress · `[x]` done · `⚠` blocked
 
 ## Phase 2 — Quality gates (so every later change is measurable)
 
-- [ ] **P2-1** `validate decode`: decode an exported file and report stitch count, color changes, trims, jumps, longest stitch, bounding box. Read JEF with `{"trims": True, "trim_at": 3, "trim_distance": None}` — the default reader misreports trims (P1-5). *Needs: P1-7*
+- [x] **P2-1** `validate decode`: decode an exported file and report stitch count, color changes, trims, jumps, longest stitch, bounding box. Read JEF with `{"trims": True, "trim_at": 3, "trim_distance": None}` — the default reader misreports trims (P1-5). *Needs: P1-7* — done by claude (roadmap thread session), branch claude/eshu-ruky-cli-setup-9c4pes, PR pending (`validate decode`; also `longest_thread_mm`, needle drop to needle drop across untrimmed jumps, the same in every format; tests/test_validate_decode.py)
 - [ ] **P2-2** `preview density`: density heat map (low/ok/high) over the design. *Needs: P1-7*
 - [ ] **P2-3** `validate lint`: physical-constraint checks (satin too narrow/wide, text too small, stitches too short/long, tiny objects, design exceeds hoop). *Needs: P1-7*
 - [ ] **P2-4** `tools cleanup` improvements: remove tiny/empty objects that cause thread breaks, with dry-run. *Needs: P2-3*

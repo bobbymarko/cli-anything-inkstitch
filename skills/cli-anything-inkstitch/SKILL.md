@@ -474,6 +474,13 @@ cli-anything-inkstitch --json validate fix --project $PROJ
 cli-anything-inkstitch --json validate run --project $PROJ --strict
 
 cli-anything-inkstitch preview generate --project $PROJ --out /tmp/logo-preview.svg
+
+# After export: what the machine file really holds (no project or binary needed)
+cli-anything-inkstitch --json validate decode /tmp/logo.dst
+# → { stitches, jumps, trims, color_changes, stops, threads, longest_stitch_mm,
+#     longest_jump_mm, longest_thread_mm, bounding_box: {width_mm, height_mm, ...} }
+# longest_thread_mm counts thread laid across untrimmed jumps too: a 14 mm satin
+# stitch DST splits into jump + stitch still reads 14 mm here.
 cli-anything-inkstitch --json preview stats --project $PROJ
 
 cli-anything-inkstitch export file --project $PROJ --format dst --out /tmp/logo.dst

@@ -91,6 +91,99 @@ def count_stitches(data: bytes, fmt: str) -> int | None:
     return sum(1 for _x, _y, c in pattern.stitches if (c & pe.COMMAND_MASK) == pe.STITCH)
 
 
+# JEF has no trim command: pyembroidery's JefWriter (which the engine uses,
+# lib/output.py write_embroidery_file) stores a trim as three zero-length
+# jumps. The default reader drops zero jumps and calls every jump > 3 mm a
+# trim, so it loses real trims and invents one per long satin stitch (P1-5,
+# docs/evidence/P1-5/README.md). Read JEF with these settings.
+JEF_READ_SETTINGS = {"trims": True, "trim_at": 3, "trim_distance": None}
+
+
+def decode_machine_file(path: str, fmt: str | None = None) -> dict:
+    """What a machine file holds, decoded by pyembroidery (P2-1).
+
+    Coordinates are pyembroidery's 0.1 mm units. A *stitch* length is the
+    distance between two consecutive STITCH records only: the record after a
+    JUMP or TRIM starts a new run, so travel never counts as a stitch.
+    Formats split long stitches (DST > ~12.1 mm, JEF > 12.7 mm) into
+    jump + stitch, so a stitch-only measure under-reports them. The thread
+    on the fabric runs from one needle drop to the next unless a trim (or
+    colour change / stop) cuts it, whatever jumps the frame makes between:
+    `longest_thread_mm` measures that. It is the same in every format (a
+    14 mm satin stitch is 14 mm whether stored whole or split), and it also
+    catches untrimmed travel, which never shows as a stitch (CLAUDE.md 4a).
+    Raises ValueError when the file has no reader or does not decode.
+    """
+    import math
+
+    import pyembroidery as pe
+    ext = (fmt or os.path.splitext(path)[1].lstrip(".")).lower()
+    if _pyembroidery_reader(ext) is None:
+        raise ValueError(f"no reader for .{ext} files")
+    try:
+        pattern = pe.read(path, JEF_READ_SETTINGS if ext == "jef" else None)
+    except Exception as e:  # noqa: BLE001
+        raise ValueError(str(e) or type(e).__name__) from e
+    if pattern is None:
+        raise ValueError("pyembroidery could not read it")
+
+    counts = {"stitches": 0, "jumps": 0, "trims": 0, "color_changes": 0, "stops": 0}
+    longest_stitch = longest_jump = longest_thread = 0.0
+    xs, ys = [], []
+    prev = None          # previous needle position
+    prev_was_stitch = False
+    last_drop = None     # last needle drop with the thread still uncut
+    for x, y, c in pattern.stitches:
+        cmd = c & pe.COMMAND_MASK
+        if cmd == pe.STITCH:
+            counts["stitches"] += 1
+            xs.append(x)
+            ys.append(y)
+            if prev is not None and prev_was_stitch:
+                longest_stitch = max(longest_stitch, math.hypot(x - prev[0], y - prev[1]))
+            if last_drop is not None:
+                longest_thread = max(longest_thread,
+                                     math.hypot(x - last_drop[0], y - last_drop[1]))
+            prev, prev_was_stitch, last_drop = (x, y), True, (x, y)
+            continue
+        if cmd == pe.JUMP:
+            counts["jumps"] += 1
+            if prev is not None:
+                longest_jump = max(longest_jump, math.hypot(x - prev[0], y - prev[1]))
+            prev = (x, y)
+        elif cmd == pe.TRIM:
+            counts["trims"] += 1
+            last_drop = None
+        elif cmd in (pe.COLOR_CHANGE, pe.NEEDLE_SET):
+            counts["color_changes"] += 1
+            last_drop = None
+        elif cmd == pe.STOP:
+            counts["stops"] += 1
+            last_drop = None
+        prev_was_stitch = False
+    # NEEDLE_SET formats announce the first needle too; that is no change
+    first = next((c & pe.COMMAND_MASK for _x, _y, c in pattern.stitches
+                  if (c & pe.COMMAND_MASK) in (pe.STITCH, pe.NEEDLE_SET)), None)
+    if first == pe.NEEDLE_SET:
+        counts["color_changes"] -= 1
+    bbox = None
+    if xs:
+        bbox = {"min_x_mm": min(xs) / 10, "min_y_mm": min(ys) / 10,
+                "max_x_mm": max(xs) / 10, "max_y_mm": max(ys) / 10,
+                "width_mm": round((max(xs) - min(xs)) / 10, 2),
+                "height_mm": round((max(ys) - min(ys)) / 10, 2)}
+    return {
+        "format": ext,
+        **counts,
+        "threads": len(pattern.threadlist),
+        "longest_stitch_mm": round(longest_stitch / 10, 2),
+        "longest_jump_mm": round(longest_jump / 10, 2),
+        "longest_thread_mm": round(longest_thread / 10, 2),
+        "bounding_box": bbox,
+        **({"read_settings": JEF_READ_SETTINGS} if ext == "jef" else {}),
+    }
+
+
 def check_machine_file(data: bytes | None, fmt: str, stderr: str = "",
                        extension: str = "output") -> int | None:
     """`output` result: non-empty and, where pyembroidery can read the format,

@@ -702,3 +702,13 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: a first guess at a bean point-count formula (1 + 3(n-1)) was wrong because of lock stitches. Compare against the engine's own direct encoding instead.
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: no
+
+### P2-1 — validate decode
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Status: done
+- What changed: `validate decode <file>` (`engine_output.decode_machine_file`): stitches, jumps, trims, color changes, stops, threads, longest stitch, longest jump, longest thread, and bounding box in mm. JEF is read with the P1-5 settings. SPEC and skill updated.
+- How it was verified: known-answer patterns built with pyembroidery and written the way the engine writes them (`trims`, `full_jump`), in DST, PES, JEF and EXP. Engine export of cap_logo reproduces the P1-5 decode (4874 stitches; 3 trims in DST/JEF, 5 in PES; 2 color changes) and its 50 × 50 mm size. The JEF test also shows the default reader gets a different trim count.
+- Lessons / gotchas for future agents: a stitch-to-stitch "longest stitch" says 7.09 mm for wide_shape's DST but 14.09 mm for its PES, because DST splits the 14 mm satin stitches into jump + stitch. Measure thread from needle drop to needle drop until a trim cuts it (`longest_thread_mm`, 14.09 mm in all three formats). Also: test patterns must be written with the engine's settings, or JEF holds no trims at all.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no
