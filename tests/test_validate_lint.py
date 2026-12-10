@@ -51,6 +51,19 @@ def test_short_runs_need_four_in_a_row():
     assert L._plan_findings([path(1.0, 20)], 1.0) == []
 
 
+def test_half_stitch_lock_is_not_a_short_run():
+    # lock_stitch.py half_stitch "0 0.5 1 0.5 0" on a 0.56 mm reference
+    # stitch (P4-1 found it on small_lettering at 0.45 mm spacing)
+    lead = [(0.0, 0.0), (1.0, 0.0), (1.56, 0.0)]
+    lock = [(1.84, 0.0), (2.12, 0.0), (1.84, 0.0), (1.56, 0.0)]
+    tail = [(3.0, 0.0), (4.0, 0.0)]
+    assert L._plan_findings([lead + lock + tail], 1.0) == []
+    assert L._plan_findings([lead + lock], 1.0) == []           # at the very end of a path
+    # four short steps that do not come back are still flagged
+    walk = [(1.56 + 0.28 * k, 0.0) for k in range(1, 5)]
+    assert [f["check"] for f in L._plan_findings([lead + walk + tail], 1.0)] == ["stitch_short"]
+
+
 def test_long_stitch_severity():
     warn = L._plan_findings([[(0, 0), (9, 0)]], 1.0)
     err = L._plan_findings([[(0, 0), (13, 0)]], 1.0)

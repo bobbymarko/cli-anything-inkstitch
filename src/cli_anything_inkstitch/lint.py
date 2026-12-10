@@ -14,8 +14,9 @@ engine's own stitch plan:
                  than collapse_len, CLAUDE.md 4a) is included.
 * stitch_short — a run of SHORT_RUN or more consecutive stitches each under
                  SHORT_MM: the needle hammering one spot (thread breaks,
-                 nests). Lock stitches are short too, but come in runs of at
-                 most 2 on every reference design, so they don't trigger it.
+                 nests). The engine's half-stitch lock is a run of 4 short
+                 steps when its reference stitch is 0.5-0.6 mm; that out-and-
+                 back shape is not counted (_half_stitch_lock).
 * tiny_object  — stroke or satin elements shorter than TINY_MM: too small
                  to sew as drawn. (Tiny fills are the engine's own "Small
                  Fill" warning, `validate run`.)
@@ -52,13 +53,28 @@ INK_LABEL = "{http://www.inkscape.org/namespaces/inkscape}label"
 _SATIN_WIDTH_CHECKS = {"width_min", "width_narrow", "width_max", "width_wide"}
 
 
+def _half_stitch_lock(pts, end: int, uu_per_mm: float) -> bool:
+    """True when the 4 stitches ending at pts[end] are the engine's half-stitch
+    lock: lib/stitch_plan/lock_stitch.py ``half_stitch = RelativeLock(...,
+    "0 0.5 1 0.5 0")`` goes out and back along one stitch, each step half of
+    a reference stitch clamped to 0.5-1.5 mm (``get_direction_and_length``),
+    so a 0.5-0.6 mm reference makes four 0.25-0.3 mm steps. It is the
+    default lock at both ends of every element; one is not a needle hammering.
+    """
+    if end < 4:
+        return False
+    s = end - 4
+    tol = 0.05 * uu_per_mm
+    return math.dist(pts[s], pts[end]) < tol and math.dist(pts[s + 1], pts[s + 3]) < tol
+
+
 def _plan_findings(paths, uu_per_mm: float) -> list[dict]:
     out = []
     longs, worst, worst_at = 0, 0.0, None
     shorts = []
     for pts in paths:
         run, run_at = 0, None
-        for a, b in zip(pts, pts[1:]):
+        for i, (a, b) in enumerate(zip(pts, pts[1:])):
             d = math.dist(a, b) / uu_per_mm
             if d > LONG_WARN_MM:
                 longs += 1
@@ -69,10 +85,10 @@ def _plan_findings(paths, uu_per_mm: float) -> list[dict]:
                     run_at = [round(a[0] / uu_per_mm, 2), round(a[1] / uu_per_mm, 2)]
                 run += 1
             else:
-                if run >= SHORT_RUN:
+                if run >= SHORT_RUN and not (run == 4 and _half_stitch_lock(pts, i, uu_per_mm)):
                     shorts.append((run, run_at))
                 run = 0
-        if run >= SHORT_RUN:
+        if run >= SHORT_RUN and not (run == 4 and _half_stitch_lock(pts, len(pts) - 1, uu_per_mm)):
             shorts.append((run, run_at))
     if longs:
         sev = "error" if worst > LONG_ERROR_MM else "warning"

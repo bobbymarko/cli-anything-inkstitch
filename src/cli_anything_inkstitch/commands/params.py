@@ -454,6 +454,104 @@ def list_presets(ctx):
                "builtin_directory": str(BUILTIN_PRESET_DIR)})
 
 
+@params.command("auto-spacing")
+@click.option("--project", "project_path", type=click.Path(), default=None)
+@click.option("--ids", "ids_csv", default=None,
+              help="Comma-separated satin ids (default: every satin column).")
+@click.option("--thread-weight", type=click.Choice(["30", "40", "60", "100"]), default="40",
+              show_default=True, help="Thread weight; heavier thread opens the spacing.")
+@click.option("--percent", type=click.FloatRange(50, 200), default=100.0, show_default=True,
+              help="Scale every result (over 100 opens, under 100 closes).")
+@click.option("--overwrite", is_flag=True,
+              help="Also replace a zigzag_spacing_mm the element already sets.")
+@click.option("--dry-run", is_flag=True, help="Report the spacings without writing them.")
+@click.pass_context
+def auto_spacing(ctx, project_path, ids_csv, thread_weight, percent, overwrite, dry_run):
+    """Set each satin's zigzag spacing from its column width (P4-1).
+
+    Narrow columns open (fewer penetrations in a thin strip of fabric), wide
+    ones close (long stitches cover less), standard widths keep the engine's
+    0.4 mm. One value per element: the engine reads a single spacing per
+    satin (satin_column.py SatinColumn.zigzag_spacing). Rules and sources:
+    embroidery/spacing.py. One history entry; undo reverts all of it.
+    """
+    from cli_anything_inkstitch.artifact.design_model import read_design
+    from cli_anything_inkstitch.artifact.gate import (flatten_path, mm_per_unit,
+                                                      point_to_poly_dist, sample_poly,
+                                                      split_length_mm)
+    from cli_anything_inkstitch.commands._helpers import get_project_path
+    from cli_anything_inkstitch.embroidery import spacing as sp
+
+    design = read_design(get_project_path(ctx, project_path))
+    scale = mm_per_unit(design.get("width"), design.get("viewBox"))
+    satins = {o["id"]: o for o in design["objects"] if o["kind"] == "satin"}
+    wanted = ([s.strip() for s in ids_csv.split(",") if s.strip()] if ids_csv
+              else list(satins))
+
+    plan, skipped = [], []
+    for sid in wanted:
+        obj = satins.get(sid)
+        if obj is None:
+            skipped.append({"id": sid, "reason": "not a satin column"})
+            continue
+        rails = obj.get("rails") or []
+        flat = [flatten_path(r) for r in rails]
+        if len(flat) != 2 or any(len(f) < 2 for f in flat):
+            skipped.append({"id": sid, "reason": "needs two rails"})
+            continue
+        # nearest-rail distance, as artifact/gate.py check_satin measures width
+        widths = sorted(point_to_poly_dist(p, flat[1]) * scale
+                        for p in sample_poly(flat[0], 24))
+        w = widths[len(widths) // 2]
+        # the ends of an open column taper to ~0: judge the range on the interior
+        inner = sorted(widths[1:-1]) if len(widths) > 4 else widths
+        old = (obj.get("params") or {}).get("zigzag_spacing_mm")
+        # a split satin's stitches are no longer than its split length
+        # (gate.split_length_mm, satin_column.py max_stitch_length_px): judge
+        # how wide it sews, as check_satin does since P2-8
+        split = split_length_mm(obj)
+        sewn = min(w, split) if split else w
+        new = sp.spacing_for(sewn, thread_weight=int(thread_weight), percent=percent)
+        entry = {"id": sid, "width_mm": round(w, 2),
+                 "width_range_mm": [round(inner[0], 2), round(inner[-1], 2)],
+                 "band": sp.band(sewn), "old": old, "new": f"{new:g}"}
+        if split:
+            entry["split_mm"] = split
+        if not split and sp.band(inner[0]) != sp.band(inner[-1]):
+            # one value per element: a column that crosses bands gets its
+            # median's; splitting it is the way to give each part its own
+            entry["crosses_bands"] = sorted({sp.band(inner[0]), sp.band(inner[-1])})
+        if old not in (None, "") and not overwrite:
+            entry["skipped"] = "sets zigzag_spacing_mm already (pass --overwrite)"
+        plan.append(entry)
+
+    def _same(old, new):
+        # unset reads as the engine default (satin_column.py zigzag_spacing);
+        # writing 0.4 there would change nothing the engine sews
+        try:
+            return float(old if old not in (None, "") else sp.ENGINE_DEFAULT_MM) == float(new)
+        except ValueError:
+            return False
+    changes = [e for e in plan if "skipped" not in e and not _same(e["old"], e["new"])]
+    for e in plan:
+        e["changed"] = e in changes
+    if not dry_run and changes:
+        with open_project(ctx, project_path, mutate=True) as (proj, tree):
+            patches = []
+            for e in changes:
+                elem = require_id(tree, e["id"])
+                key = qname("zigzag_spacing_mm")
+                before, after = {key: elem.get(key)}, {key: e["new"]}
+                elem.set(key, e["new"])
+                patches.append(attr_diff(xpath_for_id(e["id"]), before, after))
+                proj.elements.setdefault(e["id"], {})["set_params"] = set_params_on(elem)
+            record(proj.history,
+                   f"params auto-spacing --thread-weight {thread_weight} --percent {percent:g}",
+                   multi_patch(patches))
+    emit(ctx, {"dry_run": dry_run, "thread_weight": int(thread_weight), "percent": percent,
+               "changed": len(changes), "elements": plan, "skipped": skipped})
+
+
 # ---- helpers ----
 
 def _preset_dir() -> Path:

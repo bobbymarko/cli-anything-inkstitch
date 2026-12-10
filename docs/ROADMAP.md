@@ -92,7 +92,7 @@ Status key: `[ ]` open · `[~]` in progress · `[x]` done · `⚠` blocked
 
 ## Phase 4 — Satin quality
 
-- [ ] **P4-1** Auto spacing: satin density adapts to column width. *Needs: P3-7*
+- [x] **P4-1** Auto spacing: satin density adapts to column width. *Needs: P3-7* — started before the P3-7 sew-out (asked Ruky 2026-12-10; sew-out findings get folded in) — done by claude (roadmap thread session), branch claude/eshu-ruky-cli-setup-9c4pes, PR pending (`params auto-spacing`, `embroidery/spacing.py`; lint no longer counts the half-stitch lock as `stitch_short`; evidence: docs/evidence/P4-1/)
 - [ ] **P4-2** Auto split for wide satins (randomized penetrations, tunable max length). Check Ink/Stitch's existing options first. *Needs: P3-7*
 - [ ] **P4-3** Decision logic for wide shapes: satin vs split satin vs fill, written into the skill and `element describe` suggestions. *Needs: P4-2*
 - [ ] **P4-4** Automatic rung generation (curvature-adaptive, perpendicular to local axis) with a preview for approval before conversion. *Needs: P3-7*

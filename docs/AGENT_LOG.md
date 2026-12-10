@@ -844,3 +844,14 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: run a skill's example commands as written before shipping it. The first real run found a bug that every unit test had missed.
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: yes, P3-7 is the cap sew-out gate
+
+### P4-1 — satin spacing from column width
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Status: done (started before the P3-7 sew-out; Ruky asked to continue)
+- What changed: `params auto-spacing [--ids] [--thread-weight] [--percent] [--overwrite] [--dry-run]` and `embroidery/spacing.py`. The engine reads one `zigzag_spacing_mm` per satin (`lib/elements/satin_column.py SatinColumn.zigzag_spacing`), so the command picks one per element from its median nearest-rail width (a split satin by its split length, as the gate does since P2-8): under 1.5 mm 0.45, 1.5–7 mm left unset (engine 0.4), 7 mm and over 0.36. Thread offsets from Wilcom's thickness table, `--percent` like Wilcom's Auto Spacing. Spacings the element already sets are kept unless `--overwrite`. One history entry. Also: `validate lint` no longer reports the engine's half-stitch lock as a `stitch_short` run (`lint._half_stitch_lock`, reading `lib/stitch_plan/lock_stitch.py half_stitch` and `get_direction_and_length`).
+- Sources: Hatch help "Satin outlines" (very narrow columns need less density); Wilcom EmbroideryStudio help "Apply satin stitch with auto spacing" (narrow ~110–115 %, wide ~85–90 %, 4 mm at 0.4 mm) and "Satin auto-spacing" (thread offsets). Neither publishes its width table, so the bands are starting points.
+- How it was verified: tests/test_auto_spacing.py: the rule; dry run; standard columns stay unset; undo; explicit spacings kept; split satins; engine differential measuring the rail penetration pitch, first on hand-set 0.4/0.6 mm (known answers), then 0.4 → 0.45 (narrow) and 0.4 → 0.36 (wide). On the reference designs (docs/evidence/P4-1/, whole designs): small_lettering 31 narrow columns, 1527 → 1432 stitches, same trims and longest thread; wide_shape 2627 → 2706; the rest unchanged. Lint before/after: the same findings once the lock fix was in.
+- Lessons / gotchas for future agents: a half-stitch lock's step is half the last stitch, clamped to 0.5–1.5 mm, so a 0.5–0.6 mm last stitch makes four steps under 0.3 mm. Any change that shortens the last stitch of an element can make a "short run" appear. DST `longest_stitch_mm` moves when a long stitch is cut into pieces at other places; compare the engine plan for stitch length.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: yes. The bands are starting points; the narrow lettering of small_lettering is the case to sew.
