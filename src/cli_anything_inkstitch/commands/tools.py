@@ -639,6 +639,103 @@ def auto_run(ctx, project_path, ids_csv, trim, preserve_order, break_up,
     }, pre_process=None if keep_underpaths else _pre)
 
 
+@tools.command("guide-fill")
+@click.option("--project", "project_path", type=click.Path(), default=None)
+@click.option("--ids", "ids_csv", required=True, help="Fill element ids.")
+@click.option("--strategy", type=click.Choice(["parallel_offset", "copy", "buffer"]),
+              default="parallel_offset", show_default=True,
+              help="The engine's guided_fill_strategy: parallel_offset (rows offset from the "
+                   "guide, so they stay parallel round a bend), copy (every row a shifted copy "
+                   "of the guide: on a 140 deg arc the rows bunch up at the band's ends) or buffer.")
+@click.option("--overwrite", is_flag=True, help="Replace a guide line the fill already has.")
+@click.pass_context
+def guide_fill_cmd(ctx, project_path, ids_csv, strategy, overwrite):
+    """Make fills flow along their shape: guided fill with the centre line as guide (P4-6).
+
+    For each fill: its longest medial-axis branch (trace/rungs.py flow_guide)
+    becomes a guide line, the fill's fill_method becomes guided_fill, and the
+    engine's own Selection to guide line tool
+    (lib/extensions/selection_to_guide_line.py set_marker) marks the line. The
+    engine finds a fill's guide as a marked SIBLING in the same group
+    (lib/marker.py get_marker_elements, "./parent::svg:g/*"), and every fill
+    in that group would take it, so a fill that shares its group (or sits at
+    the top level) is first wrapped in a group of its own. One history entry.
+    """
+    from cli_anything_inkstitch.artifact.design_model import _uu_per_mm
+    from cli_anything_inkstitch.schema.cache import load_schema
+    from cli_anything_inkstitch.schema.validate import validate_param
+    from cli_anything_inkstitch.svg.attrs import qname
+    from cli_anything_inkstitch.trace.rungs import SUGGEST_RESOLUTION_PER_MM, flow_guide
+
+    ids = [s.strip() for s in ids_csv.split(",") if s.strip()]
+    st = load_schema()["stitch_types"]["guided_fill"]
+    method = validate_param(st, "fill_method", "guided_fill")
+    strat = validate_param(st, "guided_fill_strategy", strategy)
+    marker = "marker-start:url(#inkstitch-guide-line-marker"     # lib/marker.py has_marker
+    report = []
+
+    def pre(tree, _ids):
+        root = tree.getroot()
+        uu = _uu_per_mm(root)
+        by_id = {e.get("id"): e for e in root.iter() if e.get("id")}
+        guides = []
+        for fid in ids:
+            elem = by_id[fid]
+            if etree.QName(elem).localname != "path" or (elem.get("fill") or "") == "none" \
+                    or "fill:none" in (elem.get("style") or "").replace(" ", ""):
+                report.append({"id": fid, "skipped": "not a filled path"})
+                continue
+            parent = elem.getparent()
+            siblings = [c for c in parent if c is not elem and isinstance(c.tag, str)
+                        and etree.QName(c).localname in ("path", "rect", "circle", "ellipse",
+                                                         "polygon", "polyline", "use")]
+            old = [c for c in siblings if marker in (c.get("style") or "")]
+            if old and not overwrite:
+                report.append({"id": fid, "skipped": "has a guide line (pass --overwrite)"})
+                continue
+            pts = flow_guide(elem.get("d") or "", resolution=SUGGEST_RESOLUTION_PER_MM / uu,
+                             simplify=0.2 * uu)
+            if len(pts) < 2:
+                report.append({"id": fid, "skipped": "no centre line found"})
+                continue
+            for c in old:
+                parent.remove(c)
+            others = [c for c in siblings if c not in old]
+            if others or etree.QName(parent).localname != "g":
+                g = etree.Element(f"{{{SVG_NS}}}g")
+                gid, n = f"{fid}_flow", 1
+                while gid in by_id:
+                    n += 1
+                    gid = f"{fid}_flow{n}"
+                g.set("id", gid)
+                by_id[gid] = g
+                parent.insert(parent.index(elem), g)
+                g.append(elem)
+                parent = g
+            gid, n = f"{fid}_guide", 1
+            while gid in by_id:
+                n += 1
+                gid = f"{fid}_guide{n}"
+            guide = etree.Element(f"{{{SVG_NS}}}path")
+            guide.set("id", gid)
+            by_id[gid] = guide
+            guide.set("d", "M " + " L ".join(f"{x:.3f},{y:.3f}" for x, y in pts))
+            # same user space as the fill: the guide is read through its own transform
+            if elem.get("transform"):
+                guide.set("transform", elem.get("transform"))
+            guide.set("style", f"fill:none;stroke:#00a0e3;stroke-width:{0.13 * uu:.3f}")
+            parent.insert(parent.index(elem) + 1, guide)
+            elem.set(qname("fill_method"), method)
+            elem.set(qname("guided_fill_strategy"), strat)
+            guides.append(gid)
+            report.append({"id": fid, "guide": gid, "group": parent.get("id"), "points": len(pts)})
+        return guides, ({"prepared": len(guides)} if guides else {})
+
+    payload = run_tool_core(ctx, project_path, "selection_to_guide_line", ids, {}, pre_process=pre)
+    payload["fills"] = report
+    emit(ctx, payload)
+
+
 @tools.command("suggest-rungs")
 @click.option("--project", "project_path", type=click.Path(), default=None)
 @click.option("--ids", "ids_csv", required=True,

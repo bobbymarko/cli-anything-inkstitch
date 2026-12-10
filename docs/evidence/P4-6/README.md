@@ -1,4 +1,6 @@
-# P4-6 — stitch angle flow (part 1: slanted column ends)
+# P4-6 — stitch angle flow
+
+## Part 1: slanted column ends
 
 Ruky's decision (2026-12-10, from upstream #25's three options): for cap
 lettering, slanted column ends **follow the slant** — the stitches at a V's
@@ -39,3 +41,34 @@ style. `make_evidence.py FONT TEXT OUT.png` regenerates them.
 
 Tests: tests/test_end_style.py (known answer on a slanted bar, the V's free
 ends, engine differential).
+
+## Part 2: fills that follow the shape (`tools guide-fill`)
+
+The engine's guided fill lays rows along a guide line: a stroke marked with
+`marker-start:url(#inkstitch-guide-line-marker)` that is a sibling in the
+fill's group (lib/marker.py get_marker_elements). The command makes the
+guide from the fill's longest medial-axis branch (trace/rungs.py
+`flow_guide`), runs it on to the shape's ends, marks it with the engine's own
+Selection to guide line tool, and sets `fill_method` guided_fill. A fill
+that shares its group is wrapped in its own group first, since every fill in
+a group takes its guide.
+
+Measure: |angle| between each long stitch and the guide's local direction
+(median, p90). Known-answer control: auto fill at angle 0 on a straight band
+along x reads ~0 (tests/test_guide_fill.py).
+
+| shape | as is | guide-fill |
+|---|---|---|
+| wide_shape `wide_fill` (≈40° bend) | 78° / 86° | 1.6° / 17° |
+| 140° arc band, `parallel_offset` | 34° / 67° | 2.2° / 19° |
+| 140° arc band, `copy` | | 5.0° / 22° |
+
+`copy` shifts the guide sideways, so on a strong bend its rows bunch up at
+the band's ends (`arc_band_strategies.png`); `parallel_offset` is the
+default. The first guide stopped one half-width short of each end, and the
+engine ran its last segment on straight, across the band's ends (p90 54°);
+running the guide on to the ends fixed that.
+
+Pictures: `wide_shape_guide_fill.png` (whole design, engine plan incl.
+underlay), `arc_band_strategies.png` (no underlay: as is, copy,
+parallel_offset).

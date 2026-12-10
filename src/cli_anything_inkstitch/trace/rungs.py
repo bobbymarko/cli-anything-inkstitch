@@ -520,3 +520,80 @@ def pair_unpaired_rails(d: str, units_per_mm: float, **kw) -> tuple[str, int]:
     if not rungs:
         return d, 0
     return d.rstrip() + "".join(f" M {p[0]:.3f},{p[1]:.3f} L {q[0]:.3f},{q[1]:.3f}" for p, q in rungs), len(rungs)
+
+
+def flow_guide(d: str, *, resolution: float = 4.0, simplify: float = 0.5,
+               max_cells: int = 500) -> list:
+    """A guide line for guided fill (P4-6): the fill's longest medial-axis
+    branch, in document units, its taper into corners trimmed as in
+    suggest_rungs, simplified by `simplify` units, and each end run on to the
+    shape's end.
+
+    Guided fill lays its rows as copies of the guide (lib/stitches/guided_fill.py,
+    strategy "copy"), so rows parallel to the shape's own centre line make the
+    stitches flow along a curved band instead of crossing it at one angle.
+    Returns [] when the shape has no usable axis.
+    """
+    from shapely.geometry import LineString
+
+    rings = _flatten_subpaths(d)
+    if not rings:
+        return []
+    xs = [x for r in rings for x, _ in r]
+    ys = [y for r in rings for _, y in r]
+    extent = max(max(xs) - min(xs), max(ys) - min(ys))
+    # the skeleton is pure Python and costs ~cells^2: 2000 cells (suggest_rungs'
+    # cap) took 47 s on an 80 mm band; one centre line needs far fewer
+    res = resolution if extent * resolution <= max_cells else max_cells / extent
+    mask, (ox, oy) = _mask_from_rings(rings, res)
+    if not mask:
+        return []
+    skel = skeletonize(mask)
+    radii = distance_transform(mask)
+    branches = [b for b in merge_collinear_branches(extract_branches(skel, radii)) if len(b) >= 3]
+    if not branches:
+        return []
+
+    def arc(b):
+        return sum(math.dist(p, q) for p, q in zip(b, b[1:]))
+    br = max(branches, key=arc)
+    lo, hi = 0, len(br) - 1
+    rs = sorted(radii.get(q, 1.0) for q in br) or [1.0]
+    floor = TAPER_TRIM * rs[len(rs) // 2]
+    while lo < hi and radii.get(br[lo], 1.0) < floor:
+        lo += 1
+    while hi > lo and radii.get(br[hi], 1.0) < floor:
+        hi -= 1
+    seg = br[lo:hi + 1]
+    if len(seg) < 2:
+        return []
+    pts = [(x / res + ox, y / res + oy) for x, y in seg]
+    # the skeleton steps a mask cell at a time: simplify by at least 1.5 cells
+    raw = LineString(pts)
+    line = raw.simplify(max(simplify, 1.5 / res), preserve_topology=False)
+    pts = [tuple(map(float, p)) for p in line.coords]
+    # Unlike a rung, a guide must reach the shape's ends: the engine extends a
+    # short guide straight along its end segments, and on a bent band those
+    # straight rows cut across the band's ends (measured: p90 54 deg off the
+    # band on a 140 deg arc). Run each end on along its own direction by the
+    # local half-width it lost to the corner trim, plus one more.
+    for end in (0, -1):
+        q = br[lo] if end == 0 else br[hi]
+        reach = 2.0 * radii.get(q, 1.0) / res
+        # the end's direction over a stretch as long as the run-on, not its
+        # last step (a cell-sized jag would aim the run-on anywhere)
+        back = min(reach, raw.length / 3)
+        if end == 0:
+            b = pts[0]
+            a = raw.interpolate(back).coords[0]
+        else:
+            b = pts[-1]
+            a = raw.interpolate(raw.length - back).coords[0]
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        n = math.hypot(dx, dy) or 1.0
+        tip = (b[0] + dx / n * reach, b[1] + dy / n * reach)
+        if end == 0:
+            pts.insert(0, tip)
+        else:
+            pts.append(tip)
+    return pts
