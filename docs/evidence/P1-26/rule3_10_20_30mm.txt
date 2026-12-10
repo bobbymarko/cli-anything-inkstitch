@@ -1,0 +1,10 @@
+DejaVuSans-Bold.ttf F 10 TOTAL 0	DejaVuSans-Bold.ttf F 10 TOTAL 0
+DejaVuSans-Bold.ttf E 20 TOTAL 0	DejaVuSans-Bold.ttf E 20 TOTAL 0
+DejaVuSans-Bold.ttf F 20 TOTAL 0	DejaVuSans-Bold.ttf F 20 TOTAL 0
+DejaVuSans-Bold.ttf Q 20 TOTAL 44	DejaVuSans-Bold.ttf Q 20 TOTAL 0
+DejaVuSans-Bold.ttf F 30 TOTAL 0	DejaVuSans-Bold.ttf F 30 TOTAL 0
+DejaVuSans-Bold.ttf Q 30 TOTAL 0	DejaVuSans-Bold.ttf Q 30 TOTAL 0
+LiberationSans-Bold.ttf a 20 TOTAL 0	LiberationSans-Bold.ttf a 20 TOTAL 0
+LiberationSans-Bold.ttf 3 30 TOTAL 0	LiberationSans-Bold.ttf 3 30 TOTAL 0
+Inter-Bold.otf R 20 TOTAL 0	Inter-Bold.otf R 20 TOTAL 0
+Inter-Bold.otf R 30 TOTAL 0	Inter-Bold.otf R 30 TOTAL 0

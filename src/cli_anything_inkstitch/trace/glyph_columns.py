@@ -210,7 +210,8 @@ def _from_letter(lt, ok: bool, check: dict, char: str | None = None) -> PlannedL
 def plan_text(font_path: str | Path, text: str, height_mm: float, *,
               letter_spacing_pct: float | None = None,
               width_mm: float | None = None,
-              merge_joins: bool = False) -> list[PlannedLetter]:
+              merge_joins: bool = False,
+              search_junctions: bool = True) -> list[PlannedLetter]:
     """Plan `text` (one line) as satin columns, centred on (0, 0), mm, y up.
 
     height_mm is the font's capital height (the sCapHeight in its OS/2
@@ -220,6 +221,9 @@ def plan_text(font_path: str | Path, text: str, height_mm: float, *,
     piece, so the join is one stroke and not two columns stacked.
     width_mm (overrides letter_spacing_pct): spacing that makes the ink
     this wide.
+    search_junctions: a letter that fails as planned is re-planned with its
+    junctions cut other ways (_search_junctions, P1-26); False plans each
+    letter by the planner's own rule only.
     """
     ac, col = require_planner()
     font_path = with_cap_height(font_path)
@@ -233,7 +237,8 @@ def plan_text(font_path: str | Path, text: str, height_mm: float, *,
         if gaps < 1:
             raise UserError("--width-mm needs at least two characters; "
                             "a single letter's width comes from its height")
-        base = plan_text(font_path, text, height_mm, letter_spacing_pct=0.0)
+        base = plan_text(font_path, text, height_mm, letter_spacing_pct=0.0,
+                         search_junctions=search_junctions)
         xs = [p[0] for lt in base for c in lt.contours for p in c]
         letter_spacing_pct = (width_mm - (max(xs) - min(xs))) / gaps / height_mm * 100
     # Layout as the planner's columns.word_columns (advance widths plus spacing, the
@@ -288,19 +293,145 @@ def plan_text(font_path: str | Path, text: str, height_mm: float, *,
         nbox = (allp[:, 0].min(), allp[:, 1].min(), allp[:, 0].max(), allp[:, 1].max())
         shift = (x + dx, dy)
         try:
-            strokes = letter_strokes(native, height_mm, overlap_feet=True)
-            strokes = col.tuck_order(strokes, native, nbox)
-            cols = col.letter_columns(strokes, native, nbox, spacing,
-                                      col.RING_OVERLAP_MM, col.BUTT_OVERLAP_MM, tuck=True)
-            lt = col.Letter(sh.char, [ac.trim_tips(c) for c in cols], native, nbox,
-                            strokes, butt_overlap=col.BUTT_OVERLAP_MM)
-            check = ac.flat_check(lt)
+            options: list = []
+            lt, check = _plan_glyph(native, nbox, sh.char, height_mm, spacing, ac, col, options_out=options)
         except Exception as exc:  # noqa: BLE001 - one unplannable glyph falls back alone
             out.append(PlannedLetter(sh.char, [], [[tuple(map(float, p)) for p in c] for c in sh.outline],
                                      False, {}, f"no column plan ({type(exc).__name__}: {str(exc)[:80]})"))
             continue
-        out.append(_shifted(flag_stacked(_from_letter(lt, bool(check["ok"]), check)), shift))
+        planned = flag_stacked(_from_letter(lt, bool(check["ok"]), check))
+        if search_junctions and not planned.ok and options:
+            planned = _search_junctions(native, nbox, sh.char, height_mm, spacing, ac, col, options) or planned
+        out.append(_shifted(planned, shift))
     return out
+
+
+def _plan_glyph(native, nbox, char, height_mm, spacing, ac, col, choices=None, options_out=None):
+    """One glyph's columns and flat check, in its own font frame (plan_text's steps per letter,
+    mirroring art_columns.text_columns: letter_strokes -> tuck_order -> letter_columns (flat,
+    tucked) -> trim_tips -> flat_check). choices: junction cuts other than the planner's own rule
+    (autostrokes.letter_strokes)."""
+    from cli_anything_inkstitch.planner.autostrokes import letter_strokes
+
+    strokes = letter_strokes(native, height_mm, overlap_feet=True, choices=choices, options_out=options_out)
+    strokes = col.tuck_order(strokes, native, nbox)
+    cols = col.letter_columns(strokes, native, nbox, spacing,
+                              col.RING_OVERLAP_MM, col.BUTT_OVERLAP_MM, tuck=True)
+    lt = col.Letter(char, [ac.trim_tips(c) for c in cols], native, nbox,
+                    strokes, butt_overlap=col.BUTT_OVERLAP_MM)
+    return lt, ac.flat_check(lt)
+
+
+# Junction search (P1-26). The planner cuts a letter at each medial-axis junction by one rule: the
+# straightest pair of branches runs on through, the rest butt against it. Where that rule picks the
+# wrong pair (a "B"'s upper bowl run on down into the lower one, a "Q" tail along its ring), the
+# columns stack and the letter fails. For a letter that fails, every other way to cut each junction
+# is tried: another pair through, or none (a corner). The plan kept is the passing one whose columns
+# overlap least, judged by the same checks (flat_check and flag_stacked, thresholds unchanged). A
+# letter that passes as planned is never searched, so its plan is unchanged.
+SEARCH_MAX_PLANS = 160     # at most this many re-plans per letter (one plan is ~10-60 ms at 6 mm)
+# The checks alone are not enough to trust a searched plan: by them, 61 of the 84 failing survey
+# letters "passed" after the search, but looked at, many were plainly wrong (a Q tail laid along its
+# ring and out the other side, which the stacked detector reads as a crossing; thin serif letters
+# planned with whole arms left bare). So a searched plan must also be as good as a typical letter
+# that passes as planned: each measure at or under the 90th percentile of the 1,135 passing survey
+# plans (docs/evidence/P1-26/README.md, gate.py). Measured on those plans: bare share of the whole
+# glyph p90 13.45 %; widest overlap of two columns, in squares of their widths, p90 0.49; worst rung
+# lean from square to its column's centreline, p90 36.35 deg; widest rung against its column's
+# median width, p90 1.81 (added after an Inter Bold "R" passed the first three with one rung
+# stretched from the stem across the waist to the bowl: 3.61); and a column must not lie on itself:
+# no two non-neighbouring rungs cross (p90 0), and the area its own quads overlap, in squares of its
+# width, p90 0.091 (both added after a re-cut Liberation Sans Bold "a" at 20 mm, whose bowl closed
+# back across its stem, passed the rest and sewed 90 top-layer crossings where it had 0).
+SEARCH_BARE_PCT = 13.45
+SEARCH_OVERLAP_SQUARES = 0.49
+SEARCH_TILT_DEG = 36.35
+SEARCH_WIDTH_RATIO = 1.81
+SEARCH_SELF_CROSSED = 0
+SEARCH_SELF_OVERLAP_SQUARES = 0.091
+
+
+def plan_quality(planned: PlannedLetter) -> dict:
+    """The search gate's measures (see SEARCH_BARE_PCT): bare % of the whole glyph, the widest
+    overlap between two columns in squares of their median widths, the worst rung lean (deg), the
+    widest rung against its column's median width, and how much a column lies on itself (non-
+    neighbouring rungs that cross; area its quads overlap, in squares of its width)."""
+    import statistics
+
+    from shapely.geometry import LineString, Polygon
+    from shapely.ops import unary_union
+
+    polys = sorted([Polygon(c).buffer(0) for c in planned.contours if len(c) >= 3], key=lambda p: -p.area)
+    g = None
+    for p in polys:
+        g = p if g is None else (g.difference(p) if g.contains(p.representative_point()) else g.union(p))
+    shapes = [column_shape(c) for c in planned.columns]
+    union = unary_union(shapes) if shapes else Polygon()
+    bare = g.difference(union).area / g.area * 100 if g is not None and g.area > 0 else 100.0
+    ws = [statistics.median(c.widths()) for c in planned.columns]
+    squares = 0.0
+    for i in range(len(shapes)):
+        for j in range(i + 1, len(shapes)):
+            squares = max(squares, shapes[i].intersection(shapes[j]).area / max(ws[i] * ws[j], 1e-6))
+    tilt = max([_max_tilt_deg(list(zip(c.left, c.right))) for c in planned.columns] or [0.0])
+    stretch = max([max(c.widths()) / max(w, 1e-6) for c, w in zip(planned.columns, ws)] or [1.0])
+    self_crossed, self_sq = 0, 0.0
+    for c, w, shape in zip(planned.columns, ws, shapes):
+        rungs = [LineString(p) for p in zip(c.left, c.right)]
+        self_crossed = max(self_crossed, sum(1 for i in range(len(rungs)) for j in range(i + 2, len(rungs))
+                                             if rungs[i].length and rungs[j].length and rungs[i].crosses(rungs[j])))
+        pairs = list(zip(c.left, c.right))
+        total = 0.0
+        for (a0, b0), (a1, b1) in zip(pairs, pairs[1:]):
+            q = Polygon([a0, a1, b1, b0])
+            total += (q if q.is_valid else q.buffer(0)).area
+        self_sq = max(self_sq, (total - shape.area) / max(w * w, 1e-6))
+    return {"bare_pct": round(bare, 2), "overlap_squares": round(squares, 2), "tilt_deg": round(tilt, 1),
+            "width_ratio": round(stretch, 2), "self_crossed": self_crossed,
+            "self_overlap_squares": round(self_sq, 3)}
+
+
+def _search_gate(q: dict) -> bool:
+    return (q["bare_pct"] <= SEARCH_BARE_PCT and q["overlap_squares"] <= SEARCH_OVERLAP_SQUARES
+            and q["tilt_deg"] <= SEARCH_TILT_DEG and q["width_ratio"] <= SEARCH_WIDTH_RATIO
+            and q["self_crossed"] <= SEARCH_SELF_CROSSED
+            and q["self_overlap_squares"] <= SEARCH_SELF_OVERLAP_SQUARES)
+
+
+def _junction_options(n_ends: int) -> list[tuple]:
+    pairs = [("pair", a, b) for a in range(n_ends) for b in range(a + 1, n_ends)]
+    return pairs + ([("none",)] if n_ends >= 2 else [])
+
+
+def _search_junctions(native, nbox, char, height_mm, spacing, ac, col, options) -> PlannedLetter | None:
+    import itertools
+
+    keys = [(pi, jo) for pi, jo, _n in options]
+    opts = {(pi, jo): _junction_options(n) for pi, jo, n in options}
+    # one junction changed at a time, then two
+    trials: list[dict] = [{k: o} for k in keys for o in opts[k]]
+    trials += [{k1: o1, k2: o2} for k1, k2 in itertools.combinations(keys, 2)
+               for o1 in opts[k1] for o2 in opts[k2]]
+    best = None
+    for choices in trials[:SEARCH_MAX_PLANS]:
+        try:
+            lt, check = _plan_glyph(native, nbox, char, height_mm, spacing, ac, col, choices=choices)
+        except Exception:  # noqa: BLE001 - a cut the planner can't carry through is no candidate
+            continue
+        if not check["ok"]:
+            continue
+        planned = flag_stacked(_from_letter(lt, True, check))
+        if not planned.ok:
+            continue
+        q = plan_quality(planned)
+        if not _search_gate(q):
+            continue
+        planned.check["search_quality"] = q
+        score = check["overlap_mm2"]
+        if best is None or score < best[0] - 1e-9:
+            planned.check["junction_choices"] = {f"{k[0]}:{k[1]}": list(v) for k, v in choices.items()}
+            best = (score, planned)
+    return None if best is None else best[1]
 
 
 def _shifted(lt: PlannedLetter, shift) -> PlannedLetter:

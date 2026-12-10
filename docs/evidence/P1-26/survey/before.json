@@ -1,0 +1,12402 @@
+[
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "A",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "B",
+"ok": false,
+"stacked": 0.406,
+"err": "column 3 lies 41% on top of column 2 (1.61 mm2): sewn, the two cross",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "C",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "D",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "E",
+"ok": true,
+"stacked": 0.182,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "F",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "G",
+"ok": false,
+"stacked": 0.734,
+"err": "column 2 lies 73% on top of column 1 (0.75 mm2): sewn, the two cross",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "H",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "I",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "J",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "K",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "L",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "M",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "N",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "O",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "P",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "Q",
+"ok": false,
+"stacked": 0.76,
+"err": "column 0 lies 76% on top of column 1 (4.29 mm2): sewn, the two cross",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "R",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "S",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "T",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "U",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "V",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "W",
+"ok": true,
+"stacked": 0.181,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "X",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "Y",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "Z",
+"ok": true,
+"stacked": 0.152,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "a",
+"ok": true,
+"stacked": 0.112,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "b",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "c",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "d",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "e",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "f",
+"ok": true,
+"stacked": 0.271,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "g",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "h",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "i",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "j",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "k",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "l",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "m",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "n",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "o",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "p",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "q",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "r",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "s",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "t",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "u",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "v",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "w",
+"ok": true,
+"stacked": 0.142,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "x",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "y",
+"ok": true,
+"stacked": 0.149,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "z",
+"ok": true,
+"stacked": 0.156,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "0",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "1",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "2",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "3",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "4",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "5",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "6",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "7",
+"ok": true,
+"stacked": 0.116,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "8",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 6.0,
+"ch": "9",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "A",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "B",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "C",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "D",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "E",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "F",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "G",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "H",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "I",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "J",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "K",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "L",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "M",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "N",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "O",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "P",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "Q",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "R",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "S",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "T",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "U",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "V",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "W",
+"ok": true,
+"stacked": 0.178,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "X",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "Y",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "Z",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "a",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "b",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "c",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "d",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "e",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "f",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "g",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "h",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "i",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "j",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "k",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "l",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "m",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "n",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "o",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "p",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "q",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "r",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "s",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "t",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "u",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "v",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "w",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "x",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "y",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "z",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "0",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "1",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "2",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "3",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "4",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "5",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "6",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "7",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "8",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "DejaVuSans-Bold.ttf",
+"h": 4.0,
+"ch": "9",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "A",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "B",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "C",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "D",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "E",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 7
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "F",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "G",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "H",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 7
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "I",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "J",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "K",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "L",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "M",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "N",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "O",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "P",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "Q",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "R",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "S",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "T",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "U",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "V",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "W",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "X",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 7
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "Y",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "Z",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "a",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "b",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "c",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "d",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "e",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "f",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "g",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "h",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "i",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "j",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "k",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 7
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "l",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "m",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "n",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "o",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "p",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "q",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "r",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "s",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "t",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "u",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "v",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "w",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "x",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 7
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "y",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "z",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "0",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "1",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "2",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "3",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "4",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "5",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "6",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "7",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "8",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 6.0,
+"ch": "9",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "A",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "B",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "C",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "D",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "E",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 7
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "F",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "G",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "H",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 7
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "I",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "J",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "K",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "L",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "M",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "N",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "O",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "P",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "Q",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "R",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "S",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "T",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "U",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "V",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "W",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "X",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 7
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "Y",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "Z",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "a",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "b",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "c",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "d",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "e",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "f",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "g",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "h",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "i",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "j",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "k",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 7
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "l",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "m",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 7
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "n",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "o",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "p",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "q",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "r",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "s",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "t",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "u",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "v",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "w",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "x",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 7
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "y",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "z",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "0",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "1",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "2",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "3",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "4",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "5",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "6",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "7",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "8",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "DejaVuSerif.ttf",
+"h": 4.0,
+"ch": "9",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "A",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "B",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "C",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "D",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "E",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "F",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "G",
+"ok": false,
+"stacked": 0.402,
+"err": "column 0 lies 40% on top of column 1 (0.79 mm2): sewn, the two cross",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "H",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "I",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "J",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "K",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "L",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "M",
+"ok": true,
+"stacked": 0.128,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "N",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "O",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "P",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "Q",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "R",
+"ok": false,
+"stacked": 0.45,
+"err": "column 1 lies 45% on top of column 2 (1.16 mm2): sewn, the two cross",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "S",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "T",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "U",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "V",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "W",
+"ok": true,
+"stacked": 0.129,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "X",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "Y",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "Z",
+"ok": true,
+"stacked": 0.137,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "a",
+"ok": true,
+"stacked": 0.097,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "b",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "c",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "d",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "e",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "f",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "g",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "h",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "i",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "j",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "k",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "l",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "m",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "n",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "o",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "p",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "q",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "r",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "s",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "t",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "u",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "v",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "w",
+"ok": true,
+"stacked": 0.169,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "x",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "y",
+"ok": true,
+"stacked": 0.133,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "z",
+"ok": true,
+"stacked": 0.169,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "0",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "1",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "2",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "3",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "4",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "5",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "6",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "7",
+"ok": true,
+"stacked": 0.12,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "8",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 6.0,
+"ch": "9",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "A",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "B",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "C",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "D",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "E",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "F",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "G",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "H",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "I",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "J",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "K",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "L",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "M",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "N",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "O",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "P",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "Q",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "R",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "S",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "T",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "U",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "V",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "W",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "X",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "Y",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "Z",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "a",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "b",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "c",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "d",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "e",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "f",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "g",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "h",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "i",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "j",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "k",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "l",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "m",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "n",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "o",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "p",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "q",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "r",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "s",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "t",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "u",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "v",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "w",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "x",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "y",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "z",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "0",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "1",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "2",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "3",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "4",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "5",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "6",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "7",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "8",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Bold.otf",
+"h": 4.0,
+"ch": "9",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "A",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "B",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "C",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "D",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "E",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "F",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "G",
+"ok": true,
+"stacked": 0.272,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "H",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "I",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "J",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "K",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "L",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "M",
+"ok": true,
+"stacked": 0.127,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "N",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "O",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "P",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "Q",
+"ok": false,
+"stacked": 0.587,
+"err": "column 0 lies 59% on top of column 1 (4.28 mm2): sewn, the two cross",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "R",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "S",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "T",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "U",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "V",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "W",
+"ok": true,
+"stacked": 0.099,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "X",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "Y",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "Z",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "a",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "b",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "c",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "d",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "e",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "f",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "g",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "h",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "i",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "j",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "k",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "l",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "m",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "n",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "o",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "p",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "q",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "r",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "s",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "t",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "u",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "v",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "w",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "x",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "y",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "z",
+"ok": true,
+"stacked": 0.175,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "0",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "1",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "2",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "3",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "4",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "5",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "6",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "7",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "8",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 6.0,
+"ch": "9",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "A",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "B",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "C",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "D",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "E",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "F",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "G",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "H",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "I",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "J",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "K",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "L",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "M",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "N",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "O",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "P",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "Q",
+"ok": false,
+"stacked": 0.513,
+"err": "column 0 lies 51% on top of column 1 (1.46 mm2): sewn, the two cross",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "R",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "S",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "T",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "U",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "V",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "W",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "X",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "Y",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "Z",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "a",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "b",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "c",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "d",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "e",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "f",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "g",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "h",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "i",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "j",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "k",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "l",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "m",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "n",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "o",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "p",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "q",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "r",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "s",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "t",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "u",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "v",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "w",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "x",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "y",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "z",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "0",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "1",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "2",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "3",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "4",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "5",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "6",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "7",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "8",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSans-Bold.ttf",
+"h": 4.0,
+"ch": "9",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "A",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "B",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "C",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "D",
+"ok": false,
+"stacked": 0.568,
+"err": "column 0 lies 57% on top of column 1 (0.85 mm2): sewn, the two cross",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "E",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 7
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "F",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 7
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "G",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "H",
+"ok": false,
+"stacked": 0.385,
+"err": "column 4 lies 38% on top of column 5 (1.22 mm2): sewn, the two cross",
+"fails": [],
+"ncols": 9
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "I",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "J",
+"ok": false,
+"stacked": 0.381,
+"err": "column 1 lies 38% on top of column 0 (1.19 mm2): sewn, the two cross",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "K",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 9
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "L",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "M",
+"ok": false,
+"stacked": 0.638,
+"err": "column 4 lies 64% on top of column 5 (1.02 mm2): sewn, the two cross",
+"fails": [],
+"ncols": 8
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "N",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "O",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "P",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "Q",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "R",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "S",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "T",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "U",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "V",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "W",
+"ok": true,
+"stacked": 0.116,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "X",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 7
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "Y",
+"ok": false,
+"stacked": 0.55,
+"err": "column 0 lies 55% on top of column 3 (3.0 mm2): sewn, the two cross",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "Z",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "a",
+"ok": true,
+"stacked": 0.303,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "b",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "c",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "d",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "e",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "f",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "g",
+"ok": false,
+"stacked": 0.314,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "h",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "i",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "j",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "k",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "l",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "m",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 10
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "n",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "o",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "p",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "q",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "r",
+"ok": false,
+"stacked": 0.39,
+"err": "column 3 lies 39% on top of column 1 (0.5 mm2): sewn, the two cross",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "s",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "t",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "u",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "v",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "w",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "x",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "y",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "z",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "0",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "1",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "2",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "3",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "4",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "5",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "6",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "7",
+"ok": true,
+"stacked": 0.132,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "8",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "C059-Bold.otf",
+"h": 6.0,
+"ch": "9",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "A",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "B",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "C",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "D",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "E",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 7
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "F",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "G",
+"ok": false,
+"stacked": 0.889,
+"err": "column 0 lies 89% on top of column 2 (0.93 mm2): sewn, the two cross",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "H",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 8
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "I",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "J",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "K",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 8
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "L",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "M",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "N",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "O",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "P",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "Q",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "R",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "S",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "T",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "U",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "V",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "W",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "X",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 7
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "Y",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "Z",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "a",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "b",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "c",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "d",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "e",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "f",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "g",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "h",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "i",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "j",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "k",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "l",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "m",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 10
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "n",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "o",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "p",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "q",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "r",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "s",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "t",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "u",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "v",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "w",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "x",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "y",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "z",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "0",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "1",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "2",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "3",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "4",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "5",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "6",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "7",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "8",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "C059-Bold.otf",
+"h": 4.0,
+"ch": "9",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "A",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "B",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "C",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "D",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "E",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "F",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "G",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "H",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 7
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "I",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "J",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "K",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "L",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "M",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "N",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "O",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "P",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "Q",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "R",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "S",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "T",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "U",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "V",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "W",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 7
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "X",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 7
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "Y",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "Z",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "a",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "b",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "c",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "d",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "e",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "f",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "g",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "h",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "i",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "j",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "k",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "l",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "m",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 7
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "n",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "o",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "p",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "q",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "r",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "s",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "t",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "u",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "v",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "w",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "x",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 7
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "y",
+"ok": false,
+"stacked": 0.977,
+"err": "column 3 lies 98% on top of column 1 (1.81 mm2): sewn, the two cross",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "z",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "0",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "1",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "2",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "3",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "4",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "5",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "6",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "7",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "8",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 6.0,
+"ch": "9",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "A",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "B",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "C",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "D",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "E",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "F",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "G",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "H",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 7
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "I",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "J",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "K",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "L",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "M",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "N",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "O",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "P",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "Q",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "R",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "S",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "T",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "U",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "V",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "W",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 7
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "X",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 7
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "Y",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "Z",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "a",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "b",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "c",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "d",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "e",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "f",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "g",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "h",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "i",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "j",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "k",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "l",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "m",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 7
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "n",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "o",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "p",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "q",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "r",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "s",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "t",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "u",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "v",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "w",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "x",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 7
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "y",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "z",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "0",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "1",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "2",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "3",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "4",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "5",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "6",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "7",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "8",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Caladea-Regular.ttf",
+"h": 4.0,
+"ch": "9",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "A",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "B",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "C",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "D",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "E",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "F",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "G",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "H",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "I",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "J",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "K",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "L",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "M",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "N",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "O",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "P",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "Q",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "R",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "S",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "T",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "U",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "V",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "W",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "X",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "Y",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "Z",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "a",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "b",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "c",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "d",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "e",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "f",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "g",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "h",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "i",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "j",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "k",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "l",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "m",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "n",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "o",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "p",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "q",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "r",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "s",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "t",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "u",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "v",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "w",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "x",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "y",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "z",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "0",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "1",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "2",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "3",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "4",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "5",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "6",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "7",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "8",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 6.0,
+"ch": "9",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "A",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "B",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "C",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "D",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "E",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "F",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "G",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "H",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "I",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "J",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "K",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "L",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "M",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "N",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "O",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "P",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "Q",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "R",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "S",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "T",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "U",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "V",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "W",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "X",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "Y",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "Z",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "a",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "b",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "c",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "d",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "e",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "f",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "g",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "h",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "i",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "j",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "k",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "l",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "m",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "n",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "o",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "p",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "q",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "r",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "s",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "t",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "u",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "v",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "w",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "x",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "y",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "z",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "0",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "1",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "2",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "3",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "4",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "5",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "6",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "7",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "8",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "FreeSans.ttf",
+"h": 4.0,
+"ch": "9",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "A",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "B",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "C",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "D",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "E",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "F",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "G",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "H",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "I",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "J",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "K",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "L",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "M",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "N",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "O",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "P",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "Q",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "R",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "S",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "T",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "U",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "V",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "W",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "X",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "Y",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "Z",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "a",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "b",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "c",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "d",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "e",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "f",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "g",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "h",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "i",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "j",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "k",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "l",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "m",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "n",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "o",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "p",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "q",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "r",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "s",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "t",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "u",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "v",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "w",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "x",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "y",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "z",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "0",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "1",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "2",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "3",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "4",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "5",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "6",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "7",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "8",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 6.0,
+"ch": "9",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "A",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "B",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "C",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "D",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "E",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "F",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "G",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "H",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "I",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "J",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "K",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "L",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "M",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "N",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "O",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "P",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "Q",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "R",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "S",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "T",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "U",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "V",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "W",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "X",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "Y",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "Z",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "a",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "b",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "c",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "d",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "e",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "f",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "g",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "h",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "i",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "j",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "k",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "l",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "m",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "n",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "o",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "p",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "q",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "r",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "s",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "t",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "u",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "v",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "w",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "x",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "y",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "z",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "0",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "1",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "2",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "3",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "4",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "5",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "6",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "7",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "8",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "Inter-Regular.otf",
+"h": 4.0,
+"ch": "9",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "A",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "B",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "C",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "D",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "E",
+"ok": false,
+"stacked": 0.873,
+"err": "column 7 lies 87% on top of column 5 (0.64 mm2): sewn, the two cross",
+"fails": [],
+"ncols": 8
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "F",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 7
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "G",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "H",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 8
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "I",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "J",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "K",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 8
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "L",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "M",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "N",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "O",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "P",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "Q",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "R",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "S",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "T",
+"ok": false,
+"stacked": 0.927,
+"err": "column 2 lies 93% on top of column 4 (0.86 mm2): sewn, the two cross",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "U",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "V",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "W",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "X",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 7
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "Y",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "Z",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "a",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "b",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "c",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "d",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "e",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "f",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "g",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "h",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "i",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "j",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "k",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 7
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "l",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "m",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 8
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "n",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "o",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "p",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "q",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "r",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "s",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "t",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "u",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "v",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "w",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "x",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "y",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "z",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "0",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "1",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "2",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "3",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "4",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "5",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "6",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "7",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "8",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 6.0,
+"ch": "9",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "A",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "B",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "C",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "D",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "E",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 8
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "F",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 7
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "G",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "H",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 9
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "I",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "J",
+"ok": false,
+"stacked": 0.445,
+"err": "column 2 lies 44% on top of column 1 (0.52 mm2): sewn, the two cross",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "K",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "L",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "M",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 7
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "N",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "O",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "P",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "Q",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "R",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "S",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "T",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "U",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "V",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "W",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "X",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 7
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "Y",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "Z",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "a",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "b",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "c",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "d",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "e",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "f",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "g",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "h",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "i",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "j",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "k",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 7
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "l",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "m",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 9
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "n",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "o",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "p",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "q",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "r",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "s",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "t",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "u",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "v",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "w",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "x",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "y",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 6
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "z",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 5
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "0",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "1",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "2",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "3",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "4",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "5",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "6",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "7",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "8",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "LiberationSerif-Regular.ttf",
+"h": 4.0,
+"ch": "9",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "A",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "B",
+"ok": true,
+"stacked": 0.31,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "C",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "D",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "E",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "F",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "G",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "H",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "I",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "J",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "K",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "L",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "M",
+"ok": true,
+"stacked": 0.113,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "N",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "O",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "P",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "Q",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "R",
+"ok": true,
+"stacked": 0.346,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "S",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "T",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "U",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "V",
+"ok": true,
+"stacked": 0.115,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "W",
+"ok": true,
+"stacked": 0.164,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "X",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "Y",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "Z",
+"ok": true,
+"stacked": 0.127,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "a",
+"ok": true,
+"stacked": 0.12,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "b",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "c",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "d",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "e",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "f",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "g",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "h",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "i",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "j",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "k",
+"ok": true,
+"stacked": 0.195,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "l",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "m",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "n",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "o",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "p",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "q",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "r",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "s",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "t",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "u",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "v",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "w",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "x",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "y",
+"ok": true,
+"stacked": 0.116,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "z",
+"ok": true,
+"stacked": 0.17,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "0",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "1",
+"ok": false,
+"stacked": 0.841,
+"err": "column 0 lies 84% on top of column 1 (1.18 mm2): sewn, the two cross",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "2",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "3",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "4",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "5",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "6",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "7",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "8",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 6.0,
+"ch": "9",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "A",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "B",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "C",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "D",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "E",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "F",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "G",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "H",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "I",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "J",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "K",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "L",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "M",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "N",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "O",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "P",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "Q",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "R",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "S",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "T",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "U",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "V",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "W",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "X",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "Y",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "Z",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "a",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "b",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "c",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "d",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "e",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "f",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "g",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "h",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "i",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "j",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "k",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "l",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "m",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "n",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "o",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "p",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "q",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "r",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "s",
+"ok": false,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "t",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "u",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "v",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "w",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 4
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "x",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "y",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "z",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "0",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "1",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "2",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "3",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "4",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "5",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "6",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "7",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 2
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "8",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 3
+},
+{
+"font": "NimbusSans-Bold.otf",
+"h": 4.0,
+"ch": "9",
+"ok": true,
+"stacked": null,
+"err": "",
+"fails": [],
+"ncols": 1
+}
+]

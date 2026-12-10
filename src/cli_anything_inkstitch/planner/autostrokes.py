@@ -1153,7 +1153,8 @@ def islands(contours: list[np.ndarray]) -> list[list[np.ndarray]]:
 
 
 def letter_strokes(contours: list[np.ndarray], cap_mm: float, overlap_feet: bool = False,
-                   junctions_out: list | None = None) -> list[Stroke]:
+                   junctions_out: list | None = None, choices: dict | None = None,
+                   options_out: list | None = None) -> list[Stroke]:
     """Proposed strokes for one letter (contours in mm, y up), in sewing order, in the letter's ink
     box (u, v from 0 to 1). Each separate piece of the letter (an i's dot) gets its own strokes.
     overlap_feet (flat work): legs meeting in a V at the letter's edge both run on to it and overlap at
@@ -1162,7 +1163,14 @@ def letter_strokes(contours: list[np.ndarray], cap_mm: float, overlap_feet: bool
     junctions_out (optional): a list the per-piece junction classification is appended to, each entry
     {"concavities": [(x, y), ...], "junctions": [{pos, radius, type, n_ends, ...}, ...]} in the input
     contours' mm frame. This carries the medial-axis junction reading forward so a later stage need
-    not re-derive it; None (the default) collects nothing and changes nothing."""
+    not re-derive it; None (the default) collects nothing and changes nothing.
+
+    choices / options_out (junction search, P1-26): options_out, if given, collects one entry per
+    junction, (piece, junction ordinal, number of ends), in the order the junctions are resolved.
+    choices maps (piece, junction ordinal) to how that junction is cut instead of the default rule:
+    ("pair", a, b) runs ends a and b (indices into that junction's ends) on through as one stroke
+    and butts the rest against it; ("none",) runs no pair through (a corner). None (the default)
+    changes nothing."""
     # The thresholds here (how far a tip may veer, a mitre's reach, a stub's length) are in mm, tuned
     # on strokes at least PLAN_MIN_STROKE_MM wide (bold letters about 20 mm tall). Thinner ones (small
     # lettering) are planned scaled up to that width: the strokes come back in u, v of the box, which
@@ -1176,10 +1184,13 @@ def letter_strokes(contours: list[np.ndarray], cap_mm: float, overlap_feet: bool
     allp = np.vstack(contours)
     box = (allp[:, 0].min(), allp[:, 1].min(), allp[:, 0].max(), allp[:, 1].max())
     strokes = []
-    for piece in islands(contours):
+    for pi, piece in enumerate(islands(contours)):
         jout = [] if junctions_out is not None else None
         try:
-            got = _piece_strokes(piece, cap_mm, box, overlap_feet, jout)
+            got = _piece_strokes(piece, cap_mm, box, overlap_feet, jout,
+                                 choices={k[1]: v for k, v in (choices or {}).items() if k[0] == pi},
+                                 options_out=None if options_out is None else
+                                 (lambda jo, n, _pi=pi: options_out.append((_pi, jo, n))))
         except (ValueError, IndexError, KeyError):
             got = []
         strokes += got or _blob_stroke(piece, box)
@@ -1224,7 +1235,7 @@ def _blob_stroke(contours: list[np.ndarray], box) -> list[Stroke]:
 
 
 def _piece_strokes(contours: list[np.ndarray], cap_mm: float, box, overlap_feet: bool = False,
-                   jout: list | None = None) -> list[Stroke]:
+                   jout: list | None = None, choices: dict | None = None, options_out=None) -> list[Stroke]:
     """Strokes for one connected piece, in `box`'s u, v units, not yet in sewing order.
 
     jout (optional): a list the piece's junction classification is appended to as
@@ -1283,13 +1294,19 @@ def _piece_strokes(contours: list[np.ndarray], cap_mm: float, box, overlap_feet:
     dropped: set[int] = set()     # stub pieces into a V's foot, covered by both legs
     stub_links = _stub_links(pieces)
     jrecs: list[dict] = []        # the junction classification, carried forward (see letter_strokes)
-    for j, es in ends.items():
+    for jo, (j, es) in enumerate(ends.items()):
         dirs = {e: pieces[e[0]].direction_from(e[1]) for e in es}
+        if options_out is not None:
+            options_out(jo, len(es))
+        choice = (choices or {}).get(jo)
+        if choice is not None and choice[0] == "pair" and max(choice[1:]) < len(es) \
+                and es[choice[1]][0] == es[choice[2]][0] and len(es) > 2:
+            choice = None                 # a loop's two ends: only where the default would allow it
         # A V's foot at a junction (two legs, and a short stub on down into a flat foot): both legs
         # run on to the outline, each cut along it, overlapping at the tip; the stub is dropped.
         legs = [e for e in es if _length(pieces[e[0]].pts, range(len(pieces[e[0]].pts)))
                 > V_FOOT_LEG * pieces[e[0]].half_width()]
-        if overlap_feet and len(legs) == 2 and len(es) >= 3 and legs[0][0] != legs[1][0]:
+        if choice is None and overlap_feet and len(legs) == 2 and len(es) >= 3 and legs[0][0] != legs[1][0]:
             d0 = _far_dir(pieces[legs[0][0]], legs[0][1], V_FOOT_LEG)
             d1 = _far_dir(pieces[legs[1][0]], legs[1][1], V_FOOT_LEG)
             if _v_foot(v[j], d0, d1, float(np.median([pieces[e[0]].half_width() for e in legs])), boundary):
@@ -1302,19 +1319,25 @@ def _piece_strokes(contours: list[np.ndarray], cap_mm: float, box, overlap_feet:
         # Branches whose outline between them runs on smoothly are one stroke; a sharp inside corner
         # between two branches separates them (a dancer: left arm round her head into the raised arm,
         # leg round into the right arm, the two meeting between the corners under the arms).
-        smooth = _smooth_pairs(es, dirs, v[j], float(radius[j]), corners,
-                               {e: _near_end(pieces[e[0]], e[1], SECTOR_REACH * 2) for e in es},
-                               others=[v[k] for k in ends if k != j])
+        if choice is not None:
+            smooth = []
+            if choice[0] == "pair" and max(choice[1:]) < len(es):
+                a_, b_ = es[choice[1]], es[choice[2]]
+                links[a_], links[b_] = b_, a_
+        else:
+            smooth = _smooth_pairs(es, dirs, v[j], float(radius[j]), corners,
+                                   {e: _near_end(pieces[e[0]], e[1], SECTOR_REACH * 2) for e in es},
+                                   others=[v[k] for k in ends if k != j])
         if smooth:
             smooth_at.append((np.array(v[j]), float(radius[j])))
             for a_, b_ in smooth:
                 links[a_], links[b_] = b_, a_
         # Otherwise one pair runs on through, the straightest; every other end butts against it (an
         # X's second diagonal is two strokes, so the crossing is covered once).
-        best = None if smooth else min(((a, b) for ai, a in enumerate(es) for b in es[ai + 1:]
+        best = None if (smooth or choice is not None) else min(((a, b) for ai, a in enumerate(es) for b in es[ai + 1:]
                                         if a[0] != b[0] or len(es) == 2),
                                        key=lambda ab: _turn(dirs[ab[0]], dirs[ab[1]]), default=None)
-        forced = None if smooth else next(((a, b) for a, b in stub_links if a in es and b in es), None)
+        forced = None if (smooth or choice is not None) else next(((a, b) for a, b in stub_links if a in es and b in es), None)
         if forced is not None:
             links[forced[0]], links[forced[1]] = forced[1], forced[0]
         elif best is not None and _turn(dirs[best[0]], dirs[best[1]]) <= CORNER_TURN_DEG:

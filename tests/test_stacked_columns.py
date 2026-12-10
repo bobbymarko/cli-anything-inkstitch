@@ -82,8 +82,10 @@ class TestStackedColumns:
 @needs_planner
 class TestOnTheFont:
     def test_6mm_B_fails(self):
+        # as the planner's own junction rule cuts it; the junction search (P1-26) re-cuts it,
+        # see tests/test_junction_search.py
         from cli_anything_inkstitch.trace.glyph_columns import plan_text
-        (b,) = plan_text(FONT, "B", 6.0)
+        (b,) = plan_text(FONT, "B", 6.0, search_junctions=False)
         assert b.ok is False
         assert b.check["stacked_share"] > STACKED_SHARE_MAX
 
@@ -97,7 +99,7 @@ class TestOnTheFont:
         """The stem column fans across the middle arm, under the arm's own
         column (sewn: the stem's stitches run across the arm's)."""
         from cli_anything_inkstitch.trace.glyph_columns import plan_text
-        (e,) = plan_text(FONT, "E", 20.0)
+        (e,) = plan_text(FONT, "E", 20.0, search_junctions=False)
         assert e.ok is False and e.check["stacked_share"] > STACKED_SHARE_MAX
 
 
@@ -114,7 +116,8 @@ def _project(tmp_path):
 
 def _tts(proj, *extra, json_mode=True):
     args = (["--json"] if json_mode else []) + [
-        "tools", "text-to-satin", "--project", proj, "--font", FONT, "--text", "Br",
+        # "G": still stacked after the junction search (P1-26 re-cuts the "B" these tests used)
+        "tools", "text-to-satin", "--project", proj, "--font", FONT, "--text", "Gr",
         "--height-mm", "6", "--no-route", *extra]
     return CliRunner().invoke(root, args, catch_exceptions=False)
 
@@ -125,8 +128,8 @@ class TestTextToSatin:
         r = _tts(_project(tmp_path))
         assert r.exit_code == 0, r.output
         p = json.loads(r.stdout)
-        assert p["failed_plans"] == ["B"]
-        (b,) = [x for x in p["letters"] if x["letter"] == "B"]
+        assert p["failed_plans"] == ["G"]
+        (b,) = [x for x in p["letters"] if x["letter"] == "G"]
         assert b["stitch"] == "fill" and "on top of column" in b["error"]
         assert b["stacked_share"] > STACKED_SHARE_MAX
         (rr,) = [x for x in p["letters"] if x["letter"] == "r"]
@@ -136,11 +139,11 @@ class TestTextToSatin:
     def test_human_mode_warns_and_points_at_shipped_fonts(self, tmp_path):
         r = _tts(_project(tmp_path), json_mode=False)
         assert r.exit_code == 0
-        assert "'B' sewn as fill" in r.stderr and "font compose" in r.stderr
+        assert "'G' sewn as fill" in r.stderr and "font compose" in r.stderr
 
     def test_fallback_satin_keeps_the_columns(self, tmp_path):
         p = json.loads(_tts(_project(tmp_path), "--fallback", "satin").stdout)
-        (b,) = [x for x in p["letters"] if x["letter"] == "B"]
+        (b,) = [x for x in p["letters"] if x["letter"] == "G"]
         assert b["stitch"] == "satin" and b["plan_ok"] is False
 
 
@@ -148,7 +151,7 @@ class TestTextToSatin:
 @pytest.mark.skipif(discover() is None, reason="Ink/Stitch binary not installed")
 class TestEngineSewsTheFallback:
     def test_fill_and_satin_fallbacks_sew_different_plans(self, tmp_path):
-        """Differential: the flagged B goes to the engine as a fill, not as
+        """Differential: the flagged G goes to the engine as a fill, not as
         the stacked satin columns (--fallback satin is the old behaviour)."""
         import io
 
