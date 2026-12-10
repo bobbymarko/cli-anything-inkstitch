@@ -164,7 +164,8 @@ src/cli_anything_inkstitch/
     history.py              # Patch types, apply/reverse, ring buffer, oversize-patch guard
     binary.py               # Ink/Stitch binary discovery and invocation
     engine_output.py        # judge engine calls by output, not exit code (it exits 0 on
-                            # errors): machine-file decode, zip contents, plan-layer checks
+                            # errors): machine-file decode, zip contents, plan-layer checks,
+                            # engine_check (troubleshoot warnings in the export payload)
     repl.py                 # Interactive REPL loop
 ```
 

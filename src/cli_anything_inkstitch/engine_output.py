@@ -148,3 +148,42 @@ def check_plan_svg(data: bytes | None, stderr: str = "",
     if root.find(f".//*[@id='{STITCH_PLAN_LAYER_ID}']") is None:
         raise EngineOutputError(extension, "its output has no stitch plan", stderr)
     return root
+
+
+def engine_check(binary: str, svg_path: str, ids: list[str] | None = None) -> dict:
+    """The engine's own validation of what is being exported, for the export
+    payload (AUDIT H4). Never raises: export does not block on it.
+
+    Runs the `troubleshoot` extension over the same selection the export used
+    (lib/extensions/troubleshoot.py ``_get_and_insert_problems``: every
+    selected element's ``validation_errors()`` and ``validation_warnings()``;
+    no selection = whole document, lib/extensions/base.py ``get_nodes``) and
+    parses its ``__validation_layer__`` (svg/validation.py). These are the
+    warnings the engine stitches through silently — a one-rail "satin" becomes
+    a straight run ("Too narrow satin"), a zero-area fill vanishes ("Border
+    crosses itself") — while the machine file still decodes fine.
+    """
+    from cli_anything_inkstitch.binary import run_extension_full
+    from cli_anything_inkstitch.svg.validation import parse_validation_layer
+
+    try:
+        stdout, stderr = run_extension_full(binary, "troubleshoot", svg_path,
+                                            ids=list(ids or []), capture_stdout=True)
+    except Exception as e:  # noqa: BLE001 - a failed check must not fail the export
+        return {"checked": False, "reason": f"troubleshoot failed: {e}"}
+    # troubleshoot always returns the document; empty stdout = it never ran
+    if not stdout:
+        return {"checked": False,
+                "reason": "troubleshoot returned no document" +
+                          (f": {engine_message(stderr)}" if engine_message(stderr) else "")}
+    try:
+        parsed = parse_validation_layer(stdout)
+    except Exception as e:  # noqa: BLE001
+        return {"checked": False, "reason": f"troubleshoot output unreadable: {e}"}
+    issues = [{k: i[k] for k in ("category", "name", "label", "x_mm", "y_mm")}
+              for i in parsed["issues"]]
+    return {"checked": True,
+            "errors": len(parsed["errors"]),
+            "warnings": len(parsed["warnings"]),
+            "type_warnings": len(parsed["type_warnings"]),
+            "issues": issues}
