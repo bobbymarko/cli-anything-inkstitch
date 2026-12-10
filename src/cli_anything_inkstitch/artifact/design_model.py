@@ -1724,10 +1724,18 @@ def engine_snapshot(project_file: str, *, binary_override: str | None = None):
 
 
 def _render_plan(binary: str, svg_path: str, ids: list[str] | None) -> bytes:
-    from cli_anything_inkstitch.binary import run_extension
-    return run_extension(binary, "stitch_plan_preview", svg_path,
-                         args=_PREVIEW_ARGS, ids=list(ids or []),
-                         capture_stdout=True) or b""
+    """The engine's stitch-plan SVG. Empty output is an engine failure: the
+    engine exits 0 after printing an error (engine_output.py), and lxml then
+    reported only "Document is empty" (P1-19's one captured failure, under
+    load). Raise with the engine's own stderr instead."""
+    from cli_anything_inkstitch.binary import run_extension_full
+    from cli_anything_inkstitch.engine_output import EngineOutputError
+    out, err = run_extension_full(binary, "stitch_plan_preview", svg_path,
+                                  args=_PREVIEW_ARGS, ids=list(ids or []),
+                                  capture_stdout=True)
+    if not (out or b"").strip():
+        raise EngineOutputError("stitch_plan_preview", "wrote no SVG", err)
+    return out
 
 
 def stitch_plan_svg(project_file: str, *, binary_override: str | None = None,

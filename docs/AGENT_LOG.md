@@ -947,3 +947,13 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: the engine converts with rungs that meet on an edge without complaint; only the plan shows the fan. A "converted fine" check proves nothing about rung quality.
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: no
+
+### P1-19 — empty stitch-plan render now raises the engine's message
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #17
+- Status: open (cause still unknown)
+- What changed: the full suite caught the flaky failure once: lxml "Document is empty" in `artifact/design_model.py _render_plan`, i.e. the engine's `stitch_plan_preview` exited 0 and wrote nothing. `_render_plan` now raises `EngineOutputError("stitch_plan_preview", "wrote no SVG", stderr)` so the next occurrence carries the engine's own stderr instead of an XML parse error.
+- How it was verified: tests/test_empty_plan.py (monkeypatched empty output; real engine on a nothing-to-stitch document gives stderr "no objects"). 112 parallel stress renders did not reproduce the original failure.
+- Lessons / gotchas for future agents: the engine exits 0 with empty stdout; judge it by output (`engine_output.py`), never by exit code.
+- Follow-up tasks added to ROADMAP: none (P1-19 stays open)
+- Needs Ruky to test on a machine?: no
