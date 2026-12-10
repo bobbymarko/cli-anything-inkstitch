@@ -980,10 +980,27 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 
 ### P4-6 (part 2, done) — `tools guide-fill`
 - Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
-- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #18
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #18 (default strategy change: PR #20)
 - Status: done
 - What changed: new `tools guide-fill` (commands/tools.py) with `trace/rungs.py flow_guide`. The fill's centre line becomes a guide line marked by the engine's `selection_to_guide_line`, the fill becomes guided_fill (`guided_fill_strategy` written as the engine's dropdown index; default copy, the engine's: parallel_offset laid a density hotspot in wide_shape's acute corner, found at P4-7), and a fill sharing its group is wrapped in its own (lib/marker.py reads guides from the parent group).
 - How it was verified: tests/test_guide_fill.py (centre line of a straight and an arc band; wrap/mark/method; skip and overwrite; undo; engine control and arc band: p90 row angle off the band 67° → under 30°). Whole-design picture and table in docs/evidence/P4-6/.
 - Lessons / gotchas for future agents: the skeleton is pure Python and costs ~cells²; suggest_rungs' 2000-cell cap took 47 s on one band, and flow_guide caps at 500. A guide that stops short of the shape's ends is run on straight by the engine.
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: no
+
+### P4-7 — Phase 4 gate on the reference designs
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #20
+- Status: done
+- What changed: docs/evidence/P4-7/run_phase4.py runs auto-split, auto-spacing, auto-short-stitch and guide-fill on the five reference designs and compares each before/after (lint, gate, density, DST decode, whole-design picture). guide-fill now defaults to the engine's `copy` strategy.
+- How it was verified: summary.json and README table. wide_shape: lint fails → ok, gate width_max → none, longest thread 14.09 → 7.11 mm. cap_logo, round_patch, tight_curves: no new findings. small_lettering: the same 3 P1-26a crossings as before, and no thread across the B's counters after guide-fill (0 segments, with a known-crossing control).
+- Lessons / gotchas for future agents: run `preview density` after any fill-direction change. The plan looked fine, but parallel_offset rows piled into an acute corner.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: optional (wide_shape before/after sew-out)
+
+### Fix — main CI after PR #18
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #19
+- Status: done
+- What changed: the P1-38 lettering test routed an E, and routing calls the engine, which CI doesn't have. It now sets "EE" with `--no-route`; letters are still trimmed apart, so it checks the same thing without the binary.
+- Lessons / gotchas for future agents: a test that runs text-to-satin with routing needs the binary. Check new tests with the binary blocked, not just with `INKSTITCH_BINARY` pointing nowhere (discover() still returns that path).
