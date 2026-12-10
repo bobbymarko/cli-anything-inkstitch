@@ -1,0 +1,15 @@
+{
+  "name": "cap-beanie-fill",
+  "stitch_type": "auto_fill",
+  "params": {
+    "fill_underlay": "True",
+    "fill_underlay_angle": "45 -45",
+    "fill_underlay_row_spacing_mm": "1.0",
+    "pull_compensation_mm": "0.3"
+  },
+  "why": "Beanie (knit cuff): cross-hatch underlay for stretchy fabric (skill section 5) and knit pull comp.",
+  "sources": [
+    "skills/embroidery-digitization/SKILL.md fabric pull-compensation table and underlay strategy"
+  ],
+  "starting_point": true
+}

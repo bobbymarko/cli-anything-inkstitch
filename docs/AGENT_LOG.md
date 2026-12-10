@@ -813,3 +813,14 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: reordering changes which jumps exist, so trims have to move with it. A design that relied on a long jump being read as a trim (DST: 3+ jumps) loses that trim when the jump gets shorter. PES hides it, because its reader treats long jumps as trims, so check DST.
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: yes, in P3-7 (sequence on the cap reference design)
+
+### P3-4 — cap presets
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Status: done
+- What changed: built-in presets shipped in `src/cli_anything_inkstitch/presets/`: `cap-structured-satin` (contour + zigzag underlay, pull comp 0.25 mm), `cap-structured-fill` (crossed 45/-45 underlay at 1.0 mm, pull comp 0.15 mm), `cap-unstructured-satin/-fill` (contour only, 0.2 mm; one default underlay layer, 0.1 mm), `cap-beanie-satin/-fill` (knit numbers, 0.35 / 0.3 mm, cross-hatch). Each JSON carries `why` and `sources`. `params apply-preset --preset cap` picks `cap-<family>-<satin|fill>` from the context's `cap_style` (trucker counts as structured) and the element's stitch type. `list-presets` lists built-ins (`builtin: true`); a user preset of the same name wins. The bootstrap schema now lists `pull_compensation_mm` / `pull_compensation_percent` on auto_fill (`FillStitch.pull_compensation_px` / `pull_compensation_percent`, contract from engine_params.json): before, the CLI refused fill pull comp on any machine without an extracted schema.
+- Sources: Melco's cap guide (light density, crossed, diagonal underlay; fill direction not parallel to the seam); cap guides on structured vs unstructured (stronger underlay and tighter pull comp on structured, softer on unstructured); the digitization skill's fabric and fill pull-comp tables. All are starting points.
+- How it was verified: tests/test_cap_presets.py: every built-in validates against the schema; context and element pick the right preset; user presets win; engine differential per kind: satin 1273 → 1370 stitches, top edge +0.2 mm; fill 1273 → 1474, width 40.0 → 40.6 mm (0.15 mm + the ~0.13 mm row rebuild per end, as the skill says).
+- Lessons / gotchas for future agents: a param missing from the bootstrap list is refused on every machine without an extracted schema cache (CI, fresh containers), so a preset that validates on a dev box can fail there. The preset test validates against the schema the test run loads.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: yes, in P3-7

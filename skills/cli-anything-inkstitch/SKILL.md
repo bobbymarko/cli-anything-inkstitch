@@ -115,9 +115,9 @@ The core digitization group. Set stitch type and parameters on individual elemen
 | `unset` | Remove specific params from an element |
 | `get` | Dump current params for an element (with defaults and types) |
 | `copy` | Copy params from one element `--from` to one or more `--to` elements (with `--only`/`--except` allowlists) |
-| `apply-preset` | Apply a saved preset of params |
+| `apply-preset` | Apply a saved or built-in preset of params. `--preset cap` picks the built-in cap preset for the project's cap style (`set-context --cap-style`; trucker uses structured) and the element (satin_column or tatami fill): `cap-structured-satin` (contour + zigzag underlay, pull comp 0.25 mm), `cap-structured-fill` (crossed 45/-45 underlay at 1.0 mm, pull comp 0.15 mm), `cap-unstructured-*` (lighter), `cap-beanie-*` (knit numbers). Starting points with their sources in the JSON (`why`, `sources`); a user preset of the same name wins. |
 | `save-preset` | Save the current params on an element as a named preset |
-| `list-presets` | List all available presets |
+| `list-presets` | List all available presets (user and built-in, `builtin: true`) |
 
 Param flags are kebab-cased versions of the inkstitch attribute names: `inkstitch:row_spacing_mm` ⇒ `--row-spacing-mm`. Booleans accept `true|false|yes|no|1|0`.
 

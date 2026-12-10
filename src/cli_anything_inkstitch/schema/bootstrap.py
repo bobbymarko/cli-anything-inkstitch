@@ -61,6 +61,14 @@ STITCH_TYPES: dict[str, dict] = {
             # the clearly slotting 1–2 and past-advice >8 warn.
             "staggers":              {"type": _INT,   "default": 4,     "min": 3, "max": 8,
                                        "gui_text": "Stagger rows this many times before repeating"},
+            # P3-4: tatami fill reads both (lib/elements/fill_stitch.py
+            # FillStitch.pull_compensation_px / pull_compensation_percent,
+            # get_split_*: "a b" sets each end; negatives clamp to 0). The read
+            # contract (type, value kind) comes from engine_params.json.
+            "pull_compensation_mm":  {"type": _FLOAT, "default": 0.0, "unit": "mm",
+                                       "gui_text": "Pull compensation"},
+            "pull_compensation_percent": {"type": _FLOAT, "default": 0.0, "unit": "%",
+                                       "gui_text": "Pull compensation percentage"},
             "fill_underlay":         {"type": _BOOL,  "default": False, "gui_text": "Fill underlay"},
             "fill_underlay_angle":   {"type": _STR,   "default": "",    "gui_text": "Fill underlay angle (comma-separated for multiple)"},
             "fill_underlay_inset_mm":{"type": _FLOAT, "default": 0.0,   "unit": "mm"},

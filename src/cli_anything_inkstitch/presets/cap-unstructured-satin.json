@@ -1,0 +1,15 @@
+{
+  "name": "cap-unstructured-satin",
+  "stitch_type": "satin_column",
+  "params": {
+    "contour_underlay": "True",
+    "pull_compensation_mm": "0.2"
+  },
+  "why": "Unstructured front: a softer balance (contour underlay only) so the soft panel does not stiffen or build up at the edges; twill pull comp.",
+  "sources": [
+    "Melco cap digitizing guide: light density, crossed and diagonal underlay",
+    "Structured vs unstructured caps: stronger underlay and tighter pull compensation on structured fronts, a softer balance on unstructured",
+    "skills/embroidery-digitization/SKILL.md fabric and fill pull-compensation tables"
+  ],
+  "starting_point": true
+}

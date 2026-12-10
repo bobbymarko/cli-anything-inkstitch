@@ -1,0 +1,16 @@
+{
+  "name": "cap-structured-satin",
+  "stitch_type": "satin_column",
+  "params": {
+    "contour_underlay": "True",
+    "zigzag_underlay": "True",
+    "pull_compensation_mm": "0.25"
+  },
+  "why": "Structured (buckram) front: German underlay (contour + zigzag) anchors the column on the stiff, curved panel; pull comp at the top of the twill range (0.1-0.2 mm) plus a little, as structured caps want tighter pull compensation. Narrow columns (< 2 mm) should drop zigzag for center_walk_underlay.",
+  "sources": [
+    "Melco cap digitizing guide: light density, crossed and diagonal underlay",
+    "Structured vs unstructured caps: stronger underlay and tighter pull compensation on structured fronts, a softer balance on unstructured",
+    "skills/embroidery-digitization/SKILL.md fabric and fill pull-compensation tables"
+  ],
+  "starting_point": true
+}

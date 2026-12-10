@@ -247,7 +247,7 @@ params set         --project <abs>  --id <svg-id>  --stitch-type <type>  [--<par
 params unset       --project <abs>  --id <svg-id>  --param <name> [--param <name> …]
 params get         --project <abs>  --id <svg-id>  [--param <name>]      # all if --param omitted
 params copy        --project <abs>  --from <id> --to <id> [--to <id> …]  [--only <p1,p2>]  [--except <p1,p2>]
-params apply-preset --project <abs>  --id <svg-id>  --preset <name>      # presets are JSON files in ~/.config/cli-anything-inkstitch/presets/
+params apply-preset --project <abs>  --id <svg-id>  --preset <name>      # presets are JSON files in ~/.config/cli-anything-inkstitch/presets/, then the built-ins in src/cli_anything_inkstitch/presets/ (user wins); --preset cap = cap-<style family>-<satin|fill> from context cap_style
 params save-preset  --project <abs>  --id <svg-id>  --preset <name>
 params list-presets [--json]
 ```
