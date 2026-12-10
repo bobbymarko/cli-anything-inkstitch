@@ -144,8 +144,10 @@ class TestOverlap:
         _draw((400, 300), RING_RECT).save(png)
         flat = {}
         for ov in (0.0, 1.0):     # 1 mm = 5 source px at 80 mm wide
+            # simplify off: refitting each run separately moves boundary
+            # pixels by up to its tolerance, which is not overlap
             tree, kd, r = ii.import_image(png, colors=6, width_mm=80,
-                                          overlap_mm=ov)
+                                          overlap_mm=ov, simplify_mm=0)
             # paint the red layer alone
             for g in list(tree.getroot()):
                 if g.get("id") == "color_2":
@@ -364,3 +366,125 @@ def test_star_tips_and_edges_trace_true(tmp_path):
     yy, xx = np.mgrid[0:300, 0:300] + 0.5
     truth = contains_xy(Polygon(star), xx, yy)
     assert shapely and _iou(painted, truth) > 0.97
+
+
+# ---- P5-3: specks and node count --------------------------------------------------
+
+def _specks_png(path):
+    """0.2 mm/px at 100 mm wide.  Known answers per feature:
+    big red square            keep
+    8 red dots 5x5 px (~0.8 mm^2 after the median filter)   speck (area)
+    3 white pinholes 5x5 px in the square                    speck (closed)
+    red hairline 2 px = 0.4 mm wide, 30 mm long              speck (width)
+    red square 25x25 px = 5 x 5 mm                           keep
+    blue square 10x10 px = 2 x 2 mm (4 mm^2)                 keep
+    blue square 5x5 px = 1 x 1 mm                            speck (area)
+    """
+    im = Image.new("RGB", (500, 400), WHITE)
+    d = ImageDraw.Draw(im)
+    d.rectangle((50, 50, 249, 249), fill=RED)
+    for k in range(8):
+        d.rectangle((300 + k * 15, 60, 304 + k * 15, 64), fill=RED)
+    for k in range(3):
+        d.rectangle((100 + k * 40, 150, 104 + k * 40, 154), fill=WHITE)
+    d.rectangle((300, 120, 450, 121), fill=RED)
+    d.rectangle((300, 200, 324, 224), fill=RED)
+    d.rectangle((300, 300, 309, 309), fill=BLUE)
+    d.rectangle((350, 300, 354, 304), fill=BLUE)
+    im.save(path)
+
+
+class TestSpecks:
+    def test_merge_specks_on_a_known_grid(self):
+        lbl = np.zeros((60, 60), dtype=np.uint8)
+        lbl[10:40, 10:40] = 1            # keep
+        lbl[20:22, 20:22] = 0            # pinhole -> closed
+        lbl[50:52, 50:52] = 1            # dot -> dropped
+        lbl[5, 45:58] = 1                # 1 px line -> too thin
+        out, found = ii.merge_specks(Image.fromarray(lbl, "L"), [WHITE, RED],
+                                     min_area_px=10, min_width_px=3)
+        out = np.asarray(out)
+        assert out[20, 20] == 1 and out[50, 50] == 0 and not out[5, 45:58].any()
+        assert out[10:40, 10:40].all()
+        assert sorted(f["reason"] for f in found) == ["area", "area", "width"]
+
+    def test_pipeline_drops_exactly_the_specks(self, tmp_path):
+        png = tmp_path / "s.png"
+        _specks_png(png)
+        tree, kd, r = ii.import_image(png, colors=6, width_mm=100)
+        hexes = [lay.hex for lay in r.layers]
+        assert len(hexes) == 2                      # red and the kept blue
+        painted = np.asarray(ii.rasterize_layers(tree, kd, r.size))
+        red, blue = 1, 2
+        assert (painted[50:250, 50:250] == red).mean() > 0.995   # pinholes closed
+        assert (painted[60:65, 300:420] == 0).all()               # dots gone
+        assert (painted[119:123, 300:451] == 0).all()             # hairline gone
+        assert (painted[202:223, 302:323] == red).all()           # 5 mm square kept
+        assert (painted[302:308, 302:308] == blue).all()          # 2 mm square kept
+        assert (painted[300:305, 350:355] == 0).all()             # 1 mm square gone
+        reasons = sorted(s["reason"] for s in r.specks)
+        assert reasons.count("width") == 1 and reasons.count("area") == 12
+
+    def test_off_keeps_everything(self, tmp_path):
+        png = tmp_path / "s.png"
+        _specks_png(png)
+        _t, _k, r = ii.import_image(png, colors=6, width_mm=100,
+                                    speck_area_mm2=0, speck_width_mm=0)
+        assert r.specks == []
+        # the 8 dots and the small blue square each trace as their own shape
+        assert sum(len(lay.paths) for lay in r.layers) >= 2 + 8 + 2 + 1
+
+    def test_scale_matters_not_pixels(self, tmp_path):
+        # the same 5x5 px dots are 2.5 x 2.5 mm at 500 mm wide: not specks
+        png = tmp_path / "s.png"
+        _specks_png(png)
+        _t, _k, r = ii.import_image(png, colors=6, width_mm=500)
+        assert not [s for s in r.specks if s["reason"] == "area"]
+
+
+class TestSimplify:
+    def test_fewer_nodes_within_tolerance(self, tmp_path):
+        shapely = pytest.importorskip("shapely")
+        from shapely.geometry import Polygon
+
+        from cli_anything_inkstitch.artifact.design_model import split_subpaths
+        from cli_anything_inkstitch.artifact.gate import flatten_path
+        png = tmp_path / "a.png"
+        _draw((400, 300), RING_RECT).save(png)
+
+        def rings(tree):
+            out = []
+            for p in tree.getroot().iter(f"{{{ii.SVG_NS}}}path"):
+                for sub in split_subpaths(p.get("d")):
+                    out.append(Polygon(flatten_path(sub, per_curve=24)).exterior)
+            return out
+
+        raw, _k, _r = ii.import_image(png, colors=6, width_mm=80, simplify_mm=0)
+        simp, _k, r = ii.import_image(png, colors=6, width_mm=80)
+        assert r.nodes["after"] < r.nodes["before"] / 2
+        a, b = rings(raw), rings(simp)
+        assert shapely and len(a) == len(b)
+        worst = max(x.hausdorff_distance(y) for x, y in zip(a, b)) / ii.PX_PER_MM
+        assert worst <= ii.SIMPLIFY_MM + 0.02     # tolerance + flattening slack
+
+
+@pytest.mark.skipif(discover() is None, reason="Ink/Stitch binary not installed")
+def test_engine_small_fill_warnings_go_with_the_specks(tmp_path):
+    """Differential against the engine's own judgement (SmallShapeWarning,
+    lib/elements/fill_stitch.py): specks kept -> Small Fill warnings;
+    specks merged -> none."""
+    png = tmp_path / "s.png"
+    _specks_png(png)
+
+    def small_fills(*extra):
+        proj = tmp_path / f"p{len(extra)}.json"
+        res = _cli("document", "import-image", "--project", str(proj),
+                   "--image", str(png), "--width-mm", "100", *extra)
+        assert res.exit_code == 0, res.output
+        run = _cli("validate", "run", "--project", str(proj))
+        assert run.exit_code == 0, run.output
+        return [w for w in json.loads(run.output)["warnings"]
+                if w.get("name") == "Small Fill"]
+
+    assert len(small_fills("--min-area-mm2", "0", "--min-width-mm", "0")) == 9
+    assert small_fills() == []

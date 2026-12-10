@@ -1,0 +1,60 @@
+{
+  "specks": {
+    "off": {
+      "shapes": 13,
+      "layers": [
+        "#c81e1e",
+        "#1428a0"
+      ],
+      "specks": [],
+      "engine_small_fill": 9
+    },
+    "on": {
+      "shapes": 3,
+      "layers": [
+        "#c81e1e",
+        "#1428a0"
+      ],
+      "specks": [
+        {
+          "color": "#1428a0",
+          "reason": "area",
+          "count": 1
+        },
+        {
+          "color": "#c81e1e",
+          "reason": "area",
+          "count": 8
+        },
+        {
+          "color": "#c81e1e",
+          "reason": "width",
+          "count": 1
+        },
+        {
+          "color": "#ffffff",
+          "reason": "area",
+          "count": 3
+        }
+      ],
+      "engine_small_fill": 0
+    }
+  },
+  "nodes": {
+    "badge.png": {
+      "before": 1200,
+      "after": 474,
+      "max_shift_mm": 0.051
+    },
+    "badge.jpg": {
+      "before": 1291,
+      "after": 522,
+      "max_shift_mm": 0.051
+    },
+    "ring.jpg": {
+      "before": 390,
+      "after": 107,
+      "max_shift_mm": 0.05
+    }
+  }
+}

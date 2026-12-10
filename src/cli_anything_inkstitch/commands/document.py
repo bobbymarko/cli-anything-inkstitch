@@ -95,6 +95,16 @@ def open_cmd(ctx, project_path, svg_path, force):
               help="How far each color runs under the colors stitched after "
                    "it, so pull can't open a gap at the seam "
                    "[default: the shapes-to-satin tuck, 0.3].")
+@click.option("--min-area-mm2", type=float, default=None,
+              help="Regions smaller than this merge into their surroundings "
+                   "(specks dropped, pinholes closed) [default: the engine's "
+                   "Small Fill limit, 20 px^2 = 1.4 mm^2; 0 = off].")
+@click.option("--min-width-mm", type=float, default=None,
+              help="Regions thinner than this everywhere merge too "
+                   "[default: the narrowest satin, 0.5; 0 = off].")
+@click.option("--simplify-mm", type=float, default=None,
+              help="Refit outlines within this distance to cut nodes "
+                   "[default: 0.05, the editor's curve-fit tolerance; 0 = off].")
 @click.option("--palette", default=None,
               help="Snap every layer to its nearest thread in this palette "
                    "(as `document apply-palette`) and record the palette.")
@@ -104,7 +114,8 @@ def open_cmd(ctx, project_path, svg_path, force):
               help="Overwrite an existing SVG / re-point an attached project.")
 @click.pass_context
 def import_image(ctx, project_path, image_path, svg_out, width_mm, height_mm,
-                 colors, background, overlap_mm, palette, preview_path, force):
+                 colors, background, overlap_mm, min_area_mm2, min_width_mm,
+                 simplify_mm, palette, preview_path, force):
     """Trace a color raster into a px-unit SVG of fill shapes, one group per color.
 
     Pipeline (trace/image_import.py documents each stage): flatten alpha ->
@@ -136,10 +147,16 @@ def import_image(ctx, project_path, image_path, svg_out, width_mm, height_mm,
         overlap_mm = KNOCKOUT_TUCK_MM
     if overlap_mm < 0:
         raise UserError("--overlap-mm must be >= 0")
+    knobs = {"speck_area_mm2": (min_area_mm2, ii.SPECK_AREA_MM2),
+             "speck_width_mm": (min_width_mm, ii.SPECK_WIDTH_MM),
+             "simplify_mm": (simplify_mm, ii.SIMPLIFY_MM)}
+    knobs = {k: (d if v is None else v) for k, (v, d) in knobs.items()}
+    if any(v < 0 for v in knobs.values()):
+        raise UserError("--min-area-mm2 / --min-width-mm / --simplify-mm must be >= 0")
     try:
         tree, kd, result = ii.import_image(
             image_path, colors=colors, width_mm=width_mm, height_mm=height_mm,
-            background=background, overlap_mm=overlap_mm)
+            background=background, overlap_mm=overlap_mm, **knobs)
     except (ValueError, RuntimeError) as exc:
         raise UserError(str(exc)) from exc
     painted = ii.rasterize_layers(tree, kd, result.size)
@@ -198,6 +215,8 @@ def import_image(ctx, project_path, image_path, svg_out, width_mm, height_mm,
                        if result.background else None),
         "layers": layers,
         "fidelity": fid,
+        "specks": _speck_summary(result.specks),
+        "nodes": result.nodes,
     }
     if palette:
         from cli_anything_inkstitch.embroidery.thread_match import collisions
@@ -209,6 +228,23 @@ def import_image(ctx, project_path, image_path, svg_out, width_mm, height_mm,
         f"traced {len(layers)} color(s), "
         f"{sum(len(x['elements']) for x in layers)} shape(s) -> {svg_out} "
         f"(agreement {fid['agreement']:.1%})"))
+
+
+def _speck_summary(specks) -> dict:
+    """Merged regions, totalled; the 10 largest listed (bbox in source px)."""
+    def hx(c):
+        return "transparent" if c is None else "#{:02x}{:02x}{:02x}".format(*c)
+    by = Counter((hx(s["color"]), s["reason"]) for s in specks)
+    top = sorted(specks, key=lambda s: -s["area_mm2"])[:10]
+    return {
+        "count": len(specks),
+        "area_mm2": round(sum(s["area_mm2"] for s in specks), 2),
+        "by_color": [{"color": c, "reason": r, "count": n}
+                     for (c, r), n in sorted(by.items())],
+        "largest": [{"color": hx(s["color"]), "into": hx(s["into"]),
+                     "reason": s["reason"], "area_mm2": s["area_mm2"],
+                     "bbox_px": s["bbox_px"]} for s in top],
+    }
 
 
 @document.command("save")

@@ -1025,3 +1025,13 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: no
 
+### P5-3 — specks and node count
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Status: done
+- What changed: trace/image_import.py `merge_specks` (8-connected regions of any color, background and transparency included, under the engine's Small Fill area of 20 px² = 1.4 mm² or thinner everywhere than 0.5 mm, take their border's majority color; bbox-local so speckled images stay fast) and `simplify_d` (outline refit with svg/curvefit within FIT_TOL_MM). `import-image` gained `--min-area-mm2`, `--min-width-mm`, `--simplify-mm`; the payload reports `specks` and `nodes`. The image-share color fold from P5-1 is off by default (it recolored a real 2 × 2 mm square). scipy added to the `trace` extra.
+- How it was verified: tests/test_image_import.py (+6: known grid, known-answer specks image feature by feature, off switch, same pixels at 5× the size are not specks, node count and outline shift ≤ tolerance, engine differential: Small Fill warnings 9 with the merge off, 0 with it on). docs/evidence/P5-3.
+- Lessons / gotchas for future agents: judge "too small" in mm against the engine's own warning, not as a share of the image. A 0.1 mm refit tolerance bowed straight lettering edges; 0.05 mm did not.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no
+

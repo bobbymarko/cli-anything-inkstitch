@@ -186,7 +186,7 @@ Total: 10 groups. Detailed surface follows.
 ```
 document new        --project <abs>  --svg <abs>  [--hoop <name>|--hoop-mm WxH]
 document open       --project <abs>  --svg <abs>  [--force]      # creates project pointing at existing SVG
-document import-image --project <abs> --image <path> (--width-mm <f>|--height-mm <f>) [--colors N] [--background auto|none|#rrggbb] [--overlap-mm <f>] [--palette <name>] [--preview <png>] [--svg-out <abs>] [--force]   # raster → traced color layers (P5-1)
+document import-image --project <abs> --image <path> (--width-mm <f>|--height-mm <f>) [--colors N] [--background auto|none|#rrggbb] [--overlap-mm <f>] [--min-area-mm2 <f>] [--min-width-mm <f>] [--simplify-mm <f>] [--palette <name>] [--preview <png>] [--svg-out <abs>] [--force]   # raster → traced color layers (P5-1)
 document save       --project <abs>  [--svg-out <abs>]           # flushes SVG; --svg-out copies to new path
 document info       --project <abs>                              # prints SVG dims, hoop, units, palette, element count, stitch_type histogram
 document set-hoop   --project <abs>  --name <preset> | --width-mm <f> --height-mm <f>

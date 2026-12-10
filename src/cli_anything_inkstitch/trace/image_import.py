@@ -19,9 +19,13 @@ the reason it exists:
    big areas underneath, details on top), and let each layer run
    ``overlap_px`` under the layers stitched after it, so fabric pull
    cannot open a gap at the seam;
-7. trace each color's mask with vtracer (binary, spline mode -> smoothed
-   curves), and place the paths in a px-user-unit document, one group per
-   color, fill = the layer's color.
+7. merge regions too small or too thin to stitch into their surroundings
+   (merge_specks, P5-3: the engine's own Small Fill area, the narrowest
+   satin's width) -- specks dropped, pinholes closed;
+8. trace each color's mask with vtracer (binary, spline mode -> smoothed
+   curves), refit the outlines within FIT_TOL_MM to cut nodes
+   (simplify_d), and place the paths in a px-user-unit document, one group
+   per color, fill = the layer's color.
 
 Every layer is traced from its own mask, so adjacent layers share the
 same pixel boundary instead of each guessing at it.
@@ -29,12 +33,14 @@ same pixel boundary instead of each guessing at it.
 
 from __future__ import annotations
 
+import re
 import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from lxml import etree
 
+from cli_anything_inkstitch.svg.curvefit import FIT_TOL_MM
 from cli_anything_inkstitch.trace.lineart import (
     INKSTITCH_NS,
     PX_PER_MM,
@@ -42,6 +48,7 @@ from cli_anything_inkstitch.trace.lineart import (
     trace_to_svg,
 )
 
+_SEG = re.compile(r"[LCQSTAHVlcqstahv]")
 ALPHA_TRANSPARENT = 128     # alpha below this counts as "no art here"
 MIX_MAX_FRAC = 0.05         # edge_mixtures: a blend cluster is small...
 MIX_NEAR_PX = 3             # ...and lies within this of both its end colors
@@ -50,9 +57,22 @@ MIX_SEG_DE = 25.0           # ...and is within this (CIE76) of their blend
 TRACE_TARGET_PX = 1200      # trace_upscale: aim for this long side...
 TRACE_UPSCALE_MIN = 2
 TRACE_UPSCALE_MAX = 4
+# Specks (P5-3).  The engine calls a fill under 20 px^2 a "Small Fill": it
+# cannot fill it and sews a running stitch round its outline instead
+# (lib/elements/fill_stitch.py validation_warnings, SmallShapeWarning,
+# ``self.shape.area < 20`` in px user units) -> 20 * (25.4/96)^2 mm^2.
+SPECK_AREA_MM2 = 20 * (25.4 / 96) ** 2      # 1.40 mm^2
+# A region thinner than the narrowest satin the gate accepts
+# (artifact/gate.py SATIN_MIN_WIDTH_MM) can't be sewn as a fill either.
+SPECK_WIDTH_MM = 0.5
+# Node simplification: refit within svg/curvefit.py FIT_TOL_MM (0.05 mm):
+# with the engine's own flattening that stays under the 0.1 mm DST step, so
+# no stitch moves by a step the machine file can represent.  0.1 mm cut
+# more nodes (badge 1200 -> 382 vs 474) but visibly bowed straight edges.
+SIMPLIFY_MM = FIT_TOL_MM
 SMOOTH_PX = 1.0             # trace_layers: Gaussian blur (source px) before tracing
 SLIVER_OPEN_PX = 3          # opening size: removes slivers <= 2 px wide (stage 3)
-MIN_COLOR_FRAC = 0.002      # stage 4: 0.2 % of the image
+MIN_COLOR_FRAC = 0.0         # stage 4 (off: merge_specks judges size physically)
 MERGE_DELTA_E = 12.0        # CIE76; ~2 is "just noticeable", JPG whites sit < 5
 
 
@@ -74,6 +94,8 @@ class ImportResult:
     layers: list                       # ColorLayer, stitch order
     index: object = None               # PIL "L" image of palette indices
     palette: list = field(default_factory=list)   # index -> rgb
+    specks: list = field(default_factory=list)    # merged regions (P5-3)
+    nodes: dict = field(default_factory=dict)     # anchors before/after simplify
 
 
 # ---- raster -> palette indices ----------------------------------------------
@@ -383,6 +405,108 @@ def layer_masks(index, palette, background, overlap_px: int = 0):
     return out
 
 
+# ---- specks (P5-3) -------------------------------------------------------------
+
+def merge_specks(index, palette, min_area_px: float, min_width_px: float):
+    """Merge regions too small or too thin to stitch into their surroundings.
+
+    A region is one connected (8-way) patch of one color -- background and
+    transparency included, so a speck-sized hole in a fill is closed and a
+    speck of fill on bare fabric is dropped.  It is a speck when its area is
+    under min_area_px, or when nothing of it survives an opening of
+    min_width_px (it is thin everywhere: a hairline, a JPEG halo).  A speck
+    takes the color most of its border pixels have.  Smallest first, so a
+    speck inside a speck resolves the way the eye reads it.
+
+    Returns (new index image, [{"color", "area_px", "bbox_px", "reason"}]).
+    """
+    import numpy as np
+    from PIL import Image, ImageFilter
+    from scipy import ndimage
+
+    lbl = np.asarray(index).astype(np.int32).copy()
+    k = len(palette)
+    size = max(1, 2 * round((min_width_px - 1) / 2) + 1)
+    found = []
+    eight = np.ones((3, 3), dtype=bool)
+    for _pass in range(4):
+        cands = []
+        for c in range(k):
+            comp, n = ndimage.label(lbl == c, structure=eight)
+            if n == 0:
+                continue
+            areas = np.bincount(comp.ravel())[1:]
+            if size > 1:
+                m = Image.fromarray(((lbl == c) * 255).astype(np.uint8), "L")
+                opened = np.asarray(m.filter(ImageFilter.MinFilter(size))
+                                    .filter(ImageFilter.MaxFilter(size))) > 0
+                keeps = np.bincount(comp[opened].ravel(), minlength=n + 1)[1:]
+            else:
+                keeps = areas
+            objs = ndimage.find_objects(comp)
+            for j in range(n):
+                small = areas[j] < min_area_px
+                thin = keeps[j] == 0
+                if (small or thin) and objs[j] is not None:
+                    ys, xs = objs[j]
+                    # work in the region's bbox + 1 px: a whole-image mask
+                    # per speck made a speckled photo quadratic
+                    sl = (slice(max(0, ys.start - 1), ys.stop + 1),
+                          slice(max(0, xs.start - 1), xs.stop + 1))
+                    cands.append((int(areas[j]), c, sl, comp[sl] == j + 1,
+                                  "area" if small else "width"))
+        if not cands:
+            break
+        changed = False
+        for area, c, sl, mine, why in sorted(cands, key=lambda t: t[0]):
+            win = lbl[sl]
+            mine = mine & (win == c)
+            if not mine.any():
+                continue
+            ring = ndimage.binary_dilation(mine, structure=eight) & ~mine
+            around = win[ring]
+            around = around[around != c]
+            if around.size == 0:
+                continue            # nothing else touches it (whole image)
+            new = int(np.bincount(around).argmax())
+            ys, xs = np.nonzero(mine)
+            win[mine] = new
+            changed = True
+            y0, x0 = sl[0].start, sl[1].start
+            found.append({"color": palette[c], "into": palette[new],
+                          "area_px": area, "reason": why,
+                          "bbox_px": [x0 + int(xs.min()), y0 + int(ys.min()),
+                                      x0 + int(xs.max()) + 1,
+                                      y0 + int(ys.max()) + 1]})
+        if not changed:
+            break
+    return Image.fromarray(lbl.astype(np.uint8), "L"), found
+
+
+# ---- node simplification (P5-3) ------------------------------------------------
+
+def simplify_d(d: str, tol: float, min_ring_pts: int = 3):
+    """Refit every sub-path of an absolute d within tol. (new d, before, after).
+
+    Anchors are counted the way an editor shows them: one per segment end
+    plus the sub-path start.  svg/curvefit.fit_polyline keeps corners as
+    corners and bounds the error both ways (curve to polyline and back).
+    """
+    from cli_anything_inkstitch.artifact.design_model import split_subpaths
+    from cli_anything_inkstitch.artifact.gate import flatten_path
+    from cli_anything_inkstitch.svg.curvefit import fit_polyline_d
+    out, before, after = [], 0, 0
+    for sub in split_subpaths(d):
+        before += 1 + len(_SEG.findall(sub))
+        pts = flatten_path(sub, per_curve=8)
+        if len(pts) < min_ring_pts:
+            continue
+        fitted, nodes = fit_polyline_d(pts, tol, closed=True)
+        out.append(fitted)
+        after += nodes
+    return " ".join(out), before, after
+
+
 # ---- tracing + document -------------------------------------------------------
 
 def trace_layers(index, palette, background, overlap_px=0, workdir=None,
@@ -442,7 +566,8 @@ def _is_ink(p) -> bool:
     return fill in ("#000000", "#000", "black")
 
 
-def build_document(result: ImportResult, width_mm=None, height_mm=None):
+def build_document(result: ImportResult, width_mm=None, height_mm=None,
+                   simplify_mm: float = SIMPLIFY_MM):
     """ImportResult -> (etree tree, kd) in px user units.
 
     kd maps source px -> document px.  One <g> per color layer, in stitch
@@ -473,6 +598,7 @@ def build_document(result: ImportResult, width_mm=None, height_mm=None):
     ver = etree.SubElement(meta, "inkstitch_svg_version")
     ver.text = "3"
     n = 0
+    nodes = [0, 0]
     for k, layer in enumerate(result.layers, start=1):
         if not layer.paths:
             continue
@@ -488,16 +614,28 @@ def build_document(result: ImportResult, width_mm=None, height_mm=None):
             # positions each path with translate(), 1.0 writes absolute-
             # resolvable relative commands; transform_d handles both.
             m = matrix_multiply((kd, 0, 0, kd, 0, 0), parse_transform(transform))
-            el.set("d", transform_d(d, m))
+            d_doc = transform_d(d, m)
+            if simplify_mm > 0:
+                d_doc, b, a = simplify_d(d_doc, simplify_mm * PX_PER_MM)
+                nodes[0] += b
+                nodes[1] += a
+            if not d_doc.strip():
+                g.remove(el)
+                n -= 1
+                continue
+            el.set("d", d_doc)
             el.set("style", f"fill:{layer.hex};stroke:none")
     if n == 0:
         raise ValueError("trace produced no paths (image is all background?)")
+    result.nodes = {"before": nodes[0], "after": nodes[1]} if simplify_mm > 0 else {}
     return etree.ElementTree(out), kd
 
 
 def import_image(image_path, colors=6, width_mm=None, height_mm=None,
                  background="auto", overlap_mm=0.0,
-                 min_color_frac=MIN_COLOR_FRAC, smooth_px=SMOOTH_PX):
+                 min_color_frac=MIN_COLOR_FRAC, smooth_px=SMOOTH_PX,
+                 speck_area_mm2=SPECK_AREA_MM2, speck_width_mm=SPECK_WIDTH_MM,
+                 simplify_mm=SIMPLIFY_MM):
     """Whole pipeline. Returns (tree, kd, ImportResult).
 
     background: "auto" (transparent, else dominant border color), "none"
@@ -522,8 +660,17 @@ def import_image(image_path, colors=6, width_mm=None, height_mm=None,
     else:
         raise ValueError("one of width_mm/height_mm is required")
     overlap_px = round(overlap_mm * src_px_per_mm)
+    specks = []
+    if speck_area_mm2 > 0 or speck_width_mm > 0:
+        index, specks = merge_specks(index, palette,
+                                     speck_area_mm2 * src_px_per_mm ** 2,
+                                     speck_width_mm * src_px_per_mm)
     result = trace_layers(index, palette, bg, overlap_px, smooth_px=smooth_px)
-    tree, kd = build_document(result, width_mm, height_mm)
+    mm2 = 1 / src_px_per_mm ** 2
+    result.specks = [dict(sp, area_mm2=round(sp["area_px"] * mm2, 3))
+                     for sp in specks]
+    tree, kd = build_document(result, width_mm, height_mm,
+                              simplify_mm=simplify_mm)
     return tree, kd, result
 
 
