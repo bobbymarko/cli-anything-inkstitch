@@ -38,7 +38,7 @@ def _project(tmp_path, name="d"):
 
 def _attrs(svg, i):
     from lxml import etree
-    e = [x for x in etree.parse(str(svg)).getroot().iter() if x.get("id") == i][0]
+    e = next(x for x in etree.parse(str(svg)).getroot().iter() if x.get("id") == i)
     return {k.split("}")[1]: v for k, v in e.attrib.items() if "inkstitch" in k}
 
 

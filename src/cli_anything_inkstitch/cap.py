@@ -113,7 +113,10 @@ def findings(width_mm: float, height_mm: float, ctx: dict, make) -> list[dict]:
 def _median_width_mm(obj: dict, scale: float) -> float | None:
     """Median nearest-rail distance, like artifact/gate.py check_satin."""
     from cli_anything_inkstitch.artifact.gate import (
-        flatten_path, point_to_poly_dist, sample_poly)
+        flatten_path,
+        point_to_poly_dist,
+        sample_poly,
+    )
     rails = obj.get("rails") or []
     if len(rails) != 2:
         return None
