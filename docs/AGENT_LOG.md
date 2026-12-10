@@ -294,3 +294,15 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
   - Our own reference designs carry engine warnings nobody saw (small_lettering 20).
 - Follow-up tasks added to ROADMAP: P1-22 (triage reference-design warnings), P1-23 (map engine warnings to element ids).
 - Needs Ruky to test on a machine?: no.
+
+### P1-8 — vtracer 1.0 support
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` (stacked on P1-6c, not yet merged) / no PR
+- Status: done (Ruky chose: port the code, don't pin)
+- What changed: `trace/lineart.py trace_to_svg` uses `vtracer.convert_file(..., Config(clustering="bw", mode="spline"))` when `vtracer.Config` exists, else the 0.6 `convert_image_to_svg_py(colormode="binary")`. Comment in `build_px_document` on 1.0's relative commands / no translate. `pyproject.toml` range unchanged (`vtracer>=0.6`, comment added) — no dependency change. CLI skill row notes both versions work.
+- How it was verified: old code under 1.0 fails the lineart end-to-end test (AttributeError), new code passes under both. `tests/test_lineart.py::TestVtracerVersions` (3, run without vtracer: API choice both ways; 0.6-style translate+absolute and 1.0-style relative/no-transform SVG build the same document). Measured on a richer test image (`docs/evidence/P1-8/`): IoU 0.6 vs 1.0 through our pipeline 0.9990 (11 px of ~10.5k), both ≈0.74 vs ink; measurement controls ink/ink=1.0, ink/3px-shift=0.524. `digitize-lineart` end to end: identical fills/strokes/tops/gate/684 stitches; DSTs differ in 11 records by 0.1 mm. Full suite **1156 passed, 0 failed** under both 0.6.15 and 1.0.0. Reference renders byte-identical.
+- Lessons / gotchas for future agents:
+  - PIL mode "1" images sum as 255 per pixel; mixing that with 0/1 counts gave a nonsense IoU — the ink-vs-ink / shifted-ink controls caught it.
+  - Test a second dependency version side by side with `python -m venv --system-site-packages` + install the other version there; the editable package stays importable.
+- Follow-up tasks added to ROADMAP: P1-24 (digitize-lineart silently drops small text while reporting gate_ok).
+- Needs Ruky to test on a machine?: no — but if you trace your own line art on a new install, vtracer 1.0 is now fine.
