@@ -1111,6 +1111,26 @@
         "unit": "mm",
         "value_kind": "float"
       },
+      "end_at_nearest_point": {
+        "default": true,
+        "gui_text": "End at nearest point",
+        "type": "boolean",
+        "value_kind": "boolean"
+      },
+      "max_stitch_length_mm": {
+        "default": null,
+        "gui_text": "Maximum stitch length",
+        "type": "float",
+        "unit": "mm",
+        "value_kind": "float"
+      },
+      "min_random_split_length_mm": {
+        "default": "",
+        "gui_text": "Minimum length for random-phase split",
+        "type": "float",
+        "unit": "mm",
+        "value_kind": "float"
+      },
       "pull_compensation_mm": {
         "default": 0.0,
         "gui_text": "Pull compensation",
@@ -1118,9 +1138,55 @@
         "unit": "mm (each side)",
         "value_kind": "multi_float"
       },
+      "random_split_jitter_percent": {
+        "default": 0.0,
+        "gui_text": "Random jitter for split stitches",
+        "type": "float",
+        "unit": "\u00b1 %",
+        "value_kind": "float"
+      },
+      "random_split_phase": {
+        "default": false,
+        "gui_text": "Random phase for split stitches",
+        "type": "boolean",
+        "value_kind": "boolean"
+      },
       "satin_column": {
         "default": true,
         "gui_text": "Custom satin column",
+        "type": "boolean",
+        "value_kind": "boolean"
+      },
+      "split_method": {
+        "default": "default",
+        "enum": [
+          "default",
+          "simple",
+          "staggered"
+        ],
+        "gui_text": "Split Method",
+        "option_labels": [
+          "Default",
+          "Simple",
+          "Staggered"
+        ],
+        "options": [
+          "default",
+          "simple",
+          "staggered"
+        ],
+        "type": "combo",
+        "value_kind": "string"
+      },
+      "split_staggers": {
+        "default": 4.0,
+        "gui_text": "Stagger split stitches this many times before repeating",
+        "type": "float",
+        "value_kind": "float"
+      },
+      "start_at_nearest_point": {
+        "default": true,
+        "gui_text": "Start at nearest point",
         "type": "boolean",
         "value_kind": "boolean"
       },
@@ -1161,6 +1227,13 @@
         "type": "float",
         "unit": "mm (each side)",
         "value_kind": "multi_float"
+      },
+      "zigzag_underlay_max_stitch_length_mm": {
+        "default": "",
+        "gui_text": "Maximum stitch length",
+        "type": "float",
+        "unit": "mm",
+        "value_kind": "float"
       },
       "zigzag_underlay_spacing_mm": {
         "default": 3.0,

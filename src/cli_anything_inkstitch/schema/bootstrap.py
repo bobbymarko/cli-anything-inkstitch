@@ -208,6 +208,23 @@ STITCH_TYPES: dict[str, dict] = {
             "zigzag_underlay_inset_mm": {"type": _FLOAT, "default": 0.4, "unit": "mm"},
             "zigzag_underlay_spacing_mm": {"type": _FLOAT, "default": 1.0, "unit": "mm"},
             "ties":                  {"type": _BOOL,  "default": True},
+            # split satins (P4-2, params auto-split): lib/elements/satin_column.py
+            # SatinColumn.max_stitch_length_px / split_method / random_split_* /
+            # split_staggers; contracts and split_method's options come from
+            # engine_params.json
+            "max_stitch_length_mm":  {"type": _FLOAT, "default": None, "unit": "mm"},
+            "split_method":          {"type": _STR,   "default": "default"},
+            "random_split_phase":    {"type": _BOOL,  "default": False},
+            "random_split_jitter_percent": {"type": _FLOAT, "default": 0.0},
+            "min_random_split_length_mm": {"type": _FLOAT, "default": None, "unit": "mm"},
+            "split_staggers":        {"type": _FLOAT, "default": 4.0},
+            # SatinColumn.zigzag_underlay_max_stitch_length (unset = no split)
+            "zigzag_underlay_max_stitch_length_mm": {"type": _FLOAT, "default": None, "unit": "mm"},
+            # SatinColumn.start_at_nearest_point / end_at_nearest_point: the
+            # gate's satin_multi_pass fix names end_at_nearest_point, so it
+            # must be settable without an extracted schema (cap_logo's ring)
+            "start_at_nearest_point": {"type": _BOOL, "default": True},
+            "end_at_nearest_point":  {"type": _BOOL,  "default": True},
         },
     },
     "e_stitch": {

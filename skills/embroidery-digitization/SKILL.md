@@ -71,6 +71,7 @@ This is the most common digitization decision and where beginners go wrong most.
 - **< 1 mm**: too narrow to satin reliably. Inkstitch will warn ("Too narrow satin"). Use running stitch or convert to a stroke.
 - **1–3 mm**: classic narrow satin, very forgiving.
 - **3–8 mm**: standard satin width. Default zigzag spacing (0.4 mm) usually works.
+- **Over 7 mm**: `params auto-split` splits the stitches at 7 mm (Wilcom: keeps the satin look), staggered so the splits do not line up, and the zigzag underlay with them. A split satin sews like a narrower one; machines cut stitches over ~12 mm, so split before that at the latest.
 - **8–10 mm**: getting wide. Satin tends to "rope" (snag, pull, look loose). Either:
   - Add a contour underlay to anchor the rails, OR
   - Convert to fill stitch

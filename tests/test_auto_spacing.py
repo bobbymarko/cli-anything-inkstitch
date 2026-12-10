@@ -131,3 +131,92 @@ class TestEngineReadsIt:
         assert _cli("params", "auto-spacing", "--project", proj).exit_code == 0
         after = (self._rail_spacing(proj, 5), self._rail_spacing(proj, 30))
         assert after == (pytest.approx(0.45, rel=0.03), pytest.approx(0.36, rel=0.03))
+
+
+# ---- P4-2: params auto-split ----
+
+def _attrs(svg, i):
+    e = next(x for x in etree.parse(str(svg)).getroot().iter() if x.get("id") == i)
+    return {k.split("}")[1]: v for k, v in e.attrib.items() if "inkstitch" in k}
+
+
+class TestAutoSplitCommand:
+    def test_only_columns_wider_than_the_limit(self, tmp_path):
+        proj, svg = _project(tmp_path, _col("n", 5, 4) + _col("w", 20, 12))
+        d = json.loads(_cli("params", "auto-split", "--project", proj).output)
+        assert [(e["id"], e["split"]) for e in d["elements"]] == [("n", False), ("w", True)]
+        assert _attrs(svg, "w")["max_stitch_length_mm"] == "7"
+        assert _attrs(svg, "w")["split_method"] == "staggered"
+        assert "max_stitch_length_mm" not in _attrs(svg, "n")
+
+    def test_methods_write_the_engine_settings(self, tmp_path):
+        proj, svg = _project(tmp_path, _col("w", 20, 12))
+        assert _cli("params", "auto-split", "--project", proj, "--method", "random",
+                    "--jitter", "10", "--max-mm", "6").exit_code == 0
+        a = _attrs(svg, "w")
+        assert (a["max_stitch_length_mm"], a["split_method"], a["random_split_phase"],
+                a["random_split_jitter_percent"]) == ("6", "default", "True", "10")
+        assert _cli("params", "auto-split", "--project", proj, "--method", "random",
+                    "--staggers", "3").exit_code != 0       # staggers belongs to staggered
+
+    def test_zigzag_underlay_is_split_too(self, tmp_path):
+        proj, svg = _project(tmp_path, _col("w", 20, 12).replace(
+            'inkstitch:zigzag_underlay="False"', 'inkstitch:zigzag_underlay="True"'))
+        assert _cli("params", "auto-split", "--project", proj).exit_code == 0
+        assert _attrs(svg, "w")["zigzag_underlay_max_stitch_length_mm"] == "7"
+
+    def test_existing_split_kept_unless_overwrite_and_undo(self, tmp_path):
+        proj, svg = _project(tmp_path, _col("w", 20, 12, 'inkstitch:max_stitch_length_mm="5"'))
+        d = json.loads(_cli("params", "auto-split", "--project", proj).output)
+        assert d["split"] == 0 and _attrs(svg, "w")["max_stitch_length_mm"] == "5"
+        assert _cli("params", "auto-split", "--project", proj, "--overwrite").exit_code == 0
+        assert _attrs(svg, "w")["max_stitch_length_mm"] == "7"
+        assert _cli("session", "undo", "--project", proj).exit_code == 0
+        assert _attrs(svg, "w")["max_stitch_length_mm"] == "5"
+        assert "split_method" not in _attrs(svg, "w")
+
+
+@pytest.mark.skipif(discover() is None, reason="Ink/Stitch binary not installed")
+class TestEngineSplits:
+    @staticmethod
+    def _plan(proj):
+        from cli_anything_inkstitch.artifact.design_model import stitch_sequence
+        return [p for b in stitch_sequence(proj)["blocks"] for path in b["paths"] for p in path]
+
+    @classmethod
+    def _longest(cls, proj):
+        import math
+        pts = cls._plan(proj)
+        return max(math.dist(a, b) for a, b in zip(pts, pts[1:]))
+
+    @classmethod
+    def _modal_share(cls, proj, y0, y1):
+        # penetrations strictly inside the column are where the splits fall;
+        # the share at the commonest position says whether they line up
+        from collections import Counter
+        c = Counter(round(p[1], 1) for p in cls._plan(proj) if y0 + 0.3 < p[1] < y1 - 0.3)
+        return c.most_common(1)[0][1] / sum(c.values())
+
+    def test_known_answer_control(self, tmp_path):
+        proj, _ = _project(tmp_path, _col("w", 20, 12), name="plain")
+        assert self._longest(proj) > 12              # rail to rail, slanted
+        proj, _ = _project(tmp_path, _col("w", 20, 12, 'inkstitch:max_stitch_length_mm="6"'),
+                           name="hand")
+        assert self._longest(proj) <= 6.05
+
+    def test_auto_split_caps_the_plan(self, tmp_path):
+        proj, _ = _project(tmp_path, _col("w", 20, 12).replace(
+            'inkstitch:zigzag_underlay="False"', 'inkstitch:zigzag_underlay="True"'))
+        assert self._longest(proj) > 11
+        assert _cli("params", "auto-split", "--project", proj).exit_code == 0
+        assert self._longest(proj) <= 7.05
+
+    def test_staggered_splits_do_not_line_up(self, tmp_path):
+        simple, _ = _project(tmp_path, _col("w", 20, 12), name="simple")
+        stag, _ = _project(tmp_path, _col("w", 20, 12), name="stag")
+        assert _cli("params", "auto-split", "--project", simple, "--method", "simple").exit_code == 0
+        assert _cli("params", "auto-split", "--project", stag).exit_code == 0
+        # simple: every row splits at the same place (measured 151 of 157
+        # inner points); staggered: six places in turn (at most 39 of 233)
+        assert self._modal_share(simple, 20, 32) > 0.9
+        assert self._modal_share(stag, 20, 32) < 0.25

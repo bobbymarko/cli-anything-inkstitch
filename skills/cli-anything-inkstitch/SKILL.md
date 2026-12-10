@@ -119,6 +119,7 @@ The core digitization group. Set stitch type and parameters on individual elemen
 | `save-preset` | Save the current params on an element as a named preset |
 | `list-presets` | List all available presets (user and built-in, `builtin: true`) |
 | `auto-spacing` | Set each satin's `zigzag_spacing_mm` from its column width (P4-1): narrow (< 1.5 mm) 0.45, standard left at the engine's 0.4, wide (>= 7 mm, or a split satin's split length) 0.36. `--thread-weight 30|40|60|100`, `--percent` (Wilcom-style scale, over 100 opens), `--ids`, `--overwrite` (replace a spacing already set; kept by default), `--dry-run`. Payload per element: `width_mm`, `width_range_mm`, `band`, `old`, `new`, `changed`, `crosses_bands` when one column spans two bands. One history entry. |
+| `auto-split` | Split the stitches of satins wider than `--max-mm` (default 7, Wilcom's "preserve the satin effect" length) with the engine's own settings (P4-2): `max_stitch_length_mm`, `split_method` (`--method staggered` default: splits never line up into a valley; `random`: random phase, `--jitter` %; `simple`: centred), `--staggers`, and the zigzag underlay's split when it has one. Keeps an existing split unless `--overwrite`; `--ids`, `--dry-run`; one history entry. Run `auto-spacing` after it. |
 
 Param flags are kebab-cased versions of the inkstitch attribute names: `inkstitch:row_spacing_mm` ⇒ `--row-spacing-mm`. Booleans accept `true|false|yes|no|1|0`.
 

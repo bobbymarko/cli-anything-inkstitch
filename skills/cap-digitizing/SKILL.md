@@ -39,6 +39,9 @@ cli-anything-inkstitch tools optimize-trims --project $PROJ
 
 # 4. Check, export, look.
 cli-anything-inkstitch --json validate lint --project $PROJ             # cap_* findings
+cli-anything-inkstitch --json artifact gate --project $PROJ --engine     # satin passes, seams
+# satin_multi_pass on a closed ring (the engine sewed it in two passes, two seams):
+#   cli-anything-inkstitch params set --project $PROJ --id border --end_at_nearest_point=False
 cli-anything-inkstitch export file --project $PROJ --format dst --out /abs/logo.dst
 cli-anything-inkstitch --json validate decode /abs/logo.dst
 cli-anything-inkstitch preview stitch-sim --dst /abs/logo.dst --out /abs/logo-sim.png

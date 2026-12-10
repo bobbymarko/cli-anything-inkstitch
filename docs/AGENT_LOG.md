@@ -855,3 +855,22 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: a half-stitch lock's step is half the last stitch, clamped to 0.5–1.5 mm, so a 0.5–0.6 mm last stitch makes four steps under 0.3 mm. Any change that shortens the last stitch of an element can make a "short run" appear. DST `longest_stitch_mm` moves when a long stitch is cut into pieces at other places; compare the engine plan for stitch length.
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: yes. The bands are starting points; the narrow lettering of small_lettering is the case to sew.
+
+### P3-7 — software check of the cap reference design (sew-out still open)
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Status: software part done; the gate itself (Ruky's sew-out) is open
+- What happened: Ruky asked "Test it for me". Ran the cap skill's workflow on cap_logo and then everything that judges output: lint clean, DST and PES decode (3 trims, 2 colour changes, longest stitch 3.62 mm, 50.4 × 50.4 mm against 53.3 mm), density peak 32/mm² with no hotspots or low cells, engine troubleshoot 3 warnings (closed rail, two letters without rungs). `artifact gate --engine` failed: `satin_multi_pass` on `logo_border`, the ring sewn in two top passes (two seams). `end_at_nearest_point=False` fixes it (one pass, 5539 → 5489 stitches) but the bootstrap schema refused that param, so it could not be set on a fresh machine. Added `start/end_at_nearest_point` to the bootstrap (table regenerated) and a gate step to the cap skill. Test: tests/test_ring_passes.py.
+- Lessons / gotchas for future agents: lint does not run the engine pass check; the P3-6 workflow run reported "lint clean" while the gate would have failed. Run `artifact gate --engine` before calling a design ready. A fix the gate suggests has to be settable on the bootstrap schema.
+- Needs Ruky to test on a machine?: yes, this is P3-7.
+
+### P4-2 — auto split for wide satins
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Status: done
+- What changed: `params auto-split [--ids] [--max-mm 7] [--method staggered|random|simple] [--staggers] [--jitter] [--overwrite] [--dry-run]`. Ink/Stitch already splits satins, so the command only picks the columns (widest interior width over the limit) and writes the engine's settings: `max_stitch_length_mm`, `split_method`, `split_staggers`, `random_split_phase`, `random_split_jitter_percent` (readers in `lib/elements/satin_column.py`), plus `zigzag_underlay_max_stitch_length_mm` when zigzag underlay is on (`SatinColumn.zigzag_underlay_max_stitch_length`). These params were added to the bootstrap schema and engine_params.json regenerated (split_method's options mined: default/simple/staggered). `auto-spacing` and `auto-split` share `_satins`, `_satin_widths`, `_write_params` in commands/params.py.
+- Sources: Wilcom EmbroideryStudio "Split satin stitches" ("Use a length of 7.00 mm to preserve the satin effect"); Ink/Stitch satin column docs (staggering avoids a "valley effect").
+- How it was verified: tests/test_auto_spacing.py TestAutoSplitCommand and TestEngineSplits (known-answer control, plan capped at 7 mm including underlay, simple vs staggered split positions). wide_shape before/after (docs/evidence/P4-2/): lint and gate errors cleared, longest thread 14.09 → 7.09 mm.
+- Lessons / gotchas for future agents: random phase belongs to the "default" split method (`select_items`), not a method of its own.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: yes, a wide split satin (staggered vs random) is worth one sample.
