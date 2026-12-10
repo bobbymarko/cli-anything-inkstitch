@@ -316,3 +316,16 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: for any engine-bundled resource (fonts, tiles, palettes, symbols), resolve it the way `lib/utils/paths.py get_bundled_dir` does — the layout differs per OS.
 - Follow-up tasks added to ROADMAP: none.
 - Needs Ruky to test on a machine?: optional — on your Mac, `font fonts` should still list 140 (the macOS path is unchanged).
+
+### P1-10 — text-to-satin twists "B" / "r" (diagnosed; blocked on Ruky's decision)
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Status: blocked — needs Ruky (unclaimed; no code changed)
+- What was tried: rendered `Br` with routing / curve refit / one-pass each switched off — defect unchanged, so it is not downstream. Compared planned pairs to written paths per column — identical, so the defect is in `plan_text`'s junction cutting: B's upper-bowl column has its inner rail cutting across the letter (overlapping B0, 90° rung fan), the lower bowl splays at the waist, r's arm column runs a rail down inside the stem. The planner's check passes them (`_crossed` sees only consecutive rungs; overlap allowance 48 mm² on B). Built a top-layer self-crossing metric (per column, underlay stripped) and validated it on controls (plain satin 0, split 0, tight snake 4/809; with underlay left on it wrongly scored 1067 — fixed). Compared with Ink/Stitch's shipped `small_font` via `font compose`: 32/33 columns clean.
+- Evidence: `docs/evidence/P1-10/` (README with options, plots, metric scripts).
+- Lessons / gotchas for future agents:
+  - Any stitch-crossing metric must strip underlay first: the top layer always crosses its own underlay.
+  - `plan_text("B")` and `plan_text("Br")` plan different columns for the same B — compare plan vs output from the same call.
+  - Before building lettering, check the 17 shipped fonts that reach ≤ 6.5 mm (`font fonts`: size_mm × scale[0]).
+- Follow-up tasks added to ROADMAP: none yet — depends on Ruky's choice (options 1–3 in the evidence README).
+- Needs Ruky to test on a machine?: no — needs a decision.
