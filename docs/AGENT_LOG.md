@@ -967,3 +967,23 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: the half-stitch lock's out-and-back looks like two crowded zigzag ends (gap exactly 0); exclude retraces before counting.
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: optional (a small-numeral sew-out would show it)
+
+### P4-6 (part 1) — slanted column ends follow the slant; P1-38 — trim_after in the bootstrap
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #18
+- Status: done (P4-6 finished in part 2 below); P1-38 done
+- What changed: Ruky chose "follow the slant" for slanted column ends. `ease_end` takes `hold_mm` (keep the cut's angle that far before easing), and `ease_letter_ends` takes `end_style` (path/ease/engine) and `tucked`. `text-to-satin` and `shapes-to-satin` gain `--end-style`, default path. The bootstrap schema adds the engine's element params `trim_after`/`stop_after` (lib/elements/element.py) to every stitch type, so routed lettering keeps its trims and params without a mined schema.
+- How it was verified: tests/test_end_style.py (slanted-bar known answer; DejaVu Bold V's free ends 8.7/11.1° → 0°; engine plans differ by style; routed E has no param_errors, which fails without the bootstrap fix). Measurement table and whole-text pictures in docs/evidence/P4-6/.
+- Lessons / gotchas for future agents: at a narrow point, holding a level cut fans the stitches; the fans check rejects it, and the end falls back to the tip ease.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: a cap sew-out of slanted letters would confirm the look
+
+### P4-6 (part 2, done) — `tools guide-fill`
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #18
+- Status: done
+- What changed: new `tools guide-fill` (commands/tools.py) with `trace/rungs.py flow_guide`. The fill's centre line becomes a guide line marked by the engine's `selection_to_guide_line`, the fill becomes guided_fill (`guided_fill_strategy` written as the engine's dropdown index; default parallel_offset), and a fill sharing its group is wrapped in its own (lib/marker.py reads guides from the parent group).
+- How it was verified: tests/test_guide_fill.py (centre line of a straight and an arc band; wrap/mark/method; skip and overwrite; undo; engine control and arc band: p90 row angle off the band 67° → under 30°). Whole-design picture and table in docs/evidence/P4-6/.
+- Lessons / gotchas for future agents: the skeleton is pure Python and costs ~cells²; suggest_rungs' 2000-cell cap took 47 s on one band, and flow_guide caps at 500. A guide that stops short of the shape's ends is run on straight by the engine.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no

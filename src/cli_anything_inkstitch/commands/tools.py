@@ -639,6 +639,103 @@ def auto_run(ctx, project_path, ids_csv, trim, preserve_order, break_up,
     }, pre_process=None if keep_underpaths else _pre)
 
 
+@tools.command("guide-fill")
+@click.option("--project", "project_path", type=click.Path(), default=None)
+@click.option("--ids", "ids_csv", required=True, help="Fill element ids.")
+@click.option("--strategy", type=click.Choice(["parallel_offset", "copy", "buffer"]),
+              default="parallel_offset", show_default=True,
+              help="The engine's guided_fill_strategy: parallel_offset (rows offset from the "
+                   "guide, so they stay parallel round a bend), copy (every row a shifted copy "
+                   "of the guide: on a 140 deg arc the rows bunch up at the band's ends) or buffer.")
+@click.option("--overwrite", is_flag=True, help="Replace a guide line the fill already has.")
+@click.pass_context
+def guide_fill_cmd(ctx, project_path, ids_csv, strategy, overwrite):
+    """Make fills flow along their shape: guided fill with the centre line as guide (P4-6).
+
+    For each fill: its longest medial-axis branch (trace/rungs.py flow_guide)
+    becomes a guide line, the fill's fill_method becomes guided_fill, and the
+    engine's own Selection to guide line tool
+    (lib/extensions/selection_to_guide_line.py set_marker) marks the line. The
+    engine finds a fill's guide as a marked SIBLING in the same group
+    (lib/marker.py get_marker_elements, "./parent::svg:g/*"), and every fill
+    in that group would take it, so a fill that shares its group (or sits at
+    the top level) is first wrapped in a group of its own. One history entry.
+    """
+    from cli_anything_inkstitch.artifact.design_model import _uu_per_mm
+    from cli_anything_inkstitch.schema.cache import load_schema
+    from cli_anything_inkstitch.schema.validate import validate_param
+    from cli_anything_inkstitch.svg.attrs import qname
+    from cli_anything_inkstitch.trace.rungs import SUGGEST_RESOLUTION_PER_MM, flow_guide
+
+    ids = [s.strip() for s in ids_csv.split(",") if s.strip()]
+    st = load_schema()["stitch_types"]["guided_fill"]
+    method = validate_param(st, "fill_method", "guided_fill")
+    strat = validate_param(st, "guided_fill_strategy", strategy)
+    marker = "marker-start:url(#inkstitch-guide-line-marker"     # lib/marker.py has_marker
+    report = []
+
+    def pre(tree, _ids):
+        root = tree.getroot()
+        uu = _uu_per_mm(root)
+        by_id = {e.get("id"): e for e in root.iter() if e.get("id")}
+        guides = []
+        for fid in ids:
+            elem = by_id[fid]
+            if etree.QName(elem).localname != "path" or (elem.get("fill") or "") == "none" \
+                    or "fill:none" in (elem.get("style") or "").replace(" ", ""):
+                report.append({"id": fid, "skipped": "not a filled path"})
+                continue
+            parent = elem.getparent()
+            siblings = [c for c in parent if c is not elem and isinstance(c.tag, str)
+                        and etree.QName(c).localname in ("path", "rect", "circle", "ellipse",
+                                                         "polygon", "polyline", "use")]
+            old = [c for c in siblings if marker in (c.get("style") or "")]
+            if old and not overwrite:
+                report.append({"id": fid, "skipped": "has a guide line (pass --overwrite)"})
+                continue
+            pts = flow_guide(elem.get("d") or "", resolution=SUGGEST_RESOLUTION_PER_MM / uu,
+                             simplify=0.2 * uu)
+            if len(pts) < 2:
+                report.append({"id": fid, "skipped": "no centre line found"})
+                continue
+            for c in old:
+                parent.remove(c)
+            others = [c for c in siblings if c not in old]
+            if others or etree.QName(parent).localname != "g":
+                g = etree.Element(f"{{{SVG_NS}}}g")
+                gid, n = f"{fid}_flow", 1
+                while gid in by_id:
+                    n += 1
+                    gid = f"{fid}_flow{n}"
+                g.set("id", gid)
+                by_id[gid] = g
+                parent.insert(parent.index(elem), g)
+                g.append(elem)
+                parent = g
+            gid, n = f"{fid}_guide", 1
+            while gid in by_id:
+                n += 1
+                gid = f"{fid}_guide{n}"
+            guide = etree.Element(f"{{{SVG_NS}}}path")
+            guide.set("id", gid)
+            by_id[gid] = guide
+            guide.set("d", "M " + " L ".join(f"{x:.3f},{y:.3f}" for x, y in pts))
+            # same user space as the fill: the guide is read through its own transform
+            if elem.get("transform"):
+                guide.set("transform", elem.get("transform"))
+            guide.set("style", f"fill:none;stroke:#00a0e3;stroke-width:{0.13 * uu:.3f}")
+            parent.insert(parent.index(elem) + 1, guide)
+            elem.set(qname("fill_method"), method)
+            elem.set(qname("guided_fill_strategy"), strat)
+            guides.append(gid)
+            report.append({"id": fid, "guide": gid, "group": parent.get("id"), "points": len(pts)})
+        return guides, ({"prepared": len(guides)} if guides else {})
+
+    payload = run_tool_core(ctx, project_path, "selection_to_guide_line", ids, {}, pre_process=pre)
+    payload["fills"] = report
+    emit(ctx, payload)
+
+
 @tools.command("suggest-rungs")
 @click.option("--project", "project_path", type=click.Path(), default=None)
 @click.option("--ids", "ids_csv", required=True,
@@ -1730,6 +1827,12 @@ def _doc_mm_frame(root, uu_per_mm):
 @click.option("--one-column/--no-one-column", default=True, show_default=True,
               help="Join columns that meet end to end with no drawn corner (one stroke the planner "
                    "cut in two, as an S at its bowls) into one column whose rails follow the outline.")
+@click.option("--end-style", type=click.Choice(["path", "ease", "engine"]), default="path",
+              show_default=True,
+              help="Free slanted or pointed column ends (a V's point, a Y's arms): path keeps the "
+                   "stitches at the end cut's slant for 4 mm, then turns them square over the next "
+                   "~15 mm (crisp points); ease starts that turn right at the tip; engine leaves the "
+                   "planner's rungs. Where holding the slant would fan the stitches, the end is left.")
 @click.option("--spread-turns/--no-spread-turns", default=True, show_default=True,
               help="Tilt the rungs into tight turns so the inner ends spread along the inner curve "
                    "instead of pinching at one point (the inside of an S's bowl).")
@@ -1772,7 +1875,7 @@ def _doc_mm_frame(root, uu_per_mm):
                    "handles in the editor) instead of one rail node per stitch pair.")
 @click.pass_context
 def shapes_to_satin(ctx, project_path, ids, fallback, fabric, pull_comp_mm, travel, route, one_column,
-                    spread_turns, tidy_joins, joint_overlap_mm, one_pass, merge_colors_de, max_colors, keep_order, keep_duplicates, overrides_path,
+                    spread_turns, end_style, tidy_joins, joint_overlap_mm, one_pass, merge_colors_de, max_colors, keep_order, keep_duplicates, overrides_path,
                     cases_path, keep_curves, joints="knockout"):
     """Digitize filled artwork shapes (a logo) as per-stroke satin columns.
 
@@ -1879,6 +1982,7 @@ def shapes_to_satin(ctx, project_path, ids, fallback, fabric, pull_comp_mm, trav
         planned = gc.plan_shapes([(el.get("id"), c) for (el, _), c in zip(targets, plan_contours)],
                                  one_column=one_column, overrides=plan_ov, spread_turns_on=spread_turns,
                                  tidy_joins_on=tidy_joins,
+                                 end_style=end_style,
                                  joint_overlap_mm=FABRICS[fabric]["joint_overlap_mm"]
                                  if joint_overlap_mm is None else joint_overlap_mm)
         if travel == "trim":
@@ -2279,13 +2383,20 @@ def review(ctx, project_path, out_png, zoom_shape, warn):
                    "on bare fabric (an E's arms) with the engine's "
                    "auto_satin, so travel runs under columns not yet sewn. "
                    "--no-route keeps the planned order everywhere.")
+@click.option("--end-style", type=click.Choice(["path", "ease", "engine"]), default="path",
+              show_default=True,
+              help="Free slanted or pointed column ends (a V's point, a Y's arms): path keeps the "
+                   "stitches at the end cut's slant for 4 mm, then turns them square over the next "
+                   "~15 mm (crisp points); ease starts that turn right at the tip; engine leaves the "
+                   "planner's rungs. Where holding the slant would fan the stitches, the end is left.")
 @click.option("--keep-curves/--no-keep-curves", default=True, show_default=True,
               help="Write each column with a few explicit rungs and bezier rails (a handful of "
                    "handles in the editor) instead of one rail node per stitch pair.")
 @click.pass_context
 def text_to_satin(ctx, project_path, font_path, text, height_mm, wght,
                   letter_spacing_pct, width_mm, cx_mm, cy_mm, rotate_deg, merge_joins,
-                  fallback, color, pull_comp_mm, auto_params, one_pass, route, keep_curves):
+                  fallback, color, pull_comp_mm, auto_params, one_pass, route, keep_curves,
+                  end_style):
     """Set TEXT from a TTF as per-stroke satin columns: no rung review.
 
     Each letter is cut at its junctions into strokes, and each stroke gets
@@ -2312,6 +2423,13 @@ def text_to_satin(ctx, project_path, font_path, text, height_mm, wght,
     letters = gc.plan_text(font, text, height_mm,
                            letter_spacing_pct=letter_spacing_pct,
                            width_mm=width_mm, merge_joins=merge_joins)
+    if end_style != "engine":
+        # P4-6 (Ruky: slanted ends follow the slant): free ends only; a letter's tucked junction
+        # ends stay as the planner cut them (its letters skip tidy_joins). Rails never move, so the
+        # letter's outline check still holds.
+        for lt in letters:
+            if lt.ok and lt.columns:
+                gc.ease_letter_ends(lt, end_style=end_style, tucked=False)
     schema = load_schema(prefer_version=installed_version(
         ctx.obj.get("binary_override") if ctx.obj else None))
 
