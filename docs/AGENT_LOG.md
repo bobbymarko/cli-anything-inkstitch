@@ -143,7 +143,7 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 
 ### P1-1a — Merge upstream #19 (square pairing rungs for hand-edited satins)
 - Date / agent: 2026-12-09 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
-- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR (open one only when Ruky asks)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #7 (merged 2026-12-10) (open one only when Ruky asks)
 - Status: done
 - What changed:
   - Merged upstream PR #19 (b02881a) unchanged as a merge commit: `trace/rungs.py pairing_rungs` / `pair_unpaired_rails`, `artifact/gate.py rail_node_count`, editor `set_path` adds rungs to rung-less satins with unequal rail node counts (result carries `rungs_added`), `tests/test_pair_rungs.py` (8 tests, incl. a binary-backed differential one).
@@ -164,7 +164,7 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 
 ### P1-1b — Port upstream #26's regression tests
 - Date / agent: 2026-12-09 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
-- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR (open one only when Ruky asks)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #7 (merged 2026-12-10) (open one only when Ruky asks)
 - Status: done (P1-1 is now done too: P1-1a and P1-1b)
 - What changed: `tests/test_satin_simplify.py` only — `KINKED_D` (a routed Lora "H" stem with a 0.1 mm rail kink and the rung auto_satin synthesized on it), `_crossings` helper, `test_rung_at_a_small_kink_still_crosses_both_rails`, `test_simplified_kinked_satin_still_renders` (binary-backed). From upstream 97b4fb1; none of its code.
 - Adapted, not copied verbatim:
@@ -319,7 +319,7 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 
 ### P1-10 — text-to-satin twists "B" / "r" (diagnosed; blocked on Ruky's decision)
 - Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
-- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #7 (merged 2026-12-10)
 - Status: blocked — needs Ruky (unclaimed; no code changed)
 - What was tried: rendered `Br` with routing / curve refit / one-pass each switched off — defect unchanged, so it is not downstream. Compared planned pairs to written paths per column — identical, so the defect is in `plan_text`'s junction cutting: B's upper-bowl column has its inner rail cutting across the letter (overlapping B0, 90° rung fan), the lower bowl splays at the waist, r's arm column runs a rail down inside the stem. The planner's check passes them (`_crossed` sees only consecutive rungs; overlap allowance 48 mm² on B). Built a top-layer self-crossing metric (per column, underlay stripped) and validated it on controls (plain satin 0, split 0, tight snake 4/809; with underlay left on it wrongly scored 1067 — fixed). Compared with Ink/Stitch's shipped `small_font` via `font compose`: 32/33 columns clean.
 - Evidence: `docs/evidence/P1-10/` (README with options, plots, metric scripts).
@@ -332,7 +332,7 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 
 ### P1-11 — JSON error shape for Click usage errors (AUDIT M4)
 - Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
-- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #7 (merged 2026-12-10)
 - Status: done
 - What changed: `cli.py GroupedCLI.main` — with root `--json`, Click usage errors (missing required option, nonexistent `click.Path`, unknown option/command, bad type) print `{"error": {"type": "UsageError", "message", "usage"}}` on stdout + `error:` on stderr, exit 1. Without `--json`: unchanged (Click text, exit 2). SPEC §4.7, CLI skill error note.
 - How it was verified: repro before (plain text, exit 2) / after; `tests/test_usage_errors_json.py` (9: five usage-error kinds, human mode unchanged, UserError unchanged, success/help/version, `--json` after the command name). Full suite **1170 passed, 0 failed**.
@@ -342,7 +342,7 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 
 ### P1-12 — README: Linux needs libwayland-server0 (AUDIT M7)
 - Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
-- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #7 (merged 2026-12-10)
 - Status: done
 - What changed: README "Install (dev)": the Linux note (bundled `libgbm.so.1` links the system `libwayland-server.so.0`, not shipped; `apt-get install libwayland-server0`), the headless v3.3.0 install into the path binary discovery checks, and the optional engine-source checkout + `schema extract`.
 - How it was verified: `ldd` on the bundled libs — only `libgbm.so.1` needs `libwayland-server.so.0` (owned by Debian `libwayland-server0`); other "not found" libs are optional and the engine runs without them, so they are not documented. Discovery path and `schema extract` checked in `binary.py` / `commands/schema_group.py`.
@@ -352,7 +352,7 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 
 ### P1-13 — Accept relative paths (AUDIT M5)
 - Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
-- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #7 (merged 2026-12-10)
 - Status: done (approved by Ruky at P0-6)
 - What changed: `project.require_absolute` resolves relative paths and `~` against the working directory (`os.path.abspath`: collapses `..`, doesn't follow symlinks) instead of refusing; empty path → `UserError`. `to_absolute` alias. `ProjectFile.load/load_or_create` and `project_lock` now use the resolved value (they discarded it before); the REPL resolves its project once at start. SPEC §1/§2.1, CLI skill rule 4.
 - How it was verified: probe — `document open --project p.json --svg design.svg` stores an absolute `svg_path`; export from a subdirectory with `../p.json` and the absolute path from `/` both work. `tests/test_relative_paths.py` (10). Full suite **1180 passed, 0 failed**. Backward compatible: every previously valid (absolute) path is unchanged.
@@ -362,7 +362,7 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 
 ### P1-15 — CI engine-source pin v3.3.0
 - Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
-- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #7 (merged 2026-12-10)
 - Status: done
 - What changed: `.github/workflows/ci.yml` both inkstitch checkouts `ref: v3.2.2` → `v3.3.0`.
 - How it was verified: CI simulated locally (empty HOME/XDG → no binary, fresh caches; engine source at the pinned tag): v3.3.0 → 1106 passed, 0 failed, 85 skipped; v3.2.2 → 3 failed (P1-6b tests of 3.3.0-only facts). Python 3.10–3.12 not run here (3.13 local).
@@ -372,7 +372,7 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 
 ### P1-16 — `export zip --png-realistic` sends the engine's realistic flag
 - Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
-- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #7 (merged 2026-12-10)
 - Status: done
 - What changed: `commands/export.py zip`:
   - `--png-realistic` → `format-png-realistic=true` (cites `lib/extensions/zip.py`); it used to send `format-png`, pyembroidery's flat PNG.
@@ -400,7 +400,7 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 
 ### P1-10 — text-to-satin: catch stacked columns, fall back, point to shipped fonts (options 2 + 3)
 - Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
-- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #7 (merged 2026-12-10)
 - Status: done (Ruky chose 2 + 3; option 1 → P1-26)
 - What changed:
   - `trace/glyph_columns.py`: new `column_shape`, `stacked_columns`, `flag_stacked`, and `STACKED_SHARE_MAX` 0.35 / `STACKED_MIN_OVERLAP_MM2` 0.5, both with measured reasoning. `plan_text` and `_plan_merged` fail a letter with a column stacked on another.
@@ -424,7 +424,7 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 
 ### P1-7 — Phase 1 gate: reference designs vs baseline
 - Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4); Ruky approved running it ("Ok")
-- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #7 (merged 2026-12-10)
 - Status: done
 - What changed: no code. `docs/evidence/P1-7/`.
 - How it was verified:
@@ -439,7 +439,7 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 
 ### P1-29 — Rebuild reference fixtures, re-record the baseline
 - Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4); Ruky approved ("Yes")
-- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #7 (merged 2026-12-10)
 - Status: done
 - What changed:
   - `docs/evidence/baseline/` moved to `docs/evidence/baseline-P0-3/`, with a "superseded" note.
@@ -455,7 +455,7 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 
 ### P1-17 — `tools *` passes on the engine's reason
 - Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
-- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #7 (merged 2026-12-10)
 - Status: done
 - What changed:
   - `commands/tools.py run_tool_core` uses `run_extension_full`. Engine stderr goes into the payload as `engine_message` and into the no-change `note`.
@@ -475,7 +475,7 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 
 ### P1-18 — gate fill-method check: "not checked" instead of a silent pass
 - Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
-- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #7 (merged 2026-12-10)
 - Status: done
 - What changed: `artifact/gate.py` `plan_hash` returns a reason on failure. A failed render adds a `fill_method_not_checked` warning (engine stderr or exception text). SPEC gate row and the CLI skill updated.
 - How it was verified:
@@ -487,7 +487,7 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 
 ### P1-19 — flaky `test_dense_and_simplified_rails_stitch_the_same`: not reproduced
 - Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
-- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #7 (merged 2026-12-10)
 - Status: ⚠ blocked: not reproducible; unclaimed
 - What changed: nothing in code.
 - What was tried:
@@ -502,7 +502,7 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 
 ### P1-20 — engine clamps ship with the package
 - Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
-- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #7 (merged 2026-12-10)
 - Status: done
 - What changed:
   - `schema extract --write-clamp-table` (new, optional flag) writes the mined clamps to `schema/engine_clamps.json`, which is shipped in the wheel. 122 clamps for v3.3.0.
@@ -518,7 +518,7 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 
 ### P1-21 — usual ranges reviewed
 - Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
-- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #7 (merged 2026-12-10)
 - Status: done
 - What changed:
   - Every hand-picked usual range in `schema/bootstrap.py` now has its reason beside it.
@@ -537,7 +537,7 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 
 ### P1-22 — reference-design engine warnings: all harmless
 - Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
-- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #7 (merged 2026-12-10)
 - Status: done
 - What changed: no builder change. `tests/test_reference_designs.py::test_engine_warnings_are_the_accepted_set` pins the 21 accepted warnings, with each verdict stated next to the set.
 - How it was verified:
@@ -554,7 +554,7 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 
 ### P1-23 — engine warnings name their element
 - Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
-- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #7 (merged 2026-12-10)
 - Status: done
 - What changed:
   - New `svg/issue_owner.py`: troubleshoot position → element geometry in engine px space; ties settled by re-running troubleshoot on each tied element alone.
@@ -570,7 +570,7 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 
 ### P1-24 — digitize-lineart reports ink it did not stitch
 - Date / agent: 2026-12-10 / Claude Code (cloud sessions; started in 01TBisgpV3oh4rCq2wWo73Z4, finished in a follow-up session)
-- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #7 (merged 2026-12-10)
 - Status: done
 - What changed:
   - `trace/lineart.py uncovered_ink`: judges each ink pixel against the strokes (registered onto the medial axis), groups leftovers, reports patches ≥ 1 mm² that reach more than a line width past stitched ink.
@@ -590,7 +590,7 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 
 ### P1-35 — digitize-lineart step 5 measures, not snaps
 - Date / agent: 2026-12-10 / Claude Code (cloud session, follow-up to P1-24)
-- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #7 (merged 2026-12-10)
 - Status: done
 - What changed: `lineart.stroke_offset` registers the centerlines onto the ink's distance field; step 5 of `tools digitize-lineart` applies that measured offset instead of matching bboxes. `uncovered_ink` shares the helpers.
 - How it was verified:
@@ -600,4 +600,16 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
   - Full suite: 1287 passed, 12 skipped (same environmental skips as P1-24), 2 xfailed (pytest exit code 0).
 - Lessons / gotchas for future agents: "position must be measured" was right, but a bbox is the wrong measurement for centerlines, which sit half a line width inside their ink.
 - Follow-up tasks added to ROADMAP: P1-36 (recovery pass stitches a chord across a thick ring).
+- Needs Ruky to test on a machine?: no
+
+### CI on main — first full CI run of the Phase 1 work
+- Date / agent: 2026-12-10 / Claude Code (cloud session, follow-up to P1-24/P1-35)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #8 (merged 2026-12-10), then this entry's PR
+- Status: done
+- What changed:
+  - PR #8: `tests/test_pair_rungs.py` imported `from tests.test_artifact_gate`. CI runs plain `pytest`, which puts `tests/` on `sys.path`, not the repo root, so collection failed on every job and PR #7 merged with no test run on CI. Now `from test_artifact_gate import make_project`, like `tests/test_engine_gate.py`.
+  - `.gitattributes`: reference fixtures `-text`. On PR #8's CI, Linux py3.10–3.12 passed; Windows failed only `test_baseline_was_taken_from_the_current_fixtures` ("cap_logo.svg changed since the baseline") because the Windows checkout converted the fixtures to CRLF.
+- How it was verified: plain `pytest` on test_pair_rungs.py fails before, 8 passed after. The Windows fix can only be confirmed on CI.
+- Lessons / gotchas for future agents: run plain `pytest` (as CI does), not only `python -m pytest`, which adds the working directory to `sys.path` and hides bad imports. A test that hashes files breaks on Windows checkouts unless `.gitattributes` keeps them byte-exact.
+- Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: no
