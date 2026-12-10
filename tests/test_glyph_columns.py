@@ -800,3 +800,28 @@ class TestRoutedHandoffRails:
         rail_a, rail_b = [(4.6, 0.0), (0.0, 0.0)], [(4.6, 4.0), (0.0, 4.0)]
         assert _engine_rail_indices([rung, rail_a, rail_b]) == (1, 2)
         assert _engine_rail_indices([rail_a, rail_b]) == (0, 1)
+
+
+@needs_planner
+class TestTranslationInvariance:
+    """P1-27: a glyph's plan must not depend on where it sits on the line.
+    DejaVu Sans Bold "B" at 6 mm planned three different ways alone, first in
+    "Br" and after an "x" (stacked share 0.41 / 0.50 / 0.83)."""
+
+    @staticmethod
+    def _plan_of(text, idx):
+        from cli_anything_inkstitch.trace.glyph_columns import plan_text
+        lt = plan_text(FONT, text, 6.0)[idx]
+        pts = [p for c in lt.contours for p in c]
+        ox, oy = min(p[0] for p in pts), min(p[1] for p in pts)
+
+        def rel(seq):
+            return [(round(x - ox, 6), round(y - oy, 6)) for x, y in seq]
+        return ([(rel(c.left), rel(c.right), c.closed) for c in lt.columns],
+                lt.ok, lt.check.get("stacked_share"))
+
+    def test_B_plans_identically_wherever_it_sits(self):
+        alone = self._plan_of("B", 0)
+        assert alone[0], "B planned no columns"
+        for text, idx in (("Br", 0), ("xB", 1), ("xxB", 2), ("iB", 1)):
+            assert self._plan_of(text, idx) == alone, text

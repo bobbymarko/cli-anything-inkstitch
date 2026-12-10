@@ -260,38 +260,63 @@ def plan_text(font_path: str | Path, text: str, height_mm: float, *,
         moved = [c + [x, 0.0] for c in contours]
         allp = np.vstack(moved)
         box = (allp[:, 0].min(), allp[:, 1].min(), allp[:, 0].max(), allp[:, 1].max())
-        raw.append((ch, moved, box))
+        raw.append((ch, moved, box, contours, x))
         x += adv + gap
     if not raw:
         raise UserError("nothing to stitch")
-    x0 = min(b[0] for _, _, b in raw)
-    x1 = max(b[2] for _, _, b in raw)
-    y0 = min(b[1] for _, _, b in raw)
-    y1 = max(b[3] for _, _, b in raw)
+    x0 = min(b[0] for _, _, b, _, _ in raw)
+    x1 = max(b[2] for _, _, b, _, _ in raw)
+    y0 = min(b[1] for _, _, b, _, _ in raw)
+    y1 = max(b[3] for _, _, b, _, _ in raw)
     dx, dy = -(x0 + x1) / 2, -(y0 + y1) / 2
     shells = []
-    for ch, moved, box in raw:
+    for ch, moved, box, _native, _x in raw:
         moved = [c + [dx, dy] for c in moved]
         box = (box[0] + dx, box[1] + dy, box[2] + dx, box[3] + dy)
         shells.append(col.Letter(ch, [], moved, box))
     if merge_joins:
         return _plan_merged(shells, ac)
     out = []
-    for sh in shells:
+    for sh, (_ch, _moved, _box, native, x) in zip(shells, raw):
+        # Plan each glyph in its own font frame and move the result into
+        # place (P1-27). The planner is not translation-invariant: shifting a
+        # glyph changes float rounding enough to flip discrete choices (a
+        # DejaVu Sans Bold "B" at 6 mm planned three different ways alone,
+        # first in "Br", and after an "x"). Planning the same input every
+        # time makes a letter's plan independent of where it sits.
+        allp = np.vstack(native)
+        nbox = (allp[:, 0].min(), allp[:, 1].min(), allp[:, 0].max(), allp[:, 1].max())
+        shift = (x + dx, dy)
         try:
-            strokes = letter_strokes(sh.outline, height_mm, overlap_feet=True)
-            strokes = col.tuck_order(strokes, sh.outline, sh.box)
-            cols = col.letter_columns(strokes, sh.outline, sh.box, spacing,
+            strokes = letter_strokes(native, height_mm, overlap_feet=True)
+            strokes = col.tuck_order(strokes, native, nbox)
+            cols = col.letter_columns(strokes, native, nbox, spacing,
                                       col.RING_OVERLAP_MM, col.BUTT_OVERLAP_MM, tuck=True)
-            lt = col.Letter(sh.char, [ac.trim_tips(c) for c in cols], sh.outline, sh.box,
+            lt = col.Letter(sh.char, [ac.trim_tips(c) for c in cols], native, nbox,
                             strokes, butt_overlap=col.BUTT_OVERLAP_MM)
             check = ac.flat_check(lt)
         except Exception as exc:  # noqa: BLE001 - one unplannable glyph falls back alone
             out.append(PlannedLetter(sh.char, [], [[tuple(map(float, p)) for p in c] for c in sh.outline],
                                      False, {}, f"no column plan ({type(exc).__name__}: {str(exc)[:80]})"))
             continue
-        out.append(flag_stacked(_from_letter(lt, bool(check["ok"]), check)))
+        out.append(_shifted(flag_stacked(_from_letter(lt, bool(check["ok"]), check)), shift))
     return out
+
+
+def _shifted(lt: PlannedLetter, shift) -> PlannedLetter:
+    """lt moved by shift (mm): columns, outline and the check's positions."""
+    sx, sy = float(shift[0]), float(shift[1])
+
+    def mv(pts):
+        return [(px + sx, py + sy) for px, py in pts]
+    check = dict(lt.check)
+    if check.get("bare_patches"):
+        check["bare_patches"] = [
+            {**g, "at": [round(g["at"][0] + sx, 1), round(g["at"][1] + sy, 1)]}
+            if "at" in g else g for g in check["bare_patches"]]
+    return PlannedLetter(lt.char,
+                         [PlannedColumn(mv(c.left), mv(c.right), c.closed) for c in lt.columns],
+                         [mv(c) for c in lt.contours], lt.ok, check, lt.error)
 
 
 # A letter fails its plan when one satin column lies mostly on top of another
