@@ -1,0 +1,421 @@
+{
+  "import": {
+    "background": "transparent",
+    "layers": [
+      {
+        "group": "color_1",
+        "color": "#f38b1c",
+        "area_mm2": 456.2,
+        "elements": [
+          "elem_1"
+        ],
+        "source_color": "#f08a24",
+        "thread": {
+          "name": "Honeydew",
+          "number": "1955",
+          "delta_e94": 0.82
+        }
+      },
+      {
+        "group": "color_2",
+        "color": "#0f4678",
+        "area_mm2": 1482.5,
+        "elements": [
+          "elem_2",
+          "elem_3",
+          "elem_4",
+          "elem_5",
+          "elem_6",
+          "elem_7",
+          "elem_8",
+          "elem_9"
+        ],
+        "source_color": "#213c69",
+        "thread": {
+          "name": "Royal Blue",
+          "number": "1843",
+          "delta_e94": 3.37
+        }
+      },
+      {
+        "group": "color_3",
+        "color": "#ecece6",
+        "area_mm2": 52.2,
+        "elements": [
+          "elem_10",
+          "elem_11"
+        ],
+        "source_color": "#fcfdfd",
+        "thread": {
+          "name": "Blanc de Blanc",
+          "number": "1804",
+          "delta_e94": 4.09
+        }
+      }
+    ],
+    "fidelity": {
+      "agreement": 0.9985,
+      "layer_iou": {
+        "#f08a24": 0.996,
+        "#213c69": 0.9964,
+        "#fcfdfd": 0.9841
+      }
+    },
+    "specks": {
+      "count": 0,
+      "area_mm2": 0,
+      "by_color": [],
+      "largest": []
+    },
+    "nodes": {
+      "before": 8246,
+      "after": 181
+    },
+    "collisions": []
+  },
+  "shapes_to_satin": [
+    {
+      "shape": "elem_3",
+      "stitch": "satin",
+      "columns": 1,
+      "column_widths_mm": [
+        2.04
+      ],
+      "wide_as_fill": null
+    },
+    {
+      "shape": "elem_6",
+      "stitch": "satin",
+      "columns": 4,
+      "column_widths_mm": [
+        2.16,
+        1.85,
+        2.45,
+        2.28
+      ],
+      "wide_as_fill": null
+    },
+    {
+      "shape": "elem_7",
+      "stitch": "fill",
+      "columns": 0,
+      "column_widths_mm": null,
+      "wide_as_fill": null
+    },
+    {
+      "shape": "elem_5",
+      "stitch": "satin",
+      "columns": 1,
+      "column_widths_mm": [
+        2.56
+      ],
+      "wide_as_fill": null
+    },
+    {
+      "shape": "elem_8",
+      "stitch": "satin",
+      "columns": 1,
+      "column_widths_mm": [
+        2.52
+      ],
+      "wide_as_fill": null
+    },
+    {
+      "shape": "elem_9",
+      "stitch": "satin",
+      "columns": 2,
+      "column_widths_mm": [
+        2.55,
+        1.89
+      ],
+      "wide_as_fill": null
+    },
+    {
+      "shape": "elem_4",
+      "stitch": "satin",
+      "columns": 1,
+      "column_widths_mm": [
+        2.08
+      ],
+      "wide_as_fill": null
+    },
+    {
+      "shape": "elem_1",
+      "stitch": "fill",
+      "columns": 0,
+      "column_widths_mm": null,
+      "wide_as_fill": null
+    },
+    {
+      "shape": "elem_2",
+      "stitch": "fill",
+      "columns": 0,
+      "column_widths_mm": null,
+      "wide_as_fill": null
+    },
+    {
+      "shape": "elem_11",
+      "stitch": "fill",
+      "columns": 0,
+      "column_widths_mm": null,
+      "wide_as_fill": null
+    },
+    {
+      "shape": "elem_10",
+      "stitch": "fill",
+      "columns": 0,
+      "column_widths_mm": null,
+      "wide_as_fill": null
+    }
+  ],
+  "fill_angles": {
+    "elem_7": "15",
+    "elem_1": "-60",
+    "elem_2": "15",
+    "elem_11": "60",
+    "elem_10": "60"
+  },
+  "sequence": {
+    "mode": "cap",
+    "dry_run": false,
+    "moved": 7,
+    "runs": [
+      {
+        "color": "#0f4678",
+        "before": [
+          "elem_6_c0",
+          "elem_6_c1",
+          "elem_6_c2",
+          "elem_6_c3"
+        ],
+        "after": [
+          "elem_6_c2",
+          "elem_6_c1",
+          "elem_6_c0",
+          "elem_6_c3"
+        ],
+        "trims_changed": 2
+      },
+      {
+        "color": "#0f4678",
+        "before": [
+          "elem_3_sat",
+          "elem_6_sat",
+          "elem_7_sat",
+          "elem_5_sat",
+          "elem_8_sat",
+          "elem_9_sat",
+          "elem_4_sat"
+        ],
+        "after": [
+          "elem_6_sat",
+          "elem_5_sat",
+          "elem_4_sat",
+          "elem_7_sat",
+          "elem_8_sat",
+          "elem_9_sat",
+          "elem_3_sat"
+        ],
+        "trims_changed": 0
+      }
+    ]
+  },
+  "trims": {
+    "decisions": [
+      {
+        "id": "elem_6_c2",
+        "jump_mm": 9.63,
+        "action": "keep",
+        "reason": "crosses open fabric (2/9 exposed)"
+      },
+      {
+        "id": "elem_6_c1",
+        "jump_mm": 5.98,
+        "action": "keep",
+        "reason": "crosses open fabric (9/9 exposed)"
+      },
+      {
+        "id": "elem_6_c0",
+        "jump_mm": 6.82,
+        "action": "keep",
+        "reason": "crosses open fabric (6/9 exposed)"
+      },
+      {
+        "id": "elem_6_c3",
+        "jump_mm": 8.08,
+        "action": "keep",
+        "reason": "crosses open fabric (9/9 exposed)"
+      },
+      {
+        "id": "elem_5_c0",
+        "jump_mm": 7.8,
+        "action": "keep",
+        "reason": "crosses open fabric (9/9 exposed)"
+      },
+      {
+        "id": "elem_4_c0",
+        "action": "keep",
+        "reason": "color change",
+        "jump_mm": null
+      },
+      {
+        "id": "elem_7",
+        "action": "keep",
+        "reason": "color change",
+        "jump_mm": null
+      },
+      {
+        "id": "elem_8_c0",
+        "jump_mm": 14.56,
+        "action": "keep",
+        "reason": "crosses open fabric (9/9 exposed)"
+      },
+      {
+        "id": "elem_9_c1",
+        "jump_mm": 78.97,
+        "action": "keep",
+        "reason": "crosses open fabric (7/9 exposed)"
+      },
+      {
+        "id": "elem_3_c0",
+        "action": "keep",
+        "reason": "color change",
+        "jump_mm": null
+      },
+      {
+        "id": "elem_1",
+        "jump_mm": 21.05,
+        "action": "keep",
+        "reason": "crosses open fabric (9/9 exposed)"
+      },
+      {
+        "id": "elem_2",
+        "jump_mm": 1.95,
+        "action": "strip",
+        "reason": "short jump (1.9mm)"
+      },
+      {
+        "id": "elem_11",
+        "jump_mm": 29.38,
+        "action": "keep",
+        "reason": "crosses open fabric (9/9 exposed)"
+      },
+      {
+        "id": "elem_10",
+        "action": "keep",
+        "reason": "last element",
+        "jump_mm": null
+      }
+    ],
+    "kept": 13,
+    "stripped": 1,
+    "dry_run": false
+  },
+  "lint": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "checked_objects": 15,
+    "hoop": {
+      "width_mm": 100.0,
+      "height_mm": 100.0,
+      "name": "100x100"
+    },
+    "cap": {
+      "cap_style": "structured",
+      "cap_frame": "standard",
+      "max_height_mm": 53.3,
+      "max_width_mm": 114.3,
+      "min_bill_gap_mm": 9.5,
+      "bill_gap_mm": null
+    }
+  },
+  "gate": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "checked_objects": 15,
+    "engine_checked": true,
+    "engine": {
+      "stitches": 6105,
+      "trims": 13,
+      "satin_columns": 10,
+      "single_pass_columns": 10,
+      "multi_pass_columns": 0,
+      "untrimmed_moves": 0,
+      "untrimmed_mm": [],
+      "entry_jump_mm": 23.7,
+      "longest_stitch_mm": 4.32,
+      "cached": false,
+      "svg_sha256": "bfb9dbfa79312b026aef743216a44240c2b841d4a795884e1a7b2647db2aa8ea",
+      "engine_seconds": 3.4
+    }
+  },
+  "export": {
+    "out": "/home/user/cli-anything-inkstitch/docs/evidence/P5-4/out/summit.dst",
+    "format": "dst",
+    "bytes": 19031,
+    "stitches": 6105,
+    "engine_check": {
+      "checked": true,
+      "errors": 0,
+      "warnings": 4,
+      "type_warnings": 0,
+      "issues": [
+        {
+          "category": "warning",
+          "name": "Satin has no rungs",
+          "id": "elem_6_c3",
+          "label": "",
+          "x_mm": 34.268,
+          "y_mm": 44.743
+        },
+        {
+          "category": "warning",
+          "name": "Satin has no rungs",
+          "id": "elem_8_c0",
+          "label": "",
+          "x_mm": 67.649,
+          "y_mm": 44.155
+        },
+        {
+          "category": "warning",
+          "name": "Satin has no rungs",
+          "id": "elem_9_c0",
+          "label": "",
+          "x_mm": 77.99,
+          "y_mm": 52.965
+        },
+        {
+          "category": "warning",
+          "name": "Satin has exactly two rungs",
+          "id": "elem_9_c1",
+          "label": "",
+          "x_mm": 76.806,
+          "y_mm": 43.685
+        }
+      ]
+    }
+  },
+  "decode": {
+    "format": "dst",
+    "stitches": 6105,
+    "jumps": 23,
+    "trims": 13,
+    "color_changes": 3,
+    "stops": 0,
+    "threads": 0,
+    "longest_stitch_mm": 4.3,
+    "longest_jump_mm": 13.3,
+    "longest_thread_mm": 4.3,
+    "bounding_box": {
+      "min_x_mm": -40.0,
+      "min_y_mm": -24.6,
+      "max_x_mm": 40.0,
+      "max_y_mm": 24.6,
+      "width_mm": 80.0,
+      "height_mm": 49.2
+    },
+    "path": "/home/user/cli-anything-inkstitch/docs/evidence/P5-4/out/summit.dst"
+  }
+}

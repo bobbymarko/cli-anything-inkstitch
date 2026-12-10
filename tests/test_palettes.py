@@ -60,3 +60,32 @@ class TestEnginePalettes:
         for t in pal["threads"][:10]:
             assert t["hex"].startswith("#") and len(t["hex"]) == 7
             assert t["name"] and t["number"]
+
+
+class TestPalettesDir:
+    """Where the engine itself looks (lib/utils/paths.py get_bundled_dir)."""
+
+    @pytest.mark.parametrize("layout", ["linux", "mac"])
+    def test_installed_bundle_layouts(self, tmp_path, monkeypatch, layout):
+        import cli_anything_inkstitch.binary as B
+        import cli_anything_inkstitch.schema.cache as C
+        ext = tmp_path / "inkstitch"
+        if layout == "linux":     # <ext>/bin/inkstitch, <ext>/palettes
+            binary, pal = ext / "bin" / "inkstitch", ext / "palettes"
+        else:                     # .app/Contents/MacOS/inkstitch, ../Resources/palettes
+            binary = ext / "Contents" / "MacOS" / "inkstitch"
+            pal = ext / "Contents" / "Resources" / "palettes"
+        binary.parent.mkdir(parents=True)
+        binary.write_text("")
+        pal.mkdir(parents=True)
+        (pal / "InkStitch Testco.gpl").write_text(
+            GPL.replace("Testco Rayon", "Testco"), encoding="utf-8")
+        # the engine only loads InkStitch*.gpl (lib/threads/catalog.py)
+        (pal / "Other.gpl").write_text(GPL.replace("Testco Rayon", "Other"),
+                                       encoding="utf-8")
+        monkeypatch.setattr(C, "load_schema", lambda: {"source": {}})
+        monkeypatch.setattr(B, "discover", lambda: str(binary))
+        P._CACHE.clear()
+        assert P.palettes_dir() == pal
+        assert P.list_palettes() == ["Testco"]
+        P._CACHE.clear()

@@ -186,12 +186,15 @@ Total: 10 groups. Detailed surface follows.
 ```
 document new        --project <abs>  --svg <abs>  [--hoop <name>|--hoop-mm WxH]
 document open       --project <abs>  --svg <abs>  [--force]      # creates project pointing at existing SVG
+document import-image --project <abs> --image <path> (--width-mm <f>|--height-mm <f>) [--colors N] [--background auto|none|#rrggbb] [--overlap-mm <f>] [--sew-first <#rrggbb,...>] [--min-area-mm2 <f>] [--min-width-mm <f>] [--simplify-mm <f>] [--palette <name>] [--preview <png>] [--svg-out <abs>] [--force]   # raster → traced color layers (P5-1)
 document save       --project <abs>  [--svg-out <abs>]           # flushes SVG; --svg-out copies to new path
 document info       --project <abs>                              # prints SVG dims, hoop, units, palette, element count, stitch_type histogram
 document set-hoop   --project <abs>  --name <preset> | --width-mm <f> --height-mm <f>
 document set-units  --project <abs>  --units mm|in
 document set-machine-target --project <abs>  --format dst|pes|jef|vp3|exp
 document set-palette --project <abs>  --palette <name>           # writes inkstitch:thread-palette in <metadata>
+document apply-palette --project <abs> --palette <name> [--ids a,b] [--dry-run]   # snap colors to nearest threads (P5-2)
+document list-palettes                                            # palette names the engine ships
 document set-collapse-len   --project <abs>  --mm <f>            # default 3.0
 document set-min-stitch-len --project <abs>  --mm <f>            # default 0.1
 document json       --project <abs>                              # dump raw project JSON

@@ -1704,6 +1704,27 @@ def _sews_as_fill(lt, spec: dict, fallback: str) -> bool:
     return as_fill
 
 
+def _wide_fill_reason(lt, spec: dict) -> str | None:
+    """Why a planned shape should sew as its fill rather than satin, or None.
+
+    The rule `element describe` gives as width_advice (embroidery/wide_shapes.py advise): a column
+    over 7 mm whose widest interior point is at least twice its narrowest is a fill, because a
+    split satin's stitches would change length along it (a disc planned as one 17 mm column). An
+    override's stitch: satin keeps the satin."""
+    if spec.get("stitch") == "satin":
+        return None
+    from cli_anything_inkstitch.embroidery.wide_shapes import advise
+    for c in lt.columns:
+        w = c.widths()
+        if not w:
+            continue
+        inner = sorted(w[1:-1]) if len(w) > 4 else sorted(w)
+        adv = advise(sorted(w)[len(w) // 2], inner[0], inner[-1])
+        if adv["choice"] == "fill":
+            return adv["reason"]
+    return None
+
+
 _UNDERLAY_KEYS = {"center": "center_walk_underlay", "contour": "contour_underlay",
                   "edge": "contour_underlay", "zigzag": "zigzag_underlay"}
 
@@ -1874,10 +1895,14 @@ def _doc_mm_frame(root, uu_per_mm):
 @click.option("--keep-curves/--no-keep-curves", default=True, show_default=True,
               help="Write each column with a few explicit rungs and bezier rails (a handful of "
                    "handles in the editor) instead of one rail node per stitch pair.")
+@click.option("--wide-as-fill/--no-wide-as-fill", default=True, show_default=True,
+              help="Keep a shape as its fill when a column is over 7 mm wide and its width at least "
+                   "doubles along it (a disc, a wedge): the satin-or-fill rule of `element describe` "
+                   "width_advice (embroidery/wide_shapes.py). Override per shape: stitch: satin.")
 @click.pass_context
 def shapes_to_satin(ctx, project_path, ids, fallback, fabric, pull_comp_mm, travel, route, one_column,
                     spread_turns, end_style, tidy_joins, joint_overlap_mm, one_pass, merge_colors_de, max_colors, keep_order, keep_duplicates, overrides_path,
-                    cases_path, keep_curves, joints="knockout"):
+                    cases_path, keep_curves, wide_as_fill=True, joints="knockout"):
     """Digitize filled artwork shapes (a logo) as per-stroke satin columns.
 
     The planner that text-to-satin uses for letters, applied to any filled
@@ -1997,6 +2022,9 @@ def shapes_to_satin(ctx, project_path, ids, fallback, fabric, pull_comp_mm, trav
                 apply_order(lt, gc.route_order(lt, outward_from=sew_origin if outward else None))
         stroke_w = f"{0.1 * uu_per_mm:.3f}"
         fill_of = [_sews_as_fill(lt, spec, fallback) for lt, spec in zip(planned, spec_of)]
+        wide_of = [_wide_fill_reason(lt, spec) if wide_as_fill and not f else None
+                   for lt, spec, f in zip(planned, spec_of, fill_of)]
+        fill_of = [f or bool(w) for f, w in zip(fill_of, wide_of)]
         run_of = [_hairline_run(lt, spec) for lt, spec in zip(planned, spec_of)]
         fill_of = [f or bool(r) for f, r in zip(fill_of, run_of)]    # not a satin: one-pass etc. skip it
         # One underlay setting per design region (same thread, near each other): see underlay_regions.
@@ -2156,6 +2184,7 @@ def shapes_to_satin(ctx, project_path, ids, fallback, fabric, pull_comp_mm, trav
                                "column_widths_mm": [round(_median_width(c.widths()), 2) for c in lt.columns]}
                               if region_of[i] is not None and region_of[i] in region_w else {}),
                            **({"warning": warn} if (warn := _shape_warning(lt, chk, as_fill, run_of[i])) else {}),
+                           **({"wide_as_fill": wide_of[i]} if wide_of[i] else {}),
                            "stitch": "run" if run_of[i] else ("fill" if as_fill else "satin"),
                            "columns": 0 if as_fill else len(lt.columns), "plan_ok": lt.ok,
                            **({"error": lt.error} if lt.error else {}),

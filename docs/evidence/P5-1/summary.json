@@ -1,0 +1,233 @@
+{
+  "badge.png": {
+    "created_project": true,
+    "source_px": [
+      600,
+      400
+    ],
+    "background": "transparent",
+    "layers": [
+      {
+        "group": "color_1",
+        "color": "#f2c230",
+        "area_mm2": 2753.4,
+        "elements": [
+          "elem_1",
+          "elem_2"
+        ]
+      },
+      {
+        "group": "color_2",
+        "color": "#203b68",
+        "area_mm2": 1062.3,
+        "elements": [
+          "elem_3",
+          "elem_4",
+          "elem_5",
+          "elem_6",
+          "elem_7"
+        ]
+      },
+      {
+        "group": "color_3",
+        "color": "#c62a28",
+        "area_mm2": 146.7,
+        "elements": [
+          "elem_8"
+        ]
+      }
+    ],
+    "fidelity": {
+      "agreement": 0.998,
+      "layer_iou": {
+        "#f2c230": 0.9969,
+        "#203b68": 0.9915,
+        "#c62a28": 0.9879
+      }
+    },
+    "specks": {
+      "count": 0,
+      "area_mm2": 0,
+      "by_color": [],
+      "largest": []
+    },
+    "nodes": {
+      "before": 8806,
+      "after": 217
+    },
+    "control_inkscape_vs_rasterizer": 0.9991
+  },
+  "badge.jpg": {
+    "created_project": true,
+    "source_px": [
+      600,
+      400
+    ],
+    "background": "#feffff",
+    "layers": [
+      {
+        "group": "color_1",
+        "color": "#f1c032",
+        "area_mm2": 2754.0,
+        "elements": [
+          "elem_1",
+          "elem_2"
+        ]
+      },
+      {
+        "group": "color_2",
+        "color": "#223a66",
+        "area_mm2": 1065.5,
+        "elements": [
+          "elem_3",
+          "elem_4",
+          "elem_5",
+          "elem_6",
+          "elem_7"
+        ]
+      },
+      {
+        "group": "color_3",
+        "color": "#c52c26",
+        "area_mm2": 147.6,
+        "elements": [
+          "elem_8"
+        ]
+      }
+    ],
+    "fidelity": {
+      "agreement": 0.9978,
+      "layer_iou": {
+        "#f1c032": 0.9964,
+        "#223a66": 0.9909,
+        "#c52c26": 0.9864
+      }
+    },
+    "specks": {
+      "count": 0,
+      "area_mm2": 0,
+      "by_color": [],
+      "largest": []
+    },
+    "nodes": {
+      "before": 8800,
+      "after": 221
+    },
+    "control_inkscape_vs_rasterizer": 0.9989
+  },
+  "ring.jpg": {
+    "created_project": true,
+    "source_px": [
+      400,
+      300
+    ],
+    "background": "#fefdfd",
+    "layers": [
+      {
+        "group": "color_1",
+        "color": "#c71f20",
+        "area_mm2": 1570.2,
+        "elements": [
+          "elem_1"
+        ]
+      },
+      {
+        "group": "color_2",
+        "color": "#1429a0",
+        "area_mm2": 510.0,
+        "elements": [
+          "elem_2"
+        ]
+      }
+    ],
+    "fidelity": {
+      "agreement": 0.9981,
+      "layer_iou": {
+        "#c71f20": 0.9945,
+        "#1429a0": 0.9989
+      }
+    },
+    "specks": {
+      "count": 5,
+      "area_mm2": 0.84,
+      "by_color": [
+        {
+          "color": "#122c8f",
+          "reason": "area",
+          "count": 5
+        }
+      ],
+      "largest": [
+        {
+          "color": "#122c8f",
+          "into": "#1429a0",
+          "reason": "area",
+          "area_mm2": 0.28,
+          "bbox_px": [
+            370,
+            101,
+            372,
+            105
+          ]
+        },
+        {
+          "color": "#122c8f",
+          "into": "#1429a0",
+          "reason": "area",
+          "area_mm2": 0.24,
+          "bbox_px": [
+            375,
+            108,
+            378,
+            110
+          ]
+        },
+        {
+          "color": "#122c8f",
+          "into": "#1429a0",
+          "reason": "area",
+          "area_mm2": 0.16,
+          "bbox_px": [
+            252,
+            106,
+            254,
+            108
+          ]
+        },
+        {
+          "color": "#122c8f",
+          "into": "#1429a0",
+          "reason": "area",
+          "area_mm2": 0.08,
+          "bbox_px": [
+            372,
+            193,
+            373,
+            195
+          ]
+        },
+        {
+          "color": "#122c8f",
+          "into": "#1429a0",
+          "reason": "area",
+          "area_mm2": 0.08,
+          "bbox_px": [
+            252,
+            197,
+            254,
+            199
+          ]
+        }
+      ]
+    },
+    "nodes": {
+      "before": 1994,
+      "after": 31
+    },
+    "control_inkscape_vs_rasterizer": 0.9994
+  },
+  "smoothing_curve_count": {
+    "0.0": 113,
+    "1.0": 106
+  }
+}

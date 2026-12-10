@@ -64,7 +64,9 @@ def _bundled_symbol(command: str):
     if not binary:
         return None
     b = Path(binary)
+    # get_bundled_dir layouts (lib/utils/paths.py); see embroidery/palettes.py
     for candidate in (b.parent.parent / "Resources" / "symbols" / "inkstitch.svg",
+                      b.parent.parent / "symbols" / "inkstitch.svg",
                       b.parent / "symbols" / "inkstitch.svg",
                       b.parent / "_internal" / "symbols" / "inkstitch.svg"):
         if candidate.is_file():

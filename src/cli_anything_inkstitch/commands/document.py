@@ -16,7 +16,6 @@ from cli_anything_inkstitch.svg.document import (
     all_addressable_elements,
     load_svg,
     save_svg,
-    sha256_of,
 )
 from cli_anything_inkstitch.svg.elements import classify, element_summary
 
@@ -74,6 +73,186 @@ def open_cmd(ctx, project_path, svg_path, force):
     if unit_warning:
         payload["unit_warning"] = unit_warning
     emit(ctx, payload, human=f"opened {svg_path} in {project_path}")
+
+
+@document.command("import-image")
+@click.option("--project", "project_path", required=True, type=click.Path())
+@click.option("--image", "image_path", required=True, type=click.Path(),
+              help="Source raster (PNG/JPG/...): a logo or flat-color artwork.")
+@click.option("--svg-out", "svg_out", type=click.Path(), default=None,
+              help="Where to write the traced SVG (default: next to the "
+                   "project, same stem).")
+@click.option("--width-mm", type=float, default=None)
+@click.option("--height-mm", type=float, default=None,
+              help="Physical size; give one, the other follows the aspect.")
+@click.option("--colors", type=click.IntRange(1, 32), default=6, show_default=True,
+              help="Most colors to keep (background included); near-identical "
+                   "ones are merged, so the result can have fewer.")
+@click.option("--background", default="auto", show_default=True,
+              help="'auto' (transparent pixels, else the dominant border "
+                   "color), 'none' (stitch every color), or a #rrggbb to drop.")
+@click.option("--overlap-mm", type=float, default=None,
+              help="How far each color runs under the colors stitched after "
+                   "it, so pull can't open a gap at the seam "
+                   "[default: the shapes-to-satin tuck, 0.3].")
+@click.option("--sew-first", default=None,
+              help="Comma-separated #rrggbb colors that sew first, in this "
+                   "order (nearest layer each); the rest follow, largest "
+                   "first. A raster can't tell which shape is in front: put "
+                   "the ones behind first (a sun behind a mountain), so the "
+                   "front shape sews last and keeps a crisp edge.")
+@click.option("--min-area-mm2", type=float, default=None,
+              help="Regions smaller than this merge into their surroundings "
+                   "(specks dropped, pinholes closed) [default: the engine's "
+                   "Small Fill limit, 20 px^2 = 1.4 mm^2; 0 = off].")
+@click.option("--min-width-mm", type=float, default=None,
+              help="Regions thinner than this everywhere merge too "
+                   "[default: the narrowest satin, 0.5; 0 = off].")
+@click.option("--simplify-mm", type=float, default=None,
+              help="Refit outlines within this distance to cut nodes "
+                   "[default: 0.05, the editor's curve-fit tolerance; 0 = off].")
+@click.option("--palette", default=None,
+              help="Snap every layer to its nearest thread in this palette "
+                   "(as `document apply-palette`) and record the palette.")
+@click.option("--preview", "preview_path", type=click.Path(), default=None,
+              help="Write a PNG: source | color-reduced | traced layers.")
+@click.option("--force", is_flag=True,
+              help="Overwrite an existing SVG / re-point an attached project.")
+@click.pass_context
+def import_image(ctx, project_path, image_path, svg_out, width_mm, height_mm,
+                 colors, background, overlap_mm, sew_first, min_area_mm2, min_width_mm,
+                 simplify_mm, palette, preview_path, force):
+    """Trace a color raster into a px-unit SVG of fill shapes, one group per color.
+
+    Pipeline (trace/image_import.py documents each stage): flatten alpha ->
+    cluster to <= --colors flat colors (k-means in Lab) -> fold anti-alias
+    slivers -> drop the background -> merge specks -> trace each color
+    (blur + marching squares, refit to curves) -> one <g id="color_N"> per
+    color, largest area first (or --sew-first).  Every
+    shape is a plain fill; style them with `params` / `tools` afterwards.
+    The payload's `fidelity` compares the traced layers with the
+    color-reduced source pixel by pixel.
+    """
+    from cli_anything_inkstitch.trace import image_import as ii
+    from cli_anything_inkstitch.trace.shape_prep import KNOCKOUT_TUCK_MM
+
+    if (width_mm is None) == (height_mm is None):
+        raise UserError("give exactly one of --width-mm / --height-mm "
+                        "(the other follows the source aspect ratio)")
+    project_path = require_absolute(project_path, "project")
+    if not Path(image_path).exists():
+        raise UserError(f"image not found: {image_path}")
+    if svg_out is None:
+        stem = Path(project_path).with_suffix("")
+        if str(stem).endswith(".inkstitch-cli"):
+            stem = Path(str(stem)[: -len(".inkstitch-cli")])
+        svg_out = f"{stem}.svg"
+    svg_out = require_absolute(str(Path(svg_out).resolve()), "svg-out")
+    if Path(svg_out).exists() and not force:
+        raise UserError(f"{svg_out} exists (use --force to overwrite)")
+    if overlap_mm is None:
+        overlap_mm = KNOCKOUT_TUCK_MM
+    if overlap_mm < 0:
+        raise UserError("--overlap-mm must be >= 0")
+    knobs = {"speck_area_mm2": (min_area_mm2, ii.SPECK_AREA_MM2),
+             "speck_width_mm": (min_width_mm, ii.SPECK_WIDTH_MM),
+             "simplify_mm": (simplify_mm, ii.SIMPLIFY_MM)}
+    knobs = {k: (d if v is None else v) for k, (v, d) in knobs.items()}
+    if any(v < 0 for v in knobs.values()):
+        raise UserError("--min-area-mm2 / --min-width-mm / --simplify-mm must be >= 0")
+    try:
+        tree, kd, result = ii.import_image(
+            image_path, colors=colors, width_mm=width_mm, height_mm=height_mm,
+            background=background, overlap_mm=overlap_mm,
+            sew_first=[s for s in (sew_first or "").split(",") if s.strip()], **knobs)
+    except (ValueError, RuntimeError) as exc:
+        raise UserError(str(exc)) from exc
+    painted = ii.rasterize_layers(tree, kd, result.size)
+    fid = ii.fidelity(result, painted)
+    snapped = None
+    if palette:
+        from cli_anything_inkstitch.embroidery.palettes import (
+            list_palettes,
+            read_palette,
+        )
+        from cli_anything_inkstitch.embroidery.thread_match import apply_palette
+        from cli_anything_inkstitch.svg.document import set_inkstitch_metadata
+        pal = read_palette(palette)
+        if pal is None:
+            raise UserError(f"unknown palette {palette!r}; known: "
+                            + (", ".join(list_palettes()) or "none found"))
+        snapped = {row["from"]: row for row in apply_palette(tree, pal)["colors"]}
+        set_inkstitch_metadata(tree, "thread-palette", palette)
+
+    with project_lock(project_path):
+        proj, created = ProjectFile.load_or_create(project_path)
+        if proj.svg_path and proj.svg_path != svg_out and not force:
+            raise UserError(
+                f"project already attached to {proj.svg_path} (use --force to switch)")
+        proj.svg_sha256 = save_svg(tree, svg_out)
+        proj.svg_path = svg_out
+        proj.save()
+
+    if preview_path:
+        ii.preview_png(image_path, result, painted, preview_path)
+
+    mm_per_src_px = (kd / ii.PX_PER_MM)
+    layers = []
+    for n, layer in enumerate(result.layers, start=1):
+        g = tree.getroot().find(f".//{{{ii.SVG_NS}}}g[@id='color_{n}']")
+        row = {
+            "group": f"color_{n}",
+            "color": layer.hex,
+            "area_mm2": round(layer.pixels * mm_per_src_px ** 2, 1),
+            "elements": [] if g is None else [
+                p.get("id") for p in g.iter(f"{{{ii.SVG_NS}}}path")],
+        }
+        if snapped and layer.hex in snapped:
+            m = snapped[layer.hex]
+            row.update(color=m["to"], source_color=layer.hex,
+                       thread={"name": m["thread"], "number": m["number"],
+                               "delta_e94": m["delta_e94"]})
+        layers.append(row)
+    payload = {
+        "project": project_path,
+        "svg": svg_out,
+        "created_project": created,
+        "source_px": list(result.size),
+        "background": ("transparent" if result.palette[-1] is None
+                       else "#{:02x}{:02x}{:02x}".format(*result.background)
+                       if result.background else None),
+        "layers": layers,
+        "fidelity": fid,
+        "specks": _speck_summary(result.specks),
+        "nodes": result.nodes,
+    }
+    if palette:
+        from cli_anything_inkstitch.embroidery.thread_match import collisions
+        payload["palette"] = palette
+        payload["collisions"] = collisions(list(snapped.values()))
+    if preview_path:
+        payload["preview"] = str(preview_path)
+    emit(ctx, payload, human=(
+        f"traced {len(layers)} color(s), "
+        f"{sum(len(x['elements']) for x in layers)} shape(s) -> {svg_out} "
+        f"(agreement {fid['agreement']:.1%})"))
+
+
+def _speck_summary(specks) -> dict:
+    """Merged regions, totalled; the 10 largest listed (bbox in source px)."""
+    def hx(c):
+        return "transparent" if c is None else "#{:02x}{:02x}{:02x}".format(*c)
+    by = Counter((hx(s["color"]), s["reason"]) for s in specks)
+    top = sorted(specks, key=lambda s: -s["area_mm2"])[:10]
+    return {
+        "count": len(specks),
+        "area_mm2": round(sum(s["area_mm2"] for s in specks), 2),
+        "by_color": [{"color": c, "reason": r, "count": n}
+                     for (c, r), n in sorted(by.items())],
+        "largest": [{"color": hx(s["color"]), "into": hx(s["into"]),
+                     "reason": s["reason"], "area_mm2": s["area_mm2"],
+                     "bbox_px": s["bbox_px"]} for s in top],
+    }
 
 
 @document.command("save")
@@ -217,6 +396,80 @@ def set_palette(ctx, project_path, palette):
                    "wrote_svg_metadata": tree is not None})
 
 
+@document.command("apply-palette")
+@click.option("--project", "project_path", type=click.Path(), default=None)
+@click.option("--palette", required=True,
+              help="Thread palette name, as `document list-palettes` prints it "
+                   "(e.g. 'Madeira Polyneon').")
+@click.option("--ids", default=None,
+              help="Comma-separated element ids (default: every stitched element).")
+@click.option("--dry-run", is_flag=True, help="Report the snapping, change nothing.")
+@click.pass_context
+def apply_palette_cmd(ctx, project_path, palette, ids, dry_run):
+    """Snap every stitched color to its nearest thread in a palette.
+
+    The engine's own Apply Palette (lib/extensions/apply_palette.py) only
+    runs from its GUI; this is the same operation headless: the same
+    elements (fills and strokes, not clones, markers or hidden ones), the
+    same nearest-thread rule (lib/threads/palette.py nearest_color, CIE94
+    textiles, embroidery/thread_match.py), the fill/stroke style set to the
+    thread's color and the palette name written to <metadata> where the
+    engine's exports read it.  One undo step restores both.
+    """
+    from cli_anything_inkstitch.embroidery.palettes import list_palettes, read_palette
+    from cli_anything_inkstitch.embroidery.thread_match import apply_palette, collisions
+    from cli_anything_inkstitch.history import document_replace
+    from cli_anything_inkstitch.svg.document import set_inkstitch_metadata
+
+    pal = read_palette(palette)
+    if pal is None:
+        names = list_palettes()
+        raise UserError(f"unknown palette {palette!r}; known: "
+                        + (", ".join(names) if names else
+                           "none (no Ink/Stitch palettes directory found)"))
+    id_list = [s.strip() for s in ids.split(",") if s.strip()] if ids else None
+    with open_project(ctx, project_path, mutate=not dry_run) as (proj, tree):
+        if tree is None:
+            raise ProjectError("project has no SVG attached")
+        if id_list:
+            from cli_anything_inkstitch.commands._helpers import require_ids
+            require_ids(tree, id_list)
+        from lxml import etree
+        before_xml = etree.tostring(tree.getroot()).decode("utf-8")
+        out = apply_palette(tree, pal, ids=id_list, dry_run=dry_run)
+        if not dry_run:
+            # lib/threads/catalog.py match_and_apply_palette reads this key
+            # (via lib/metadata.py) to name the threads of every export
+            set_inkstitch_metadata(tree, "thread-palette", palette)
+            from cli_anything_inkstitch.commands._helpers import record
+            record(proj.history, f"document apply-palette {palette}",
+                   document_replace(before_xml,
+                                    etree.tostring(tree.getroot()).decode("utf-8")))
+    payload = {
+        "palette": palette,
+        "dry_run": dry_run,
+        "colors": out["colors"],
+        "changed": sum(1 for c in out["changes"] if c["from"] != c["to"]),
+        "collisions": collisions(out["colors"]),
+        "skipped": out["skipped"],
+    }
+    emit(ctx, payload, human=(
+        f"{'would snap' if dry_run else 'snapped'} {len(out['colors'])} color(s) "
+        f"to {palette}" + (f"; {len(payload['collisions'])} thread(s) now shared "
+                           "by several colors" if payload["collisions"] else "")))
+
+
+@document.command("list-palettes")
+@click.pass_context
+def list_palettes_cmd(ctx):
+    """Thread palettes the engine ships (names for --palette)."""
+    from cli_anything_inkstitch.embroidery.palettes import list_palettes, palettes_dir
+    names = list_palettes()
+    d = palettes_dir()
+    emit(ctx, {"palettes": names, "dir": str(d) if d else None},
+         human="\n".join(names) or "no Ink/Stitch palettes directory found")
+
+
 @document.command("list-thread-colors")
 @click.option("--project", "project_path", type=click.Path(), default=None)
 @click.pass_context
@@ -238,7 +491,6 @@ def list_thread_colors(ctx, project_path):
         all_addressable_elements,
         get_inkstitch_metadata,
     )
-    from cli_anything_inkstitch.svg.elements import element_summary
 
     def _resolved_thread_color(elem) -> str | None:
         s = element_summary(elem)

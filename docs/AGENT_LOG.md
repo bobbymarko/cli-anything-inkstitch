@@ -1004,3 +1004,64 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Status: done
 - What changed: the P1-38 lettering test routed an E, and routing calls the engine, which CI doesn't have. It now sets "EE" with `--no-route`; letters are still trimmed apart, so it checks the same thing without the binary.
 - Lessons / gotchas for future agents: a test that runs text-to-satin with routing needs the binary. Check new tests with the binary blocked, not just with `INKSTITCH_BINARY` pointing nowhere (discover() still returns that path).
+
+### P5-1 — `document import-image`
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #21
+- Status: done
+- What changed: new `document import-image` (commands/document.py) and trace/image_import.py: flatten alpha, weighted k-means in Lab (≤ `--colors`, close centers merged), fold edge-blend clusters and slivers, drop the background (transparent, else dominant border color), largest color first with `--overlap-mm` underlap (default 0.3, the shapes-to-satin tuck), trace each color's mask with vtracer at 2–4× after a 1 px smooth, one `<g id="color_N">` per color. Payload carries per-layer area and a pixel `fidelity`; `--preview` writes source | reduced | traced. numpy added to the `trace` extra.
+- How it was verified: tests/test_image_import.py (22: analytic ring/box/star IoU, JPEG, transparency, background modes, overlap only under the later color, in-between color and thin outline kept, blend and sliver folding, rasterizer on a known square, shifted-trace control, CLI, engine color blocks and `--background none` differential). docs/evidence/P5-1: three inputs at 99.8–99.9 % agreement; the rasterizer agrees with an Inkscape render on 99.9 % of pixels.
+- Lessons / gotchas for future agents: our first rasterizer (PIL polygon) bloated shapes by its outline; check any measuring stick on a known square first. The plan preview recolors near-white thread (`visible_on_white`), so don't identify a white block by its preview color.
+- Follow-up tasks added to ROADMAP: none (node count and specks are P5-3)
+- Needs Ruky to test on a machine?: no
+
+### P5-2 — snap colors to a thread palette
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #21
+- Status: done
+- What changed: embroidery/thread_match.py mirrors lib/threads/palette.py nearest_color (colormath2 Lab, CIE94 K_L=2, thread first) and the element choice of lib/extensions/apply_palette.py. New `document apply-palette --palette NAME [--ids] [--dry-run]` (one undo step, writes `thread-palette` metadata), `document list-palettes`, and `document import-image --palette`. Fixed `palettes_dir()` and `_bundled_symbol` for the Linux bundle layout (files beside `bin/`, lib/utils/paths.py get_bundled_dir); the palette index now loads only `InkStitch*.gpl`, as the engine does. colormath2 added to the dev extra for the comparison test.
+- How it was verified: tests/test_thread_match.py (15: known Lab values, CIE94 asymmetry, colormath2 comparison on three palettes, which elements change, skips, ids/dry-run, collisions, command + undo, import-image --palette, engine plan colors before/after) and tests/test_palettes.py (Linux and macOS bundle layouts). docs/evidence/P5-2: 750/750 same thread as colormath2 over all 75 palettes.
+- Lessons / gotchas for future agents: the plan preview nudges colors (visible_on_white), so compare plan block colors with a small tolerance. An installed-bundle path probe needs a test per OS layout; the Linux one had been silently returning nothing.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no
+
+### P5-3 — specks and node count
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #21
+- Status: done
+- What changed: trace/image_import.py `merge_specks` (8-connected regions of any color, background and transparency included, under the engine's Small Fill area of 20 px² = 1.4 mm² or thinner everywhere than 0.5 mm, take their border's majority color; bbox-local so speckled images stay fast) and `simplify_d` (outline refit with svg/curvefit within FIT_TOL_MM). `import-image` gained `--min-area-mm2`, `--min-width-mm`, `--simplify-mm`; the payload reports `specks` and `nodes`. The image-share color fold from P5-1 is off by default (it recolored a real 2 × 2 mm square). scipy added to the `trace` extra.
+- How it was verified: tests/test_image_import.py (+6: known grid, known-answer specks image feature by feature, off switch, same pixels at 5× the size are not specks, node count and outline shift ≤ tolerance, engine differential: Small Fill warnings 9 with the merge off, 0 with it on). docs/evidence/P5-3.
+- Lessons / gotchas for future agents: judge "too small" in mm against the engine's own warning, not as a share of the image. A 0.1 mm refit tolerance bowed straight lettering edges; 0.05 mm did not.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no
+
+### P5-4 — gate: PNG cap logo to DST with lint passing
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #21
+- Status: done
+- What changed: trace/image_import.py traces with `trace_layers` (per connected region: Gaussian blur by `smooth_px`, 0.5 iso-line by marching squares in `iso_contours`, rings nested even/odd into shell + holes by `nest_rings`, holes wound opposite to shells in `_rings_d`) instead of vtracer at 2–4×; outline refit floor `QUANT_PX` = 0.75 source px. lint.py `_hammering`: a short-stitch run that reaches 4 steps only by counting a half-stitch lock is not a `stitch_short` run. New docs/evidence/P5-4/run_gate.py.
+- How it was verified: run_gate.py: 800 px transparent PNG → import-image 100 mm with Madeira Polyneon (3 threads, agreement 99.84 %) → structured cap context, cap preset on all 11 elements, `sequence --cap`, `optimize-trims` → `validate lint` ok with 0 warnings, `artifact gate --engine` ok (5603 stitches, 8 trims, 0 untrimmed moves) → DST, engine check clean, decode 5603 stitches / 2 colour changes / 90.6 × 41.4 mm. Control: the same logo as vectors with the same presets lints clean too. Whole-design sim and import preview checked by eye. Tests: tracer known answers (hole kept and wound opposite, island in a hole, 45° slope traces straight), lint lock exemption. P5-1 and P5-3 evidence regenerated with the new tracer. Full suite 1554 passed, 11 skipped, 2 xfailed.
+- Lessons / gotchas for future agents: the first import warned `stitch_short` ×3 where the vector control had none: vtracer left one-pixel stair notches on 45° edges and the 45° cap underlay broke into 0.18 mm stitches along them. Compare an import against the same design drawn as vectors; a lint warning that only the import has is a trace defect. Renders with the nonzero rule fill holes whose winding matches the shell; our fidelity rasterizer is even-odd, so only looking at a render caught it.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no (the physical cap sew-out is still P3-7)
+
+### P5-4 review round — satin lettering, fill angles
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #21
+- Status: done, one open point (below)
+- What changed: Ruky reviewed the sewn cap logo (tatami lettering, one fill angle everywhere, rule off balance, open-looking fills, gaps at joins). `tools shapes-to-satin` gained `--wide-as-fill` (default on; `_wide_fill_reason`): a shape with a column over 7 mm whose width at least doubles stays a fill, the embroidery/wide_shapes.py advise rule. run_gate.py now satins the lettering and rule with `--fabric cap`, gives each fill colour its own angle (15 / -60 / 60), re-balances the stand-in art, imports at 85 mm (fits the 53.3 mm cap height) and saves the engine's realistic render.
+- How it was verified: run_gate.py: lint ok 0 warnings, gate ok (6099 stitches, 13 trims), DST 80 × 49.2 mm; realistic render looked at whole (docs/evidence/P5-4/source_vs_thread.png). tests/test_wide_as_fill.py (7: rule known answers; disc 18 mm stays fill, 2 mm bar satins; control: `--no-wide-as-fill` satins the disc). Full suite 1561 passed, 11 skipped, 2 xfailed. Density: fill rows are the engine default 0.25 mm (the sim only draws 1 px lines). Overlap 0.3 mm and pull comp were already in place.
+- Lessons / gotchas for future agents: the engine's realistic preview is an image placed beside the page (stitch_plan_preview.py translate), so rasterizing the page shows the plain design; take the embedded PNG (run_gate.py save_plan_png). Import width covers the whole PNG canvas, margins included.
+- Follow-up tasks added to ROADMAP: none. Open: the second M of SUMMIT fails the planner's outline check (4.2 % outside at 83–87 mm, no option helps) and falls back to fill; the first M passes. Same junction weakness as P1-26.
+- Needs Ruky to test on a machine?: no
+
+
+### P5-4 second review round — sew order, letter spacing
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #21
+- Status: done, M junctions open
+- What changed: `document import-image --sew-first '#rrggbb,...'` (trace/image_import.py layer_masks `first`): listed colours sew first, the rest largest first; the overlap grows under whatever sews later. The gate sews the sun first so the mountain's slope is the visible edge, and the stand-in art's letter spacing is 22 px (was 12).
+- How it was verified: tests/test_image_import.py test_sew_first_puts_the_box_under_the_ring (box becomes color_1 and grows under the ring; control: default order puts the ring first). Gate: lint ok 0 warnings, gate ok, 6105 stitches; realistic render looked at whole (source_vs_thread.png). test_image_import + test_wide_as_fill: 39 passed.
+- Lessons / gotchas for future agents: a raster can't say which shape is in front; largest-first put the sun over the mountain and its row ends beaded over the slope. Joint overlap and mitre options don't change a failing M plan: the outline check runs before the join tidy.
+- Follow-up tasks added to ROADMAP: none. Open: M junctions (one M fails the outline check at 3.2 % outside and sews as fill; the other is satin but bulky at the top-left join). Planner junction work, P1-26 area.
+- Needs Ruky to test on a machine?: a test stitch-out of out/summit.dst on a cap when convenient (with P3-7).
