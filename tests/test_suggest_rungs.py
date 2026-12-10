@@ -71,7 +71,12 @@ class TestPlacement:
         bar = _bar_d(length=150, width=16)
         n_band = len(suggest_rungs(band))
         n_bar = len(suggest_rungs(bar))
-        assert n_band > n_bar * 2, (n_band, n_bar)
+        # P4-4: the 180 deg arc gets about one rung per turn_deg (20) of bend
+        # less its trimmed ends, the bar one per spacing. The old "more than
+        # twice the bar" held only because pixel jitter fired a rung at
+        # nearly every min_spacing (48 on a 40 mm half ring).
+        assert n_band > n_bar, (n_band, n_bar)
+        assert 180 / n_band <= 30, n_band
 
     def test_every_curve_rung_crosses_the_band(self):
         band = _arc_band_d()
@@ -227,3 +232,61 @@ class TestEndToEnd:
         xs = [p[0] for p in pts]
         # the band spans x ≈ 24..136; the satin must cover most of it
         assert max(xs) - min(xs) > 90, (min(xs), max(xs))
+
+
+class TestUnitsAndPreview:
+    """P4-4: rungs are placed in mm whatever the document unit, and --preview
+    draws the proposal for approval before fill-to-satin."""
+
+    MM_TMPL = """<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:inkstitch="http://inkstitch.org/namespace"
+     width="60mm" height="60mm" viewBox="0 0 60 60">
+  <metadata><inkstitch_svg_version>3</inkstitch_svg_version></metadata>
+  {body}
+</svg>
+"""
+
+    def _rungs_mm(self, tmp_path, tmpl, d, uu_per_mm):
+        tmp_path.mkdir(parents=True, exist_ok=True)
+        svg = tmp_path / "design.svg"
+        svg.write_text(tmpl.format(body=f'<path id="f1" d="{d}" fill="#336699"/>'))
+        p = tmp_path / "design.inkstitch-cli.json"
+        proj, _ = ProjectFile.load_or_create(str(p))
+        proj.svg_path, proj.svg_sha256 = str(svg), sha256_of(svg)
+        proj.save()
+        out = _run("tools", "suggest-rungs", "--project", str(p), "--ids", "f1")
+        by_id = {e.get("id"): e for e in etree.parse(str(svg)).getroot().iter() if e.get("id")}
+        mids = []
+        for rid in out["fills"][0]["rungs"]:
+            nums = [float(v) for v in by_id[rid].get("d")[1:].replace("L", " ").replace(",", " ").split()]
+            mids.append(((nums[0] + nums[2]) / 2 / uu_per_mm, (nums[1] + nums[3]) / 2 / uu_per_mm))
+        return sorted(mids), out
+
+    def test_same_band_in_px_and_mm_documents_gets_the_same_rungs(self, tmp_path):
+        # one arc band, 40 mm across, drawn once in px units and once in mm
+        k = 96 / 25.4
+        px_d = _arc_band_d(cx=30 * k, cy=40 * k, r_in=15 * k, r_out=21 * k)
+        mm_d = _arc_band_d(cx=30, cy=40, r_in=15, r_out=21)
+        px, out_px = self._rungs_mm(tmp_path / "px", SVG_TMPL, px_d, k)
+        mm, out_mm = self._rungs_mm(tmp_path / "mm", self.MM_TMPL, mm_d, 1.0)
+        assert out_px["spacing_mm"] == out_mm["spacing_mm"] == 7.94
+        # the skeleton grid falls differently on the two, and where a bend
+        # crosses 20 deg moves with it, so compare density, not positions:
+        # one rung more or less. Before P4-4 the mm document got 30 mm
+        # spacing and a 3.78x coarser skeleton.
+        assert abs(len(px) - len(mm)) <= 1 and min(len(px), len(mm)) >= 5
+
+    def test_preview_draws_the_whole_fill_and_its_rungs(self, tmp_path):
+        from PIL import Image
+        body = f'<path id="f1" d="{_arc_band_d()}" fill="#336699"/>'
+        proj_path, _ = _project(tmp_path, body)
+        png = tmp_path / "rungs.png"
+        out = _run("tools", "suggest-rungs", "--project", proj_path, "--ids", "f1",
+                   "--preview", str(png))
+        assert out["preview"] == str(png)
+        img = Image.open(png).convert("RGB")
+        counts = {c: n for n, c in img.getcolors(maxcolors=1 << 20)}
+        red, grey = counts.get((237, 32, 36), 0), counts.get((200, 200, 200), 0)
+        assert red > 100 and grey > 1000
+        # whole band: 32 mm across (2 x 56 px outer radius) + 2 x 2 mm margin, at 12 px/mm
+        assert abs(img.width - (112 * 25.4 / 96 + 4) * 12) < 30

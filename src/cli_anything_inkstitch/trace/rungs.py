@@ -140,6 +140,58 @@ def _mask_from_rings(rings, resolution: float):
     return mask, (x0, y0)
 
 
+# suggest_rungs' defaults, in mm (P4-4). They were px values tuned on px
+# documents (spacing 30, min 4, skeleton 4 cells per px); these are the same
+# lengths in mm, so a px document is unchanged and any other unit now matches.
+SUGGEST_SPACING_MM = 30.0 * 25.4 / 96          # 7.94
+SUGGEST_MIN_SPACING_MM = 4.0 * 25.4 / 96       # 1.06
+SUGGEST_RESOLUTION_PER_MM = 4.0 * 96 / 25.4    # 15.1 skeleton cells per mm
+# a branch end whose width is under this share of the branch's median is a
+# corner run-out, not stroke (chosen on wide_shape's 14 mm band, P4-4)
+TAPER_TRIM = 0.75
+# a suggested rung meets the outline within this of square. On wide_shape's
+# band (P4-4 preview) the rungs across the band were 0-10 deg off square and
+# the ones running into its corners 34-40 deg; the editor's pairing rungs
+# hold 20 deg (PAIR_RUNG_SQUARE_DEG).
+RUNG_EDGE_SKEW_MAX_DEG = 25.0
+
+
+def render_rungs_preview(items, out_path: str, *, uu_per_mm: float, px_per_mm: float = 12.0,
+                         margin_mm: float = 2.0) -> None:
+    """PNG of each fill outline (grey, filled) with its proposed rungs (red),
+    all on one canvas at the same scale: the whole shapes, not crops.
+    ``items`` is [(fill d, [((x1, y1), (x2, y2)), ...]), ...] in user units."""
+    from PIL import Image, ImageDraw
+    rings_all = [(_flatten_subpaths(d), segs) for d, segs in items]
+    pts = [p for rings, segs in rings_all for r in rings for p in r] + \
+          [p for _, segs in rings_all for s in segs for p in s]
+    if not pts:
+        Image.new("RGB", (10, 10), "white").save(out_path)
+        return
+    x0, y0 = min(p[0] for p in pts), min(p[1] for p in pts)
+    x1, y1 = max(p[0] for p in pts), max(p[1] for p in pts)
+    k = px_per_mm / uu_per_mm
+    m = margin_mm * px_per_mm
+    w, h = int((x1 - x0) * k + 2 * m) + 1, int((y1 - y0) * k + 2 * m) + 1
+    scale = min(1.0, 4000 / max(w, h))
+    k, m = k * scale, m * scale
+    w, h = max(1, int(w * scale)), max(1, int(h * scale))
+    img = Image.new("RGB", (w, h), "white")
+    draw = ImageDraw.Draw(img)
+
+    def xy(p):
+        return ((p[0] - x0) * k + m, (p[1] - y0) * k + m)
+    for rings, segs in rings_all:
+        # even-odd, as the engine fills: a ring inside an odd number of others is a hole
+        for r in sorted(rings, key=lambda r: -_ring_area(r)):
+            depth = sum(_point_in_rings(r[0], [o]) for o in rings if o is not r)
+            draw.polygon([xy(p) for p in r], fill="white" if depth % 2 else (200, 200, 200),
+                         outline=(120, 120, 120))
+        for a, b in segs:
+            draw.line([xy(a), xy(b)], fill=(237, 32, 36), width=max(1, int(0.15 * px_per_mm * scale)))
+    img.save(out_path)
+
+
 def suggest_rungs(d: str, *, spacing: float = 30.0, turn_deg: float = 20.0,
                   min_spacing: float = 4.0, resolution: float = 4.0,
                   margin_frac: float = 0.3):
@@ -180,6 +232,17 @@ def suggest_rungs(d: str, *, spacing: float = 30.0, turn_deg: float = 20.0,
         while hi > lo and acc < r_end:
             acc += math.dist(br[hi - 1], br[hi])
             hi -= 1
+        # P4-4: a branch running into a corner keeps going after the stroke
+        # has ended (the medial axis of a square end runs to both corners and
+        # one of them often survives as the branch's own tail): the local
+        # width falls off there. Drop the ends where it is under
+        # TAPER_TRIM of the branch's median, so no rung lies along a corner.
+        rs = sorted(radii.get(q, 1.0) for q in br[lo:hi + 1]) or [1.0]
+        floor = TAPER_TRIM * rs[len(rs) // 2]
+        while lo < hi and radii.get(br[lo], 1.0) < floor:
+            lo += 1
+        while hi > lo and radii.get(br[hi], 1.0) < floor:
+            hi -= 1
         seg = br[lo:hi + 1]
         if len(seg) < 2:
             mid = br[len(br) // 2]
@@ -214,12 +277,15 @@ def suggest_rungs(d: str, *, spacing: float = 30.0, turn_deg: float = 20.0,
                 arc += math.dist(seg[i - 1], seg[i])
             tx, ty = tangent(i)
             ang = math.atan2(ty, tx)
+            # P4-4: the bend since the last rung, not the sum of every pixel
+            # step's |change|: the skeleton zigzags a cell at a time, and the
+            # summed jitter fired a rung at nearly every min_spacing (48 on a
+            # 40 mm half ring, where 180 deg / 20 deg asks for ~9)
             if prev_ang is not None:
-                da = abs(ang - prev_ang)
-                if da > math.pi:
-                    da = 2 * math.pi - da
-                turn += da
-            prev_ang = ang
+                da = abs(ang - prev_ang) % (2 * math.pi)
+                turn = min(da, 2 * math.pi - da)
+            else:
+                prev_ang = ang
             due = (placed_arc is None
                    or (arc - placed_arc >= min_spacing_px
                        and (turn >= math.radians(turn_deg)
@@ -227,12 +293,48 @@ def suggest_rungs(d: str, *, spacing: float = 30.0, turn_deg: float = 20.0,
             if due:
                 emit(i)
                 placed_arc = arc
+                prev_ang = ang          # the bend is measured from this rung
                 turn = 0.0
         # every branch ends with a rung near its far end so the last
         # section is bounded (unless one was just placed there)
         if placed_arc is None or arc - placed_arc > min_spacing_px:
             emit(len(seg) - 1)
-    return rungs
+    # P4-4: two rungs that cross each other always mis-cut the satin (the
+    # engine cuts the fill along each rung, lib/extensions/fill_to_satin.py),
+    # so keep the first of any crossing pair (branch order, then arc order)
+    # and a rung must cut the outline roughly square: one that meets an edge
+    # at a glancing angle lies along the shape, not across it (the corner
+    # rungs the P4-4 preview showed on wide_shape's band)
+    kept = []
+    for r in rungs:
+        if _worst_edge_skew_deg(r, rings) > RUNG_EDGE_SKEW_MAX_DEG:
+            continue
+        if not any(_segments_cross(r, k) for k in kept):
+            kept.append(r)
+    return kept
+
+
+def _worst_edge_skew_deg(rung, rings) -> float:
+    """Largest departure from square (degrees) where the rung crosses the outline."""
+    from cli_anything_inkstitch.artifact.gate import segments_intersect
+    (x1, y1), (x2, y2) = rung
+    rx, ry = x2 - x1, y2 - y1
+    rl = math.hypot(rx, ry) or 1.0
+    worst = 0.0
+    for ring in rings:
+        for a, b in zip(ring, ring[1:]):
+            if not segments_intersect(rung[0], rung[1], a, b):
+                continue
+            ex, ey = b[0] - a[0], b[1] - a[1]
+            el = math.hypot(ex, ey) or 1.0
+            cos = abs(rx * ex + ry * ey) / (rl * el)
+            worst = max(worst, 90.0 - math.degrees(math.acos(min(1.0, cos))))
+    return worst
+
+
+def _segments_cross(a, b) -> bool:
+    from cli_anything_inkstitch.artifact.gate import segments_intersect
+    return segments_intersect(a[0], a[1], b[0], b[1])
 
 
 # ---------------------------------------------------------------- pairing rails of an edited satin

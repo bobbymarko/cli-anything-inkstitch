@@ -884,3 +884,13 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: there is no engine satin-to-fill tool (`lib/extensions` has fill_to_satin only), so the fill advice says to redraw.
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: no (advice only)
+
+### P4-4 — rung suggestions with a preview (in progress)
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Status: in progress
+- What changed: `tools suggest-rungs` already placed rungs perpendicular to the medial axis. It now takes `--spacing-mm` and `--preview PNG` (`trace/rungs.py render_rungs_preview`), works in mm in any document unit, measures the bend from the last rung, trims branch ends that run into corners (`TAPER_TRIM`), and drops rungs more than 25° off square to the outline or crossing an earlier rung.
+- How it was verified: tests/test_suggest_rungs.py (new: px vs mm document give the same density, the preview draws the whole fill and its rungs; the old "curve more than twice the bar" check is replaced, since that count came from pixel jitter). The previews of wide_fill are in docs/evidence/P4-4/.
+- Lessons / gotchas for future agents: summing |Δangle| over skeleton pixels measures jitter, not bend.
+- Follow-up tasks added to ROADMAP: none (the open part stays on P4-4)
+- Needs Ruky to test on a machine?: not yet
