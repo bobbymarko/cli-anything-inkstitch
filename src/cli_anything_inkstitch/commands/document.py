@@ -16,7 +16,6 @@ from cli_anything_inkstitch.svg.document import (
     all_addressable_elements,
     load_svg,
     save_svg,
-    sha256_of,
 )
 from cli_anything_inkstitch.svg.elements import classify, element_summary
 
@@ -74,6 +73,115 @@ def open_cmd(ctx, project_path, svg_path, force):
     if unit_warning:
         payload["unit_warning"] = unit_warning
     emit(ctx, payload, human=f"opened {svg_path} in {project_path}")
+
+
+@document.command("import-image")
+@click.option("--project", "project_path", required=True, type=click.Path())
+@click.option("--image", "image_path", required=True, type=click.Path(),
+              help="Source raster (PNG/JPG/...): a logo or flat-color artwork.")
+@click.option("--svg-out", "svg_out", type=click.Path(), default=None,
+              help="Where to write the traced SVG (default: next to the "
+                   "project, same stem).")
+@click.option("--width-mm", type=float, default=None)
+@click.option("--height-mm", type=float, default=None,
+              help="Physical size; give one, the other follows the aspect.")
+@click.option("--colors", type=click.IntRange(1, 32), default=6, show_default=True,
+              help="Most colors to keep (background included); near-identical "
+                   "ones are merged, so the result can have fewer.")
+@click.option("--background", default="auto", show_default=True,
+              help="'auto' (transparent pixels, else the dominant border "
+                   "color), 'none' (stitch every color), or a #rrggbb to drop.")
+@click.option("--overlap-mm", type=float, default=None,
+              help="How far each color runs under the colors stitched after "
+                   "it, so pull can't open a gap at the seam "
+                   "[default: the shapes-to-satin tuck, 0.3].")
+@click.option("--preview", "preview_path", type=click.Path(), default=None,
+              help="Write a PNG: source | color-reduced | traced layers.")
+@click.option("--force", is_flag=True,
+              help="Overwrite an existing SVG / re-point an attached project.")
+@click.pass_context
+def import_image(ctx, project_path, image_path, svg_out, width_mm, height_mm,
+                 colors, background, overlap_mm, preview_path, force):
+    """Trace a color raster into a px-unit SVG of fill shapes, one group per color.
+
+    Pipeline (trace/image_import.py documents each stage): flatten alpha ->
+    cluster to <= --colors flat colors (k-means in Lab) -> fold anti-alias
+    slivers -> drop the background -> trace each color with vtracer (spline
+    curves) -> one <g id="color_N"> per color, largest area first.  Every
+    shape is a plain fill; style them with `params` / `tools` afterwards.
+    The payload's `fidelity` compares the traced layers with the
+    color-reduced source pixel by pixel.
+    """
+    from cli_anything_inkstitch.trace import image_import as ii
+    from cli_anything_inkstitch.trace.shape_prep import KNOCKOUT_TUCK_MM
+
+    if (width_mm is None) == (height_mm is None):
+        raise UserError("give exactly one of --width-mm / --height-mm "
+                        "(the other follows the source aspect ratio)")
+    project_path = require_absolute(project_path, "project")
+    if not Path(image_path).exists():
+        raise UserError(f"image not found: {image_path}")
+    if svg_out is None:
+        stem = Path(project_path).with_suffix("")
+        if str(stem).endswith(".inkstitch-cli"):
+            stem = Path(str(stem)[: -len(".inkstitch-cli")])
+        svg_out = f"{stem}.svg"
+    svg_out = require_absolute(str(Path(svg_out).resolve()), "svg-out")
+    if Path(svg_out).exists() and not force:
+        raise UserError(f"{svg_out} exists (use --force to overwrite)")
+    if overlap_mm is None:
+        overlap_mm = KNOCKOUT_TUCK_MM
+    if overlap_mm < 0:
+        raise UserError("--overlap-mm must be >= 0")
+    try:
+        tree, kd, result = ii.import_image(
+            image_path, colors=colors, width_mm=width_mm, height_mm=height_mm,
+            background=background, overlap_mm=overlap_mm)
+    except (ValueError, RuntimeError) as exc:
+        raise UserError(str(exc)) from exc
+    painted = ii.rasterize_layers(tree, kd, result.size)
+    fid = ii.fidelity(result, painted)
+
+    with project_lock(project_path):
+        proj, created = ProjectFile.load_or_create(project_path)
+        if proj.svg_path and proj.svg_path != svg_out and not force:
+            raise UserError(
+                f"project already attached to {proj.svg_path} (use --force to switch)")
+        proj.svg_sha256 = save_svg(tree, svg_out)
+        proj.svg_path = svg_out
+        proj.save()
+
+    if preview_path:
+        ii.preview_png(image_path, result, painted, preview_path)
+
+    mm_per_src_px = (kd / ii.PX_PER_MM)
+    layers = []
+    for n, layer in enumerate(result.layers, start=1):
+        g = tree.getroot().find(f".//{{{ii.SVG_NS}}}g[@id='color_{n}']")
+        layers.append({
+            "group": f"color_{n}",
+            "color": layer.hex,
+            "area_mm2": round(layer.pixels * mm_per_src_px ** 2, 1),
+            "elements": [] if g is None else [
+                p.get("id") for p in g.iter(f"{{{ii.SVG_NS}}}path")],
+        })
+    payload = {
+        "project": project_path,
+        "svg": svg_out,
+        "created_project": created,
+        "source_px": list(result.size),
+        "background": ("transparent" if result.palette[-1] is None
+                       else "#{:02x}{:02x}{:02x}".format(*result.background)
+                       if result.background else None),
+        "layers": layers,
+        "fidelity": fid,
+    }
+    if preview_path:
+        payload["preview"] = str(preview_path)
+    emit(ctx, payload, human=(
+        f"traced {len(layers)} color(s), "
+        f"{sum(len(x['elements']) for x in layers)} shape(s) -> {svg_out} "
+        f"(agreement {fid['agreement']:.1%})"))
 
 
 @document.command("save")
@@ -238,7 +346,6 @@ def list_thread_colors(ctx, project_path):
         all_addressable_elements,
         get_inkstitch_metadata,
     )
-    from cli_anything_inkstitch.svg.elements import element_summary
 
     def _resolved_thread_color(elem) -> str | None:
         s = element_summary(elem)

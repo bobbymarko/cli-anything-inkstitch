@@ -1004,3 +1004,14 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Status: done
 - What changed: the P1-38 lettering test routed an E, and routing calls the engine, which CI doesn't have. It now sets "EE" with `--no-route`; letters are still trimmed apart, so it checks the same thing without the binary.
 - Lessons / gotchas for future agents: a test that runs text-to-satin with routing needs the binary. Check new tests with the binary blocked, not just with `INKSTITCH_BINARY` pointing nowhere (discover() still returns that path).
+
+### P5-1 — `document import-image`
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Status: done
+- What changed: new `document import-image` (commands/document.py) and trace/image_import.py: flatten alpha, weighted k-means in Lab (≤ `--colors`, close centers merged), fold edge-blend clusters and slivers, drop the background (transparent, else dominant border color), largest color first with `--overlap-mm` underlap (default 0.3, the shapes-to-satin tuck), trace each color's mask with vtracer at 2–4× after a 1 px smooth, one `<g id="color_N">` per color. Payload carries per-layer area and a pixel `fidelity`; `--preview` writes source | reduced | traced. numpy added to the `trace` extra.
+- How it was verified: tests/test_image_import.py (22: analytic ring/box/star IoU, JPEG, transparency, background modes, overlap only under the later color, in-between color and thin outline kept, blend and sliver folding, rasterizer on a known square, shifted-trace control, CLI, engine color blocks and `--background none` differential). docs/evidence/P5-1: three inputs at 99.8–99.9 % agreement; the rasterizer agrees with an Inkscape render on 99.9 % of pixels.
+- Lessons / gotchas for future agents: our first rasterizer (PIL polygon) bloated shapes by its outline; check any measuring stick on a known square first. The plan preview recolors near-white thread (`visible_on_white`), so don't identify a white block by its preview color.
+- Follow-up tasks added to ROADMAP: none (node count and specks are P5-3)
+- Needs Ruky to test on a machine?: no
+
