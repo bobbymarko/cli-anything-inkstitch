@@ -183,7 +183,7 @@ Static and binary-backed checks for digitization completeness and geometry healt
 
 | Command | Description |
 |---------|-------------|
-| `run` | Invoke the Ink/Stitch troubleshoot extension; returns errors, warnings, type warnings as JSON. `--strict` makes any error a non-zero exit. |
+| `run` | Invoke the Ink/Stitch troubleshoot extension; returns errors, warnings, type warnings as JSON. Each issue carries the `id` of the element it belongs to (`null` with `id_candidates` if it could not be settled), so you can go straight to `element describe --id`. `--strict` makes any error a non-zero exit. |
 | `static` | Run harness-only checks (no binary): missing required params, unknown attrs, param values — `invalid_param_value` error when a value is past the engine's own clamp (it would silently stitch as the bound), `unusual_param_value` warning outside the usual range |
 | `fix` | Categorize issues: auto-fixable ones (empty paths, tiny fills) are dispatched to `cleanup` (default `--auto`; pass `--no-auto` to skip). Manual issues come back with one-line suggestions. `--strict` exits non-zero if any errors remain. |
 

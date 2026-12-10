@@ -551,3 +551,19 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
   - The engine's rung-intersection validation is stricter than shapely on a rung that ends exactly on a rail node, while stitching still uses that rung.
 - Follow-up tasks added to ROADMAP: P1-33 (ring seam tail).
 - Needs Ruky to test on a machine?: no
+
+### P1-23 — engine warnings name their element
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Status: done
+- What changed:
+  - New `svg/issue_owner.py`: troubleshoot position → element geometry in engine px space; ties settled by re-running troubleshoot on each tied element alone.
+  - `validate run` and export `engine_check` issues now carry `id` (or `id: null` + `id_candidates`).
+  - SPEC and the CLI skill updated.
+- How it was verified:
+  - `docs/evidence/P1-23/ground_truth.py`: per-element troubleshoot runs as truth on all 5 reference designs. 21/21 issues traced to the right element; geometry alone 0 wrong, 5 ties, all settled by the engine.
+  - `tests/test_issue_owner.py` (13 tests, including a mm-unit document with a transformed group, with a raw-coordinates control).
+  - Full suite: 1274 passed, 11 skipped, 2 xfailed (pytest exit code 0).
+- Lessons / gotchas for future agents: a fill's area contains every point of a letter on top of it, so geometry alone can't separate them. The engine's own per-element run can. The tie-breaking runs cost about 1–2 s each; the full suite went from ~290 s to ~375 s because export tests now pay for them.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no

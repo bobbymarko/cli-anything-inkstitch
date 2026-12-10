@@ -153,6 +153,40 @@ def check_plan_svg(data: bytes | None, stderr: str = "",
     return root
 
 
+def attribute_issue_ids(binary: str, svg_path: str, issues: list[dict],
+                        ids: list[str] | None = None) -> None:
+    """Add the owning element's ``id`` to each troubleshoot issue (P1-23).
+
+    The engine names only an ``inkscape:label`` and a position
+    (lib/extensions/troubleshoot.py insert_pointer). svg/issue_owner.py maps
+    the position to element geometry and settles ties by re-running
+    troubleshoot on each tied element alone. Never raises: an issue it cannot
+    place gets ``id: None``.
+    """
+    if not issues:
+        return
+    from lxml import etree
+
+    from cli_anything_inkstitch.binary import run_extension_full
+    from cli_anything_inkstitch.svg import issue_owner
+    from cli_anything_inkstitch.svg.validation import parse_validation_layer
+
+    def confirm(eid: str) -> list[dict]:
+        try:
+            out, _ = run_extension_full(binary, "troubleshoot", svg_path, ids=[eid],
+                                        capture_stdout=True)
+            return parse_validation_layer(out)["issues"] if out else []
+        except Exception:  # noqa: BLE001
+            return []
+
+    try:
+        root = etree.parse(svg_path).getroot()
+        issue_owner.attribute(root, issues, confirm=confirm, ids=ids)
+    except Exception:  # noqa: BLE001 - attribution is a convenience, never a failure
+        for i in issues:
+            i.setdefault("id", None)
+
+
 def engine_check(binary: str, svg_path: str, ids: list[str] | None = None) -> dict:
     """The engine's own validation of what is being exported, for the export
     payload (AUDIT H4). Never raises: export does not block on it.
@@ -183,7 +217,9 @@ def engine_check(binary: str, svg_path: str, ids: list[str] | None = None) -> di
         parsed = parse_validation_layer(stdout)
     except Exception as e:  # noqa: BLE001
         return {"checked": False, "reason": f"troubleshoot output unreadable: {e}"}
-    issues = [{k: i[k] for k in ("category", "name", "label", "x_mm", "y_mm")}
+    attribute_issue_ids(binary, svg_path, parsed["issues"], ids=ids)
+    issues = [{k: i[k] for k in ("category", "name", "id", "id_candidates", "label", "x_mm", "y_mm")
+               if k in i}
               for i in parsed["issues"]]
     return {"checked": True,
             "errors": len(parsed["errors"]),

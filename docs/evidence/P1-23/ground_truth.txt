@@ -1,0 +1,28 @@
+== cap_logo.svg: 3 issues
+  Rail is a closed path          truth=['logo_border'] geometry=['logo_border', 'logo_fill'] confirmed=logo_border
+  Satin has no rungs             truth=['text0_l1_c0'] geometry=['logo_border', 'logo_fill', 'text0_l1_c0'] confirmed=text0_l1_c0
+  Satin has no rungs             truth=['text0_l2_c0'] geometry=['logo_border', 'logo_fill', 'text0_l2_c0'] confirmed=text0_l2_c0
+== round_patch.svg: 1 issues
+  Rail is a closed path          truth=['patch_border'] geometry=['patch_border', 'patch_fill'] confirmed=patch_border
+== small_lettering.svg: 17 issues
+  Satin has no rungs             truth=['text0_l1_c0'] geometry=text0_l1_c0 confirmed=text0_l1_c0
+  Satin has no rungs             truth=['text0_l1_c1'] geometry=text0_l1_c1 confirmed=text0_l1_c1
+  Satin has no rungs             truth=['text0_l4_c0'] geometry=text0_l4_c0 confirmed=text0_l4_c0
+  Satin has no rungs             truth=['text0_l5_c0'] geometry=text0_l5_c0 confirmed=text0_l5_c0
+  Satin has no rungs             truth=['text0_l7_c0'] geometry=text0_l7_c0 confirmed=text0_l7_c0
+  Satin has no rungs             truth=['text0_l7_c1'] geometry=text0_l7_c1 confirmed=text0_l7_c1
+  Satin has no rungs             truth=['text0_l7_c2'] geometry=text0_l7_c2 confirmed=text0_l7_c2
+  Satin has no rungs             truth=['text0_l8_c0'] geometry=text0_l8_c0 confirmed=text0_l8_c0
+  Satin has no rungs             truth=['text0_l8_c2'] geometry=text0_l8_c2 confirmed=text0_l8_c2
+  Satin has no rungs             truth=['autosatin7195'] geometry=['autosatin7195', 'autosatin7967'] confirmed=autosatin7195
+  Satin has no rungs             truth=['text1_l2_c0'] geometry=text1_l2_c0 confirmed=text1_l2_c0
+  Satin has no rungs             truth=['text1_l2_c1'] geometry=text1_l2_c1 confirmed=text1_l2_c1
+  Satin has no rungs             truth=['text1_l3_c0'] geometry=text1_l3_c0 confirmed=text1_l3_c0
+  Satin has no rungs             truth=['text1_l5_c0'] geometry=text1_l5_c0 confirmed=text1_l5_c0
+  Satin has exactly two rungs    truth=['text0_l4_c1'] geometry=text0_l4_c1 confirmed=text0_l4_c1
+  Satin has exactly two rungs    truth=['text0_l4_c2'] geometry=text0_l4_c2 confirmed=text0_l4_c2
+  Rung doesn't intersect rails   truth=['text1_l6_c0'] geometry=text1_l6_c0 confirmed=text1_l6_c0
+== tight_curves.svg: 0 issues
+== wide_shape.svg: 0 issues
+
+issues 21: geometry-only wrong 0, unresolved 5; with confirmation wrong 0, unresolved 0

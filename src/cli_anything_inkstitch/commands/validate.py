@@ -143,6 +143,8 @@ def run(ctx, project_path, strict, show_errors, show_warnings, show_type_warning
             from cli_anything_inkstitch.engine_output import EngineOutputError
             raise EngineOutputError("troubleshoot", "returned no document, so nothing was checked")
         parsed = parse_validation_layer(stdout)
+        from cli_anything_inkstitch.engine_output import attribute_issue_ids
+        attribute_issue_ids(binary, proj.svg_path, parsed["issues"])
         ok = len(parsed["errors"]) == 0
         emit(ctx, {
             "ok": ok,
