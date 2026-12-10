@@ -28,7 +28,7 @@ from cli_anything_inkstitch.svg.attrs import (
     qname,
     set_inkstitch,
 )
-from cli_anything_inkstitch.svg.elements import classify, set_params_on
+from cli_anything_inkstitch.svg.elements import _beaned, classify, set_params_on
 
 
 @click.group("params")
@@ -76,7 +76,9 @@ def _strip_competing_definers(elem, target: str, schema: dict) -> dict[str, str 
     # any fill_method; _update_to_one/_update_to_two: manual_stitch True ->
     # stroke_method manual_stitch), and classify() still honours them — so a
     # left-over one would pin the element to its old type.
-    for name, value in (("auto_fill", "False"), ("manual_stitch", "True")):
+    for name, value in (("auto_fill", "False"), ("manual_stitch", "True"),
+                        # P1-37: a stroke_method no engine version knows
+                        ("stroke_method", "bean_stitch")):
         if name == keep_name:
             continue
         existing = get_inkstitch(elem, name)
@@ -120,7 +122,9 @@ def _apply_params_to_element(elem, stitch_type, extra, schema, force):
         if da:
             key = qname(da[0])
             old = elem.get(key)
-            if old != da[1]:
+            # a bean stroke already beaned keeps its own repeats ("2", "1 2")
+            keep = da[0] == "bean_stitch_repeats" and _beaned(elem)
+            if old != da[1] and not keep:
                 before.setdefault(key, old)
                 after[key] = da[1]
                 elem.set(key, da[1])
@@ -373,7 +377,9 @@ def apply_preset(ctx, project_path, svg_id, preset, refresh_schema):
         if da:
             key = qname(da[0])
             old = elem.get(key)
-            if old != da[1]:
+            # a bean stroke already beaned keeps its own repeats ("2", "1 2")
+            keep = da[0] == "bean_stitch_repeats" and _beaned(elem)
+            if old != da[1] and not keep:
                 before.setdefault(key, old)
                 after[key] = da[1]
                 elem.set(key, da[1])

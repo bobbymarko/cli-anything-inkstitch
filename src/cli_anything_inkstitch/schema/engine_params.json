@@ -148,6 +148,24 @@
         ],
         "type": "combo",
         "value_kind": "string"
+      },
+      "ties": {
+        "default": "Both",
+        "enum": [
+          "Both",
+          "Before",
+          "After",
+          "Neither"
+        ],
+        "gui_text": "Allow lock stitches",
+        "options": [
+          "Both",
+          "Before",
+          "After",
+          "Neither"
+        ],
+        "type": "dropdown",
+        "value_kind": "int"
       }
     },
     "circular_fill": {

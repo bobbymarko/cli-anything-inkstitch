@@ -692,3 +692,13 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: a satin ring's closed rails count as an area in `_geometry`, so everything inside the ring "lies on" the ring. The outline-only view (b) is what separates them.
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: no
+
+### P1-37 — bean_stitch wrote a stroke_method the engine does not know
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Status: done
+- What changed: `--stitch-type bean_stitch` writes `bean_stitch_repeats="1"` (bootstrap and extractor map) instead of `stroke_method="bean_stitch"`, and keeps a non-zero repeat count the element already has. `classify` calls a running stroke (no stroke_method, `running_stitch`, or the old `bean_stitch`) with any non-zero repeats a bean stitch, otherwise a running stitch. Switching type strips the old `stroke_method="bean_stitch"`. The bootstrap bean type also gained `ties`, like running_stitch, since a beaned running stitch now classifies as bean. SPEC updated.
+- How it was verified: plan differential: `--stitch-type bean_stitch` equals the engine's own `bean_stitch_repeats="1"` plan and differs from the running stitch; the old `stroke_method="bean_stitch"` alone sews exactly the running stitch. New tests fail on the old code.
+- Lessons / gotchas for future agents: a first guess at a bean point-count formula (1 + 3(n-1)) was wrong because of lock stitches. Compare against the engine's own direct encoding instead.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no

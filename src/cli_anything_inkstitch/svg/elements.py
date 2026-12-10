@@ -65,6 +65,19 @@ def stroke_width_px(elem) -> float:
     return float(m.group(1))
 
 
+def _beaned(elem) -> bool:
+    """Any non-zero bean_stitch_repeats (a space-separated int list, read by
+    lib/elements/stroke.py Stroke.bean_stitch_repeats)."""
+    raw = get_inkstitch(elem, "bean_stitch_repeats") or ""
+    for part in raw.replace(",", " ").split():
+        try:
+            if int(float(part)) != 0:
+                return True
+        except ValueError:
+            continue
+    return False
+
+
 def classify(elem) -> str:
     """Return the stitch_type for an element. See SPEC.md §1.4."""
     # explicit stroke method overrides
@@ -96,9 +109,12 @@ def classify(elem) -> str:
         return "auto_fill"
 
     if has_stroke(elem):
-        if stroke_method:
-            return stroke_method  # running_stitch, ripple_stitch, zigzag_stitch, bean_stitch
-        return "running_stitch"
+        # the engine sews any stroke_method it does not know (e.g. the
+        # "bean_stitch" this CLI used to write) as a running stitch
+        # (lib/elements/stroke.py Stroke.to_stitch_groups `else` branch)
+        if stroke_method in (None, "", "running_stitch", "bean_stitch"):
+            return "bean_stitch" if _beaned(elem) else "running_stitch"
+        return stroke_method  # ripple_stitch, zigzag_stitch
 
     return "unassigned"
 

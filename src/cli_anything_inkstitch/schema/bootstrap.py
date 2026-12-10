@@ -112,12 +112,17 @@ STITCH_TYPES: dict[str, dict] = {
         },
     },
     "bean_stitch": {
-        "defining_attribute": {"name": "stroke_method", "value": "bean_stitch"},
+        # A bean stitch is a running stitch with bean_stitch_repeats set
+        # (lib/elements/stroke.py Stroke.running_stitch -> do_bean_repeats).
+        # There is no "bean_stitch" stroke_method: an old entry here wrote
+        # one, which the engine sews as a plain running stitch (P1-37).
+        "defining_attribute": {"name": "bean_stitch_repeats", "value": "1"},
         "geometry_requirements": ["stroke"],
         "params": {
-            "stroke_method":         {"type": _STR,   "default": "bean_stitch"},
+            "stroke_method":         {"type": _STR,   "default": "running_stitch"},
             "running_stitch_length_mm": {"type": _FLOAT, "default": 1.5, "unit": "mm"},
             "bean_stitch_repeats":   {"type": _INT,   "default": 1, "min": 1, "max": 2},  # as running_stitch
+            "ties":                  {"type": _BOOL,  "default": True},  # as running_stitch
             "repeats":               {"type": _INT,   "default": 1, "min": 1, "max": 4},  # as running_stitch
         },
     },

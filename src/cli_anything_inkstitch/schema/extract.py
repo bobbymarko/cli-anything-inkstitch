@@ -79,7 +79,8 @@ STITCH_MAP: dict[str, dict[str, Any]] = {
     "bean_stitch": {
         "host_class": "Stroke",
         "discriminator": ("stroke_method", "running_stitch"),
-        "defining_attribute": {"name": "stroke_method", "value": "bean_stitch"},
+        # a running stitch with bean repeats; "bean_stitch" is no stroke_method
+        "defining_attribute": {"name": "bean_stitch_repeats", "value": "1"},
         "geometry_requirements": ["stroke"],
     },
     "zigzag_stitch": {
