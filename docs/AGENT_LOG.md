@@ -824,3 +824,13 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: a param missing from the bootstrap list is refused on every machine without an extracted schema cache (CI, fresh containers), so a preset that validates on a dev box can fail there. The preset test validates against the schema the test run loads.
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: yes, in P3-7
+
+### P3-5 — small cap text rules
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Status: done
+- What changed: `cap.text_findings`, run by `validate lint` when the context names a cap, gives one warning per `text-to-satin` lettering group for each of: `cap_text_small` (capitals under 0.25 in = 6.35 mm, Printful's hat guide; `cap_min_text_mm`); `cap_text_underlay` (columns under 2 mm without center-walk underlay, or with zigzag: WHITEPAPER 3.1 center run, skill §5); `cap_text_narrow` (sewn width under 1 mm, skill §12). For a narrow column the suggested `pull_compensation_mm` is the fabric's share (0.2 mm twill, 0.35 mm beanie, `cap_fabric_pull_comp_mm`) plus half the missing width; pull comp is per side (`SatinColumn.pull_compensation_px`, "mm (each side)"). Built-in preset `cap-small-text-satin` (center walk only, pull comp 0.2 mm). `lint.lettering_heights` is shared with `text_small`.
+- How it was verified: tests/test_cap_text.py: each check on both sides of its threshold, overrides, a suggestion that clears its own warning, the preset validates, and small_lettering on a structured cap ("EST 2026" 4.2 mm and "Brooklyn NY" 6.3 mm too small; its columns already have center walk; 11 "EST 2026" columns of 0.76–0.98 mm get suggestions, and setting them clears the warning). The cap presets' engine differential (P3-4) shows satin pull comp widening the plan.
+- Lessons / gotchas for future agents: pull comp on a satin is per side, and the fabric's share only restores the drawn width. A suggestion that ignores that never clears its own warning.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: yes, in P3-7

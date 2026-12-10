@@ -22,6 +22,9 @@ engine's own stitch plan:
 * text_small   — lettering groups made by `tools text-to-satin` (g id
                  textN) whose capital/digit height is under TEXT_MIN_MM.
 * hoop         — the plan's extent beyond the project's hoop.
+* cap_text_small / cap_text_underlay / cap_text_narrow — cap lettering
+                 (P3-5, cap.py text_findings): taller minimum, center-walk
+                 underlay on narrow columns, widening suggestions.
 * cap_height / cap_width / cap_bill_gap — when the context names a cap
                  (`document set-context --cap-style/--cap-frame`), the plan's
                  extent against cap.py's tunable limits (warnings, P3-2).
@@ -45,6 +48,7 @@ TINY_MM = 1.0
 # (tools/reference_designs.py _small_lettering); the digitization skill puts
 # satin text below 5 mm as risky. Below 4 mm it is a warning.
 TEXT_MIN_MM = 4.0
+INK_LABEL = "{http://www.inkscape.org/namespaces/inkscape}label"
 _SATIN_WIDTH_CHECKS = {"width_min", "width_narrow", "width_max", "width_wide"}
 
 
@@ -106,11 +110,12 @@ def _tiny_findings(design: dict, scale: float) -> list[dict]:
     return out
 
 
-def _text_findings(root, uu_per_mm: float) -> list[dict]:
+def lettering_heights(root, uu_per_mm: float) -> list[tuple]:
+    """[(group, cap height mm)] for every `tools text-to-satin` lettering group
+    (g id textN) that has capitals or digits."""
     from lxml import etree
 
     from cli_anything_inkstitch.svg.geometry import ctm_for, transform_d
-    INK_LABEL = "{http://www.inkscape.org/namespaces/inkscape}label"
     out = []
     for g in root.iter():
         if not isinstance(g.tag, str) or etree.QName(g.tag).localname != "g":
@@ -133,12 +138,18 @@ def _text_findings(root, uu_per_mm: float) -> list[dict]:
             if ys:
                 heights.append((max(ys) - min(ys)) / uu_per_mm)
         if heights:
-            cap = max(heights)
-            if cap < TEXT_MIN_MM:
-                out.append(_finding("warning", g.get("id"), "text_small",
-                                    f"lettering \"{g.get(INK_LABEL) or ''}\" is {cap:.1f} mm tall "
-                                    f"(under {TEXT_MIN_MM:g} mm satin letters lose their shape)",
-                                    height_mm=round(cap, 2)))
+            out.append((g, max(heights)))
+    return out
+
+
+def _text_findings(root, uu_per_mm: float) -> list[dict]:
+    out = []
+    for g, cap_h in lettering_heights(root, uu_per_mm):
+        if cap_h < TEXT_MIN_MM:
+            out.append(_finding("warning", g.get("id"), "text_small",
+                                f"lettering \"{g.get(INK_LABEL) or ''}\" is {cap_h:.1f} mm tall "
+                                f"(under {TEXT_MIN_MM:g} mm satin letters lose their shape)",
+                                height_mm=round(cap_h, 2)))
     return out
 
 
@@ -193,6 +204,7 @@ def lint(project_file: str) -> dict:
         xs = [q[0] / uu for q in pts]
         ys = [q[1] / uu for q in pts]
         findings += cap.findings(max(xs) - min(xs), max(ys) - min(ys), context, _finding)
+    findings += cap.text_findings(root, design, scale, uu, context, _finding)
 
     errors = [f for f in findings if f["severity"] == "error"]
     warnings = [f for f in findings if f["severity"] == "warning"]

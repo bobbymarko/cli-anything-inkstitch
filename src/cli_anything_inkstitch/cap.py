@@ -24,6 +24,8 @@ Sources (checked 2026-12-10):
 
 from __future__ import annotations
 
+import math
+
 IN = 25.4
 
 MAX_HEIGHT_MM = {
@@ -38,7 +40,21 @@ MAX_WIDTH_MM = {
 }
 MIN_BILL_GAP_MM = round(3 / 8 * IN, 1)    # 9.5
 
-OVERRIDE_KEYS = ("cap_max_height_mm", "cap_max_width_mm", "cap_min_bill_gap_mm")
+# P3-5 small cap text. Sources: Printful's hat guide (letters at least
+# 0.25 in = 6.35 mm tall on a cap); WHITEPAPER 3.1 and the digitization skill
+# section 5 (center-walk underlay for thin satin, 1-3 mm; contour/zigzag
+# crowd a narrow column); skill section 12 (satin needs > 1 mm width).
+MIN_TEXT_MM = round(0.25 * IN, 2)         # 6.35
+CENTER_WALK_MAX_MM = 2.0                  # columns narrower than this: center walk
+MIN_COLUMN_MM = 1.0                       # narrower: widen
+# The pull comp that only offsets the fabric's pull-in (skill fabric table:
+# twill 0.1-0.2 mm, knit 0.3-0.4 mm; the cap presets use 0.2 / 0.35). Anything
+# above it widens the column. Override: context cap_fabric_pull_comp_mm.
+FABRIC_PULL_COMP_MM = {"beanie": 0.35}
+FABRIC_PULL_COMP_DEFAULT_MM = 0.2
+
+OVERRIDE_KEYS = ("cap_max_height_mm", "cap_max_width_mm", "cap_min_bill_gap_mm",
+                 "cap_min_text_mm", "cap_fabric_pull_comp_mm")
 
 
 def _num(ctx: dict, key: str, default):
@@ -91,4 +107,90 @@ def findings(width_mm: float, height_mm: float, ctx: dict, make) -> list[dict]:
                         f"design bottom is {gap:g} mm above the bill seam; keep at least "
                         f"{gmin:g} mm (the presser foot rides the seam)",
                         bill_gap_mm=gap, limit_mm=gmin))
+    return out
+
+
+def _median_width_mm(obj: dict, scale: float) -> float | None:
+    """Median nearest-rail distance, like artifact/gate.py check_satin."""
+    from cli_anything_inkstitch.artifact.gate import (
+        flatten_path, point_to_poly_dist, sample_poly)
+    rails = obj.get("rails") or []
+    if len(rails) != 2:
+        return None
+    a, b = (flatten_path(r) for r in rails)
+    if len(a) < 2 or len(b) < 2:
+        return None
+    w = sorted(point_to_poly_dist(p, b) * scale for p in sample_poly(a, 24))
+    return w[len(w) // 2] if w else None
+
+
+def _first_float(v) -> float:
+    try:
+        return float(str(v or "0").split()[0])
+    except ValueError:
+        return 0.0
+
+
+def _true(v) -> bool:
+    return str(v or "").lower() in ("true", "1", "yes")
+
+
+def text_findings(root, design: dict, scale: float, uu_per_mm: float, ctx: dict,
+                  make) -> list[dict]:
+    """Small cap lettering (P3-5): one finding per lettering group and check."""
+    if limits(ctx) is None:
+        return []
+    from cli_anything_inkstitch.lint import lettering_heights
+    min_text = _num(ctx, "cap_min_text_mm", MIN_TEXT_MM)
+    fabric_pc = _num(ctx, "cap_fabric_pull_comp_mm",
+                     FABRIC_PULL_COMP_MM.get(ctx.get("cap_style"), FABRIC_PULL_COMP_DEFAULT_MM))
+    by_id = {o["id"]: o for o in design.get("objects", []) if o.get("kind") == "satin"}
+    out = []
+    for g, cap_h in lettering_heights(root, uu_per_mm):
+        gid = g.get("id")
+        label = g.get("{http://www.inkscape.org/namespaces/inkscape}label") or ""
+        if cap_h < min_text:
+            out.append(make("warning", gid, "cap_text_small",
+                            f"lettering \"{label}\" is {cap_h:.1f} mm tall; on a cap keep "
+                            f"letters at least {min_text:g} mm (or use a font made small, "
+                            "e.g. font compose with small_font)",
+                            height_mm=round(cap_h, 2), limit_mm=min_text))
+        no_walk, narrow = [], []
+        for e in g.iter():
+            obj = by_id.get(e.get("id")) if isinstance(e.tag, str) else None
+            if obj is None:
+                continue
+            w = _median_width_mm(obj, scale)
+            if w is None:
+                continue
+            p = obj.get("params") or {}
+            if w < CENTER_WALK_MAX_MM and (not _true(p.get("center_walk_underlay"))
+                                           or _true(p.get("zigzag_underlay"))):
+                no_walk.append(obj["id"])
+            # pull comp pushes each side out (lib/elements/satin_column.py
+            # SatinColumn.pull_compensation_px, "mm (each side)"). The fabric's
+            # share only gets the column back to its drawn width; what is
+            # above it widens the sewn column.
+            pc = _first_float(p.get("pull_compensation_mm"))
+            sewn = w + 2 * max(0.0, pc - fabric_pc)
+            if sewn < MIN_COLUMN_MM:
+                need = fabric_pc + (MIN_COLUMN_MM - w) / 2
+                narrow.append({"id": obj["id"], "width_mm": round(w, 2),
+                               "pull_compensation_mm": pc,
+                               "suggest_pull_compensation_mm":
+                                   math.ceil(need * 20 - 1e-9) / 20})
+        if no_walk:
+            out.append(make("warning", gid, "cap_text_underlay",
+                            f"{len(no_walk)} column(s) of \"{label}\" are under "
+                            f"{CENTER_WALK_MAX_MM:g} mm wide without center-walk underlay "
+                            "(or with zigzag underlay); on a cap use center walk only "
+                            "(params apply-preset --preset cap-small-text-satin)",
+                            ids=no_walk))
+        if narrow:
+            out.append(make("warning", gid, "cap_text_narrow",
+                            f"{len(narrow)} column(s) of \"{label}\" are under "
+                            f"{MIN_COLUMN_MM:g} mm sewn; widen them with the suggested pull "
+                            f"compensation per column (the fabric's {fabric_pc:g} mm plus "
+                            "half the missing width) or enlarge the text",
+                            columns=narrow))
     return out
