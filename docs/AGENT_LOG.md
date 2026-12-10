@@ -484,3 +484,18 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: `check_ignored_fill_methods` imports `discover`/`run_extension_full` inside the function, so patch them on `cli_anything_inkstitch.binary`.
 - Follow-up tasks added to ROADMAP: P1-31 (no-binary case).
 - Needs Ruky to test on a machine?: no
+
+### P1-19 — flaky `test_dense_and_simplified_rails_stitch_the_same`: not reproduced
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Status: ⚠ blocked: not reproducible; unclaimed
+- What changed: nothing in code.
+- What was tried:
+  - 3 back-to-back full-suite runs: 1220 passed each.
+  - 32 runs of `TestStitchPlanEquivalence` in 4 parallel workers sharing the engine's on-disk stitch-plan cache: 0 failures.
+  - About 10 more full runs during P1-6b … P1-18: all passed.
+  - Measured the margin: dense and simplified both give 60 stitches (ratio 1.0), so failing needs at least 3 stitches of difference, an empty plan or an engine crash.
+  - Read the engine's cache (`lib/utils/cache.py`): one diskcache per user, cleared wholesale when `check()` warns. The key (`lib/elements/element.py get_cache_key`) covers params, parsed path, style and the previous stitch, so it was not shown to be the cause.
+- Lessons / gotchas for future agents: when a test fails once, save its output before re-running; P1-6a didn't, and the cause can't be recovered now. Leading guess: memory pressure in that period (the suite was OOM-killed in the foreground then).
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no
