@@ -1730,6 +1730,12 @@ def _doc_mm_frame(root, uu_per_mm):
 @click.option("--one-column/--no-one-column", default=True, show_default=True,
               help="Join columns that meet end to end with no drawn corner (one stroke the planner "
                    "cut in two, as an S at its bowls) into one column whose rails follow the outline.")
+@click.option("--end-style", type=click.Choice(["path", "ease", "engine"]), default="path",
+              show_default=True,
+              help="Free slanted or pointed column ends (a V's point, a Y's arms): path keeps the "
+                   "stitches at the end cut's slant for 4 mm, then turns them square over the next "
+                   "~15 mm (crisp points); ease starts that turn right at the tip; engine leaves the "
+                   "planner's rungs. Where holding the slant would fan the stitches, the end is left.")
 @click.option("--spread-turns/--no-spread-turns", default=True, show_default=True,
               help="Tilt the rungs into tight turns so the inner ends spread along the inner curve "
                    "instead of pinching at one point (the inside of an S's bowl).")
@@ -1772,7 +1778,7 @@ def _doc_mm_frame(root, uu_per_mm):
                    "handles in the editor) instead of one rail node per stitch pair.")
 @click.pass_context
 def shapes_to_satin(ctx, project_path, ids, fallback, fabric, pull_comp_mm, travel, route, one_column,
-                    spread_turns, tidy_joins, joint_overlap_mm, one_pass, merge_colors_de, max_colors, keep_order, keep_duplicates, overrides_path,
+                    spread_turns, end_style, tidy_joins, joint_overlap_mm, one_pass, merge_colors_de, max_colors, keep_order, keep_duplicates, overrides_path,
                     cases_path, keep_curves, joints="knockout"):
     """Digitize filled artwork shapes (a logo) as per-stroke satin columns.
 
@@ -1879,6 +1885,7 @@ def shapes_to_satin(ctx, project_path, ids, fallback, fabric, pull_comp_mm, trav
         planned = gc.plan_shapes([(el.get("id"), c) for (el, _), c in zip(targets, plan_contours)],
                                  one_column=one_column, overrides=plan_ov, spread_turns_on=spread_turns,
                                  tidy_joins_on=tidy_joins,
+                                 end_style=end_style,
                                  joint_overlap_mm=FABRICS[fabric]["joint_overlap_mm"]
                                  if joint_overlap_mm is None else joint_overlap_mm)
         if travel == "trim":
@@ -2279,13 +2286,20 @@ def review(ctx, project_path, out_png, zoom_shape, warn):
                    "on bare fabric (an E's arms) with the engine's "
                    "auto_satin, so travel runs under columns not yet sewn. "
                    "--no-route keeps the planned order everywhere.")
+@click.option("--end-style", type=click.Choice(["path", "ease", "engine"]), default="path",
+              show_default=True,
+              help="Free slanted or pointed column ends (a V's point, a Y's arms): path keeps the "
+                   "stitches at the end cut's slant for 4 mm, then turns them square over the next "
+                   "~15 mm (crisp points); ease starts that turn right at the tip; engine leaves the "
+                   "planner's rungs. Where holding the slant would fan the stitches, the end is left.")
 @click.option("--keep-curves/--no-keep-curves", default=True, show_default=True,
               help="Write each column with a few explicit rungs and bezier rails (a handful of "
                    "handles in the editor) instead of one rail node per stitch pair.")
 @click.pass_context
 def text_to_satin(ctx, project_path, font_path, text, height_mm, wght,
                   letter_spacing_pct, width_mm, cx_mm, cy_mm, rotate_deg, merge_joins,
-                  fallback, color, pull_comp_mm, auto_params, one_pass, route, keep_curves):
+                  fallback, color, pull_comp_mm, auto_params, one_pass, route, keep_curves,
+                  end_style):
     """Set TEXT from a TTF as per-stroke satin columns: no rung review.
 
     Each letter is cut at its junctions into strokes, and each stroke gets
@@ -2312,6 +2326,13 @@ def text_to_satin(ctx, project_path, font_path, text, height_mm, wght,
     letters = gc.plan_text(font, text, height_mm,
                            letter_spacing_pct=letter_spacing_pct,
                            width_mm=width_mm, merge_joins=merge_joins)
+    if end_style != "engine":
+        # P4-6 (Ruky: slanted ends follow the slant): free ends only; a letter's tucked junction
+        # ends stay as the planner cut them (its letters skip tidy_joins). Rails never move, so the
+        # letter's outline check still holds.
+        for lt in letters:
+            if lt.ok and lt.columns:
+                gc.ease_letter_ends(lt, end_style=end_style, tucked=False)
     schema = load_schema(prefer_version=installed_version(
         ctx.obj.get("binary_override") if ctx.obj else None))
 

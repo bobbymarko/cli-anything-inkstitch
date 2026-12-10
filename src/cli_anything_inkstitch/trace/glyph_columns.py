@@ -639,7 +639,8 @@ def _plan_merged(letters, ac) -> list[PlannedLetter]:
 
 def plan_shapes(shapes: list[tuple[str, list]], one_column: bool = True,
                 overrides: dict | None = None, spread_turns_on: bool = True,
-                tidy_joins_on: bool = True, joint_overlap_mm: float | None = None) -> list[PlannedLetter]:
+                tidy_joins_on: bool = True, joint_overlap_mm: float | None = None,
+                end_style: str = "path") -> list[PlannedLetter]:
     """Plan filled artwork shapes (a logo's knots, crown, heart, letters drawn as
     outlines) as satin columns, one shape at a time: the planner's
     `art_columns.plan_shape`, the same planner that drove an all-satin client
@@ -666,6 +667,8 @@ def plan_shapes(shapes: list[tuple[str, list]], one_column: bool = True,
     every butting end flat along the edge it meets, joint_overlap_mm under it (default
     joins.KEEP_MM, 0.4), sewn before the column it tucks under (trace/joins.py). A shape's
     override "joint_overlap_mm" sets its own.
+
+    end_style: how free slanted ends are stitched (END_STYLES, ease_letter_ends); "path" by default.
     """
     import numpy as np
 
@@ -713,7 +716,8 @@ def plan_shapes(shapes: list[tuple[str, list]], one_column: bool = True,
             # After tidy_joins, so the ease works on the final end cuts (a junction end may have been
             # trimmed/snapped) and nothing undoes it. A hand-placed-rungs shape is left as placed.
             planned = ease_letter_ends(planned, keep_mm=None if not tidy_joins_on else
-                                       (KEEP_MM if keep is None else float(keep)))
+                                       (KEEP_MM if keep is None else float(keep)),
+                                       end_style=end_style)
         thin = thin_column_warnings(planned)
         if thin:
             planned.check["thin_columns"] = thin
@@ -1259,6 +1263,15 @@ END_POINT_WIDTH_MM = 1.0  # an end narrower than this reads as a point
 END_EASE_STEP_MM = 0.7
 END_EASE_MIN_TILT_DEG = 20.0  # only ease an end whose cut leans at least this far from square
 END_EASE_SPINE_FRAC = 0.6     # never ease more than this share of the column's length
+# End style (P4-6, Ruky 2026-12-10: "follow the slant" for cap lettering). "path": the stitches
+# keep the end cut's slant for END_HOLD_MM before the ease starts, so a V point or a slanted arm end
+# reads crisp; "ease": the turn starts at the tip (the shapes-to-satin default before P4-6);
+# "engine": the planner's rungs as they are (text-to-satin before P4-6).
+END_HOLD_MM = 4.0
+END_HOLD_SPINE_FRAC = 0.25    # never hold more than this share of the column's length
+END_STYLES = ("path", "ease", "engine")
+# a W's stroke leans ~15 deg off its level cut: "path" holds that too (the rungs turn 14.7 deg)
+END_STYLE_MIN_TILT_DEG = {"path": 10.0, "ease": END_EASE_MIN_TILT_DEG}
 
 
 def _rung_angle(pair) -> float:
@@ -1267,13 +1280,15 @@ def _rung_angle(pair) -> float:
 
 
 def ease_end(pairs, ease_mm: float = END_EASE_MM, point_mm: float = END_EASE_POINT_MM,
-             step_mm: float = END_EASE_STEP_MM):
+             step_mm: float = END_EASE_STEP_MM, hold_mm: float = 0.0,
+             min_tilt_deg: float = END_EASE_MIN_TILT_DEG):
     """Re-pair the near end (index 0) so the rung angle eases from the end cut's angle at the tip to
     the column's own angle `ease_mm` (or `point_mm` for a pointed end) in, by a smoothstep. Rungs are
     cast across the column's own rails, so the outline is unchanged; the end pair (the cut) and every
     pair beyond the eased run are kept. Returns new pairs, or None when the end is already near-square
-    or the column is too short/odd to ease."""
-    import numpy as np
+    or the column is too short/odd to ease.
+
+    hold_mm (end style "path"): the rungs keep the cut's angle for this far before the ease starts."""
     from shapely.geometry import LineString, Point
 
     if len(pairs) < 5:
@@ -1290,7 +1305,8 @@ def ease_end(pairs, ease_mm: float = END_EASE_MM, point_mm: float = END_EASE_POI
         return None
     end_width = math.dist(L[0], R[0])
     want = point_mm if end_width < END_POINT_WIDTH_MM else ease_mm
-    span = min(want, total * END_EASE_SPINE_FRAC)
+    hold = min(hold_mm, total * END_HOLD_SPINE_FRAC)
+    span = min(want + hold, total * END_EASE_SPINE_FRAC)
     if span < 2 * step_mm:
         return None
     k = next((i for i, v in enumerate(s) if v >= span), len(s) - 1)
@@ -1299,15 +1315,15 @@ def ease_end(pairs, ease_mm: float = END_EASE_MM, point_mm: float = END_EASE_POI
     a0 = _rung_angle((L[0], R[0]))          # the end cut's angle
     a1 = _rung_angle((L[k], R[k]))          # the column's own angle, span mm in
     da = (a1 - a0 + math.pi) % (2 * math.pi) - math.pi
-    if abs(da) < math.radians(END_EASE_MIN_TILT_DEG):
+    if abs(da) < math.radians(min_tilt_deg):
         return None                          # already near-square: nothing to ease
     cl = LineString(mids)
     sk = s[k]
     new = [(L[0], R[0])]                      # keep the cut
     t = step_mm
     while t < sk - 1e-9:
-        u = t / sk
-        w = u * u * (3 - 2 * u)               # smoothstep: 0 at the tip, 1 at span
+        u = max(0.0, (t - hold) / (sk - hold)) if sk > hold else 1.0
+        w = u * u * (3 - 2 * u)               # smoothstep: 0 at the tip (to hold), 1 at span
         a = a1 - da * (1 - w)                 # cut angle at the tip -> square angle at span
         d = (math.cos(a), math.sin(a))
         cp = cl.interpolate(t).coords[0]
@@ -1456,14 +1472,22 @@ def _head_turn_tilt(pairs, within_mm: float = 3.0) -> float:
 
 
 def ease_letter_ends(planned: PlannedLetter, ease_mm: float = END_EASE_MM,
-                     keep_mm: float | None = None) -> PlannedLetter:
+                     keep_mm: float | None = None, end_style: str = "ease",
+                     tucked: bool = True) -> PlannedLetter:
     """Ease the rung angle into every open column's free slanted or pointed ends (ease_end), one end
     at a time. An end that tucks under another column (joins._host) is not eased: its rungs stay at
     the band's own angle right to the end, and its end region runs to the other column's edge,
     keep_mm under it (straight_tucked_end, check["squared_tucked_ends"]). An
     end's new pairs are kept only if they leave no more crossings and no more fans than before and,
     for an ease, actually reduce how sharply the rungs turn into that end. Rails (the outline) are
-    never moved. Lists the eased columns in check["eased_ends"]."""
+    never moved. Lists the eased columns in check["eased_ends"].
+
+    end_style: see END_STYLES; "engine" leaves free ends as planned (tucked ends are still squared).
+    tucked=False leaves tucked ends as they are (text-to-satin, whose letters skip tidy_joins)."""
+    if end_style not in END_STYLES:
+        raise ValueError(f"end_style must be one of {END_STYLES}")
+    hold = END_HOLD_MM if end_style == "path" else 0.0
+    min_tilt = END_STYLE_MIN_TILT_DEG.get(end_style, END_EASE_MIN_TILT_DEG)
     from shapely.ops import unary_union
 
     from cli_anything_inkstitch.trace import column_checks as cc
@@ -1477,6 +1501,10 @@ def ease_letter_ends(planned: PlannedLetter, ease_mm: float = END_EASE_MM,
     hosts = {(k, end): _host(planned.columns, k, end, skip_acute_v=False)
              for k, c in enumerate(planned.columns) if not c.closed and len(c.left) >= 2
              for end in (0, -1)} if len(planned.columns) > 1 else {}
+    tucked_now = set()
+    if not tucked:
+        tucked_now = {key for key, j in hosts.items() if j is not None}
+        hosts = {}
     for k, c in enumerate(planned.columns):
         if c.closed:
             continue
@@ -1506,12 +1534,19 @@ def ease_letter_ends(planned: PlannedLetter, ease_mm: float = END_EASE_MM,
                     # end as before (ease_end), so its cut stays covered
                     kept_ease.append([k, end])
                 # (st None: already square or too short; ease_end below leaves a square end alone)
-            eased_head = ease_end(work, ease_mm)
-            if eased_head is None:
-                continue
-            if (_head_turn_tilt(eased_head) >= _head_turn_tilt(work)
-                    or _crossed(eased_head) > _crossed(work)
-                    or len(cc.fans(eased_head)) > len(cc.fans(work))):
+            if (k, end) in tucked_now or end_style == "engine":
+                continue                    # tucked and asked to leave those, or free ends as planned
+            def _better(head):
+                return head is not None and not (
+                    _head_turn_tilt(head) >= _head_turn_tilt(work)
+                    or _crossed(head) > _crossed(work)
+                    or len(cc.fans(head)) > len(cc.fans(work)))
+            eased_head = ease_end(work, ease_mm, hold_mm=hold, min_tilt_deg=min_tilt)
+            if hold and not _better(eased_head):
+                # holding the slant would fan or cross the stitches (a steep cut on a narrow
+                # stroke): ease from the tip instead, as "ease" does
+                eased_head = ease_end(work, ease_mm)
+            if not _better(eased_head):
                 continue
             eased = eased_head if end == 0 else eased_head[::-1]
             c.left, c.right = [p[0] for p in eased], [p[1] for p in eased]

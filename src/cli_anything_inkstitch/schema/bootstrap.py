@@ -325,6 +325,20 @@ STITCH_TYPES: dict[str, dict] = {
 }
 
 
+# Params every element has (lib/elements/element.py EmbroideryElement.trim_after / stop_after,
+# get_boolean_param): the extracted schema lists them on every stitch type. Without them here,
+# routed lettering lost its trims on a machine with no mined schema, and with them every other
+# param of that element (P1-38: `params set` refuses the unknown name, text-to-satin's
+# param_errors drops the element's whole set).
+_ELEMENT_PARAMS = {
+    "trim_after": {"type": _BOOL, "default": False},
+    "stop_after": {"type": _BOOL, "default": False},
+}
+for _st in STITCH_TYPES.values():
+    for _name, _spec in _ELEMENT_PARAMS.items():
+        _st["params"].setdefault(_name, dict(_spec))
+
+
 VISUAL_COMMANDS: list[dict] = [
     {"id": "inkstitch_stop",        "name": "stop",         "scope": "element",
      "description": "Stop the machine after this element finishes."},

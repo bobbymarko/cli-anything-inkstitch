@@ -967,3 +967,13 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: the half-stitch lock's out-and-back looks like two crowded zigzag ends (gap exactly 0); exclude retraces before counting.
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: optional (a small-numeral sew-out would show it)
+
+### P4-6 (part 1) — slanted column ends follow the slant; P1-38 — trim_after in the bootstrap
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #18
+- Status: P4-6 in progress (guided fill still open); P1-38 done
+- What changed: Ruky chose "follow the slant" for slanted column ends. `ease_end` takes `hold_mm` (keep the cut's angle that far before easing), and `ease_letter_ends` takes `end_style` (path/ease/engine) and `tucked`. `text-to-satin` and `shapes-to-satin` gain `--end-style`, default path. The bootstrap schema adds the engine's element params `trim_after`/`stop_after` (lib/elements/element.py) to every stitch type, so routed lettering keeps its trims and params without a mined schema.
+- How it was verified: tests/test_end_style.py (slanted-bar known answer; DejaVu Bold V's free ends 8.7/11.1° → 0°; engine plans differ by style; routed E has no param_errors, which fails without the bootstrap fix). Measurement table and whole-text pictures in docs/evidence/P4-6/.
+- Lessons / gotchas for future agents: at a narrow point, holding a level cut fans the stitches; the fans check rejects it, and the end falls back to the tip ease.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: a cap sew-out of slanted letters would confirm the look
