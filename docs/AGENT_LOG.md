@@ -339,3 +339,13 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: usage errors are raised during parsing, before `Group.invoke` — an error shim in `invoke` never sees them; override `main`.
 - Follow-up tasks added to ROADMAP: none.
 - Needs Ruky to test on a machine?: no.
+
+### P1-12 — README: Linux needs libwayland-server0 (AUDIT M7)
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Status: done
+- What changed: README "Install (dev)": the Linux note (bundled `libgbm.so.1` links the system `libwayland-server.so.0`, not shipped; `apt-get install libwayland-server0`), the headless v3.3.0 install into the path binary discovery checks, and the optional engine-source checkout + `schema extract`.
+- How it was verified: `ldd` on the bundled libs — only `libgbm.so.1` needs `libwayland-server.so.0` (owned by Debian `libwayland-server0`); other "not found" libs are optional and the engine runs without them, so they are not documented. Discovery path and `schema extract` checked in `binary.py` / `commands/schema_group.py`.
+- Lessons / gotchas for future agents: `ldd` "not found" on a PyInstaller bundle overstates requirements — only document what an engine call was seen to fail without.
+- Follow-up tasks added to ROADMAP: none.
+- Needs Ruky to test on a machine?: no.

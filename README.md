@@ -12,6 +12,29 @@ pip install -e '.[dev]'          # add ,satin for text-to-satin / shapes-to-sati
 
 The CLI itself is pure Python (lxml + click + pyembroidery). For binary-backed commands (`tools`, `preview generate`, `export`, `validate run/fix`) install [Ink/Stitch](https://inkstitch.org/docs/install/). For raster previews (`preview generate --raster`, `preview rasterize`) install Inkscape 1.0+.
 
+**Linux:** the Ink/Stitch release binary bundles `libgbm.so.1`, which links against the system's
+`libwayland-server.so.0` — not shipped in the release. Without it every engine call fails (an
+`ImportError` from the bundled wx, reported by the CLI as `BinaryError`). On Debian/Ubuntu:
+
+```bash
+sudo apt-get install -y libwayland-server0
+```
+
+Headless Linux install of the release used for development (v3.3.0), into the user extension
+directory the CLI's binary discovery checks:
+
+```bash
+mkdir -p ~/.config/inkscape/extensions
+curl -sSL https://github.com/inkstitch/inkstitch/releases/download/v3.3.0/inkstitch-3.3.0-linux-x86_64.tar.xz \
+  | tar -xJ -C ~/.config/inkscape/extensions
+```
+
+Optional, for exact param schemas (engine clamps, dropdown values): check out the matching engine
+source beside the repo and extract once —
+`git clone --depth 1 --branch v3.3.0 https://github.com/inkstitch/inkstitch ./inkstitch` then
+`INKSTITCH_SOURCE=$PWD/inkstitch cli-anything-inkstitch schema extract`. Without it the CLI falls
+back to a bootstrap schema and says so (`schema_warning`).
+
 ## Quick start
 
 ```bash
