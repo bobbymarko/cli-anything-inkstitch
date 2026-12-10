@@ -225,6 +225,12 @@ STITCH_TYPES: dict[str, dict] = {
             # must be settable without an extracted schema (cap_logo's ring)
             "start_at_nearest_point": {"type": _BOOL, "default": True},
             "end_at_nearest_point":  {"type": _BOOL,  "default": True},
+            # short stitches (P4-5, params auto-short-stitch; shapes-to-satin's
+            # twill/knit/fleece presets): SatinColumn.short_stitch_inset
+            # (get_multiple_float_param, percent, capped at 50) and
+            # short_stitch_distance_mm, consumed by _get_offset_px
+            "short_stitch_inset":    {"type": _FLOAT, "default": 15.0, "unit": "%"},
+            "short_stitch_distance_mm": {"type": _FLOAT, "default": 0.25, "unit": "mm"},
         },
     },
     "e_stitch": {

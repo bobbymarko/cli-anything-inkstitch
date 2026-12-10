@@ -72,6 +72,7 @@ This is the most common digitization decision and where beginners go wrong most.
 - **1–3 mm**: classic narrow satin, very forgiving.
 - **3–8 mm**: standard satin width. Default zigzag spacing (0.4 mm) usually works.
 - **Over 7 mm**: `params auto-split` splits the stitches at 7 mm (Wilcom: keeps the satin look), staggered so the splits do not line up, and the zigzag underlay with them. A split satin sews like a narrower one; machines cut stitches over ~12 mm, so split before that at the latest.
+- **Tight curves**: on the inside of a curve the rail is shorter, so stitch ends crowd there and pile up. The engine shortens every other one (`short_stitch_inset`, default 15 % at 0.25 mm), which is enough down to about a 1.5 mm inner radius on a 3 mm column; tighter than that it is not. `params auto-short-stitch` plans each satin, finds ends under 0.2 mm apart on one rail and gives only those satins a second level ("15 30", or "25 50"). On cap_logo it clears the P and S bowls (26 crowded → 0); see docs/evidence/P4-5/.
 - **8–10 mm**: getting wide. Satin tends to "rope" (snag, pull, look loose). Either:
   - Add a contour underlay to anchor the rails, OR
   - Convert to fill stitch

@@ -243,6 +243,16 @@ def suggest_rungs(d: str, *, spacing: float = 30.0, turn_deg: float = 20.0,
             lo += 1
         while hi > lo and radii.get(br[hi], 1.0) < floor:
             hi -= 1
+        # then one local half-width more: within it the axis is still
+        # bending toward the end cap's corners
+        acc, r0 = 0.0, radii.get(br[lo], 1.0)
+        while lo < hi and acc < r0:
+            acc += math.dist(br[lo], br[lo + 1])
+            lo += 1
+        acc, r1 = 0.0, radii.get(br[hi], 1.0)
+        while hi > lo and acc < r1:
+            acc += math.dist(br[hi - 1], br[hi])
+            hi -= 1
         seg = br[lo:hi + 1]
         if len(seg) < 2:
             mid = br[len(br) // 2]
@@ -305,13 +315,36 @@ def suggest_rungs(d: str, *, spacing: float = 30.0, turn_deg: float = 20.0,
     # and a rung must cut the outline roughly square: one that meets an edge
     # at a glancing angle lies along the shape, not across it (the corner
     # rungs the P4-4 preview showed on wide_shape's band)
-    kept = []
+    # and two rungs whose ends meet on the outline (closer than min_spacing)
+    # fan from one point: the engine would cut a sliver there
+    kept, kept_hits = [], []
     for r in rungs:
         if _worst_edge_skew_deg(r, rings) > RUNG_EDGE_SKEW_MAX_DEG:
             continue
-        if not any(_segments_cross(r, k) for k in kept):
-            kept.append(r)
+        if any(_segments_cross(r, k) for k in kept):
+            continue
+        hits = _edge_hits(r, rings)
+        if any(math.dist(h, q) < min_spacing for h in hits for qs in kept_hits for q in qs):
+            continue
+        kept.append(r)
+        kept_hits.append(hits)
     return kept
+
+
+def _edge_hits(rung, rings) -> list:
+    """Where the rung crosses the outline."""
+    (x1, y1), (x2, y2) = rung
+    out = []
+    for ring in rings:
+        for (ax, ay), (bx, by) in zip(ring, ring[1:]):
+            den = (x2 - x1) * (by - ay) - (y2 - y1) * (bx - ax)
+            if abs(den) < 1e-12:
+                continue
+            t = ((ax - x1) * (by - ay) - (ay - y1) * (bx - ax)) / den
+            u = ((ax - x1) * (y2 - y1) - (ay - y1) * (x2 - x1)) / den
+            if 0 <= t <= 1 and 0 <= u <= 1:
+                out.append((x1 + t * (x2 - x1), y1 + t * (y2 - y1)))
+    return out
 
 
 def _worst_edge_skew_deg(rung, rings) -> float:
