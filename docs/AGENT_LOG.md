@@ -742,3 +742,13 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: the old `--keep-empty-groups` in SPEC was never implemented. The command took no options at all.
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: no
+
+### P2-5 — before/after evidence script
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Status: done
+- What changed: `tools/evidence_compare.py`. Takes a before and an after (SVG exported through the engine, or any machine file), writes `docs/evidence/<TASK>/compare.png` (both whole designs side by side, one scale, one colour per colour block) and `compare.json` (both decodes from `engine_output.decode_machine_file` and the difference).
+- How it was verified: tests/test_evidence_compare.py (machine-file input; a 14 mm stitch DST splits is drawn as one thread; default out dir; an SVG through the engine with zero difference against itself). Sample docs/evidence/P2-5/: the P0 baseline wide_shape DST against today's export, zero difference, looked at the whole image. A sparse-fill before/after by hand showed the change (+940 stitches) where expected.
+- Lessons / gotchas for future agents: draw from needle drops, not from the command stream, or DST's split satin stitches show as travel (the same trap as P2-7).
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no
