@@ -414,9 +414,10 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
   - Full suite: 1209 passed.
   - small_lettering: the "B" is now fill, nothing else moved; the other 4 designs' CSVs are byte-identical.
 - Lessons / gotchas for future agents:
-  - `reference_designs.py render` reads the committed fixture SVGs, so a change to a tool that builds them shows up only after `build <name>`.
+  - `reference_designs.py render` reads the committed fixture SVGs, so a change to a tool that builds them shows up only after `build <name>`. A rebuilt fixture trips `test_baseline_was_taken_from_the_current_fixtures` (re-baseline in its own commit).
+  - I first committed with `pytest … | tail && git commit`. `tail` exits 0, so a failing suite committed anyway; fixed in the next commit. Check pytest's own exit code.
   - An existing test asserted a defective plan was OK (DejaVu "E" at 20 mm, stem fanned across the arm). Look at what a test pins before trusting it.
   - Serif tucks look like stacking by share alone; the area gate separates them.
   - The planner is not translation-invariant (P1-27).
 - Follow-up tasks added to ROADMAP: P1-26 (option 1 with pass rules), P1-27 (position-dependent planning), P1-28 (duplicate skill row).
-- Needs Ruky to test on a machine?: optional. Sew "Brooklyn NY" at 6 mm from `tests/fixtures/reference/small_lettering.svg`; the "B" is now a tatami fill. Compare against the same text in `small_font` via `font compose`.
+- Needs Ruky to test on a machine?: optional. Run `python tools/reference_designs.py build small_lettering` (or text-to-satin "Brooklyn NY" at 6 mm in DejaVu Sans Bold) and sew it; the "B" is now a tatami fill. Compare against the same text in `small_font` via `font compose`.

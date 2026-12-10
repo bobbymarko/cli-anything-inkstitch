@@ -128,7 +128,7 @@ Controls in `tests/test_stacked_columns.py`:
 
 ## Reference designs
 
-Fixture `small_lettering.svg` rebuilt (`reference_designs.py build small_lettering`): "B" now falls back to fill; every other letter is unchanged. `after/` vs `baseline/`, plan numbers:
+`small_lettering.svg` was rebuilt with the new code (`reference_designs.py build small_lettering`): "B" now falls back to fill, and every other letter is unchanged. `after/` was rendered from that rebuilt fixture. **The rebuilt fixture is not committed.** `tests/test_reference_designs.py::test_baseline_was_taken_from_the_current_fixtures` requires the baseline to be re-recorded in the same change, and that would replace the "before" the P1-7 gate compares against. Rebuilding the fixtures belongs to the gate (Ruky's call). `after/` vs `baseline/`, plan numbers:
 
 | | before | after |
 |---|---|---|
