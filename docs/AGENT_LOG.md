@@ -702,3 +702,145 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: a first guess at a bean point-count formula (1 + 3(n-1)) was wrong because of lock stitches. Compare against the engine's own direct encoding instead.
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: no
+
+### P2-1 — validate decode
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #13
+- Status: done
+- What changed: `validate decode <file>` (`engine_output.decode_machine_file`): stitches, jumps, trims, color changes, stops, threads, longest stitch, longest jump, longest thread, and bounding box in mm. JEF is read with the P1-5 settings. SPEC and skill updated.
+- How it was verified: known-answer patterns built with pyembroidery and written the way the engine writes them (`trims`, `full_jump`), in DST, PES, JEF and EXP. Engine export of cap_logo reproduces the P1-5 decode (4874 stitches; 3 trims in DST/JEF, 5 in PES; 2 color changes) and its 50 × 50 mm size. The JEF test also shows the default reader gets a different trim count.
+- Lessons / gotchas for future agents: a stitch-to-stitch "longest stitch" says 7.09 mm for wide_shape's DST but 14.09 mm for its PES, because DST splits the 14 mm satin stitches into jump + stitch. Measure thread from needle drop to needle drop until a trim cuts it (`longest_thread_mm`, 14.09 mm in all three formats). Also: test patterns must be written with the engine's settings, or JEF holds no trims at all.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no
+
+### P2-2 — preview density (low / ok / high)
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #13
+- Status: done
+- What changed: `preview density` plus `embroidery/coverage.py`. "Low" cannot come from penetration counts (P1-4: a plain wide satin covers fully at 0.61 penetrations/mm²), so it measures thread coverage of the art instead. Each plan stitch is drawn 0.37 mm wide (the engine's realistic-render thread, `lib/svg/rendering.py stitch_height`) over the art area (fills even-odd, satins between rails). A cell is low when it is ≥ 75% art and covered < 0.37/0.6. "High" reuses the density-map hotspots.
+- How it was verified: `docs/evidence/P2-2/controls.py` runs fills at row spacing 0.25–1.5 mm through the engine. Median coverage tracks 0.37/spacing (0.92 vs 0.92 at 0.4 mm; 0.46 vs 0.46 at 0.8 mm), 0.5 mm has no low cells, and 0.8 mm and wider is > 90% low. Satins flag from zigzag spacing 1.0 mm. All five reference designs: 0 low cells, 0 hotspots. Looked at the whole cap_logo map and a sparse-fill control (`cap_logo_and_sparse_fill.png`).
+- Lessons / gotchas for future agents: a 7 px thread at 0.05 mm/px under-reported every coverage by ~5%, so the raster is sized so the thread is exactly 8 px. Cells that hold a non-integer number of rows alias, so unit tests use spacings that divide the cell.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no
+
+### P2-3 — validate lint
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #13
+- Status: done
+- What changed: `validate lint` (`lint.py`) runs these checks: satin width (the gate's thresholds), long stitches (> 8 mm warning, > 12 mm error, needle drop to needle drop inside each plan section), hammering runs of short stitches (4+ under 0.3 mm), tiny strokes/satins (< 1 mm), text-to-satin lettering under 4 mm cap height, and hoop fit (rotation allowed). SPEC and skill updated.
+- How it was verified: every check has a document that triggers it and a control that doesn't (tests/test_validate_lint.py). Short-run threshold: on all five reference designs, runs of sub-0.3 mm stitches are at most 2 long (lock stitches), so 4 never fires on them, while a manual stitch with nodes 0.2 mm apart does. cap_logo, round_patch and tight_curves lint clean; small_lettering gets only `width_narrow` warnings (0.6–0.95 mm letter columns); wide_shape's plain 14 mm satin is the one error.
+- Lessons / gotchas for future agents: the gate's satin width check calls wide_shape's split satin (14 mm column, 7 mm split stitches) unstitchable. Lint drops width_max/width_wide when the satin sets `max_stitch_length_mm` and lets the plan judge stitch length.
+- Follow-up tasks added to ROADMAP: P2-8 (the same false width_max in the editor gate).
+- Needs Ruky to test on a machine?: no
+
+### P2-4 — tools cleanup options and dry run
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #13
+- Status: done
+- What changed: `tools cleanup` maps every option of the engine's Cleanup (`lib/extensions/cleanup.py Cleanup.__init__`: thresholds, which kinds to remove, empty groups). `--dry-run` runs the same removal on a scratch copy and returns `would_remove` ids: the engine's own dry run only prints text to stderr, which is translated and fragile to parse. Real runs report `removed` and stay one undo step.
+- How it was verified: a document with one removable object of each kind next to a keeper of the same kind. The dry run lists exactly the 4 removable ids and leaves the file byte-identical; the real run removes exactly those and undo brings them back; the keep flags and thresholds change the list as the engine's code says.
+- Lessons / gotchas for future agents: the old `--keep-empty-groups` in SPEC was never implemented. The command took no options at all.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no
+
+### P2-5 — before/after evidence script
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #13
+- Status: done
+- What changed: `tools/evidence_compare.py`. Takes a before and an after (SVG exported through the engine, or any machine file), writes `docs/evidence/<TASK>/compare.png` (both whole designs side by side, one scale, one colour per colour block) and `compare.json` (both decodes from `engine_output.decode_machine_file` and the difference).
+- How it was verified: tests/test_evidence_compare.py (machine-file input; a 14 mm stitch DST splits is drawn as one thread; default out dir; an SVG through the engine with zero difference against itself). Sample docs/evidence/P2-5/: the P0 baseline wide_shape DST against today's export, zero difference, looked at the whole image. A sparse-fill before/after by hand showed the change (+940 stitches) where expected.
+- Lessons / gotchas for future agents: draw from needle drops, not from the command stream, or DST's split satin stitches show as travel (the same trap as P2-7).
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no
+
+### P2-7 — stitch-sim colours and DST split stitches
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #13
+- Status: done
+- What changed: new `embroidery/needle_path.py` (`thread_blocks`, `split_limit_mm`) follows the thread per colour block and labels each segment stitch / split / travel / jump. `preview stitch-sim` draws from it, one colour per block, split stitches as thread, untrimmed travel dashed dark grey, cut-thread moves dashed light grey; it reports `color_blocks`, `colors`, `split_stitches`, `untrimmed_travel`, `split_limit_mm`. `tools/evidence_compare.py` uses the same module (it used a Euclidean 12.1 mm test before; pyembroidery splits per axis).
+- How it was verified: tests/test_preview_stitch_sim.py: known-answer patterns written with the engine's writer settings (DST split 14 mm stitch, 8 mm untrimmed travel, trimmed move, a 10 × 11 mm diagonal DST keeps whole, PES keeps 14 mm whole, limit read from the writer). The two render tests fail on the old code. Old vs new render of the whole wide_shape DST (docs/evidence/P2-7/), and the new render of cap_logo DST (three colours, no split stitches, 3 trims).
+- Lessons / gotchas for future agents: the baseline `*.sim.png` images were not produced by the old stitch-sim code; don't use them as its reference. PES snaps thread colours to its palette (#ff0000 reads back as #ed171f).
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no
+
+### P2-8 — gate width check on split satins
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #13
+- Status: done
+- What changed: `artifact/gate.py check_satin` judges the stitch the needle makes: min(width, `max_stitch_length_mm`) when the satin sets a split length (`SatinColumn.max_stitch_length_px`; 0 or unset = no split). Over 12 mm is still `width_max`, over 8 mm `width_wide`; a wide column split short enough gets a non-blocking `width_split` warning. `validate lint` drops its own special case and reuses the gate. Second fix found on the way: the bootstrap schema had no `fill_method_default`, so without an extracted schema cache (CI, fresh containers) `default_fill_method()` said `auto_fill` and the gate failed wide_shape for an explicit `fill_method="tatami_fill"`, 3.3.0's default. `engine_params.json` now carries the mined default and `bootstrap_schema()` uses it.
+- How it was verified: tests/test_artifact_gate.py::TestSplitSatin (20 mm column: unsplit and split 0 error, split 7 passes with only width_split, split 10 width_wide, split 13 width_max; engine differential: the engine gate's longest stitch drops from > 19 mm to ≤ 7 mm with the split). The editor gate on wide_shape now reports only wide_satin's real width_max error and the wide_split note. The two fill-default tests fail on the old code.
+- Lessons / gotchas for future agents: a schema fact missing from the bootstrap tables silently changes gate results between a machine with an extracted cache and one without. Random split jitter can stretch a split piece past the split length; the engine gate measures the real stitches.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no
+
+### P2-6 — Phase 2 gate
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #13
+- Status: done
+- What changed: CLI skill: `validate lint` and `validate decode` rows in the Validate table, `preview density` in the Preview table, stitch-sim QA notes for the new colours and travel shading, a "Before/after evidence" section for `tools/evidence_compare.py`. `docs/evidence/P2-6/run_phase2_tools.py` runs every Phase 2 tool on the five reference designs.
+- How it was verified: `docs/evidence/P2-6/summary.json` and the five stitch-sim renders, looked at whole. Every finding is an expected one (wide_shape's deliberately too-wide satin; small_lettering's self-crossing letter rails, which P1-26 owns). Density: 0 low / 0 high everywhere; cleanup dry run removes nothing; evidence_compare self-diff zero.
+- Lessons / gotchas for future agents: the editor gate checks rail crossings and lint does not, so small_lettering lints clean but fails the gate until P1-26 lands.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no
+
+### P3-1 — cap context
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #13
+- Status: done
+- What changed: `document set-context --cap-style structured|unstructured|trucker|beanie --cap-frame wide-angle|standard|flat`, stored as `cap_style` / `cap_frame` in the project context (so `element list` / `describe` show them) and validated when set through `--set KEY=VALUE` too. The labels are ours, not the engine's: Ink/Stitch has no notion of caps. Frame types: wide-angle = commercial ~270° cap driver, standard = ~180° cap frame, flat = hooped flat.
+- How it was verified: tests/test_context.py (stored and surfaced, every choice accepted, unknown values refused both ways, undo and unset).
+- Lessons / gotchas for future agents: P3-2's size limits should key off `cap_frame` (a wide-angle driver allows a wider design than a 180° frame); keep every number a tunable default with its source (WHITEPAPER 3.1).
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no
+
+### P3-2 — cap size and bill-seam check
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #13
+- Status: done
+- What changed: new `cap.py` (limits plus sources) and three `validate lint` warnings when the context names a cap: `cap_height` (structured/trucker 2.1 in = 53.3 mm, unstructured 2.0 in = 50.8 mm, beanie 50.8 mm as an unsourced assumption), `cap_width` (standard ~180° frame 4.5 in = 114.3 mm, wide-angle 5.5 in = 139.7 mm front only, flat = the hoop check), `cap_bill_gap` (under 3/8 in = 9.5 mm above the bill seam; the planned gap comes from context `cap_bill_gap_mm`, since placement is the operator's choice). Every limit can be overridden through context keys. The lint payload shows the limits in force as `cap`.
+- Sources: BERNINA "JEI E 16 Cap Embroidery" (height rule, 2.10–2.25 in standard, 2.0 in low profile, 3/8–1/2 in above the seam), Melco's cap guide (same rule), OTTO Cap (front max 4.5 in wide), supplier front imprint area 5.5 in. None says what a 270° driver can wrap to the sides; that needs the machine's field spec.
+- How it was verified: tests/test_cap_limits.py: each limit on both sides of its threshold, beanie skips the bill, overrides, and an engine-backed lint of cap_logo (50 × 50 mm plan: clean on a structured front, cap_height and cap_bill_gap with a 45 mm limit and a 5 mm gap).
+- Lessons / gotchas for future agents: the size is the plan's needle extent, not the art's bounding box, so pull compensation and underlay are included.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no (P3-7 covers the cap sew-out)
+
+### P3-3 — tools sequence --cap
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #13
+- Status: done
+- What changed: `tools sequence --cap [--dry-run]` and `embroidery/sequence.py`. Document order is stitch order (`lib/elements/utils/nodes.py iterate_nodes`). Siblings are cut into runs that sew one colour (`node_to_elements`: fill, then stroke, reversed by stroke_first), and only units inside a run move, so no colour change is added and no fill passes its outline. Inside a run: rows by vertical overlap, bottom row first; in a row, the unit nearest the design's centre line, then left outward, then right outward. `text-to-satin` letter groups and groups holding engine `*-underpath` travel are moved whole, never reordered inside (that would strand the route). After a reorder every unit but the run's last ends in `trim_after`; the last keeps the old last unit's trim state.
+- How it was verified: tests/test_tools_sequence.py: two rows of three squares sew bc, bl, br, tc, tl, tr, checked in the engine's own PES output against the original order as the control; colours never pass each other; letters inside a group are ordered; dry run and undo; trims; and a two-word engine test where the longest thread goes from 22.0 mm (original order) to 4.0 mm. On the reference designs: cap_logo moves 2 letters, small_lettering 12 units, round_patch none. Looked at the whole small_lettering before/after (docs/evidence/P3-3/).
+- Lessons / gotchas for future agents: reordering changes which jumps exist, so trims have to move with it. A design that relied on a long jump being read as a trim (DST: 3+ jumps) loses that trim when the jump gets shorter. PES hides it, because its reader treats long jumps as trims, so check DST.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: yes, in P3-7 (sequence on the cap reference design)
+
+### P3-4 — cap presets
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #13
+- Status: done
+- What changed: built-in presets shipped in `src/cli_anything_inkstitch/presets/`: `cap-structured-satin` (contour + zigzag underlay, pull comp 0.25 mm), `cap-structured-fill` (crossed 45/-45 underlay at 1.0 mm, pull comp 0.15 mm), `cap-unstructured-satin/-fill` (contour only, 0.2 mm; one default underlay layer, 0.1 mm), `cap-beanie-satin/-fill` (knit numbers, 0.35 / 0.3 mm, cross-hatch). Each JSON carries `why` and `sources`. `params apply-preset --preset cap` picks `cap-<family>-<satin|fill>` from the context's `cap_style` (trucker counts as structured) and the element's stitch type. `list-presets` lists built-ins (`builtin: true`); a user preset of the same name wins. The bootstrap schema now lists `pull_compensation_mm` / `pull_compensation_percent` on auto_fill (`FillStitch.pull_compensation_px` / `pull_compensation_percent`, contract from engine_params.json): before, the CLI refused fill pull comp on any machine without an extracted schema.
+- Sources: Melco's cap guide (light density, crossed, diagonal underlay; fill direction not parallel to the seam); cap guides on structured vs unstructured (stronger underlay and tighter pull comp on structured, softer on unstructured); the digitization skill's fabric and fill pull-comp tables. All are starting points.
+- How it was verified: tests/test_cap_presets.py: every built-in validates against the schema; context and element pick the right preset; user presets win; engine differential per kind: satin 1273 → 1370 stitches, top edge +0.2 mm; fill 1273 → 1474, width 40.0 → 40.6 mm (0.15 mm + the ~0.13 mm row rebuild per end, as the skill says).
+- Lessons / gotchas for future agents: a param missing from the bootstrap list is refused on every machine without an extracted schema cache (CI, fresh containers), so a preset that validates on a dev box can fail there. The preset test validates against the schema the test run loads.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: yes, in P3-7
+
+### P3-5 — small cap text rules
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #13
+- Status: done
+- What changed: `cap.text_findings`, run by `validate lint` when the context names a cap, gives one warning per `text-to-satin` lettering group for each of: `cap_text_small` (capitals under 0.25 in = 6.35 mm, Printful's hat guide; `cap_min_text_mm`); `cap_text_underlay` (columns under 2 mm without center-walk underlay, or with zigzag: WHITEPAPER 3.1 center run, skill §5); `cap_text_narrow` (sewn width under 1 mm, skill §12). For a narrow column the suggested `pull_compensation_mm` is the fabric's share (0.2 mm twill, 0.35 mm beanie, `cap_fabric_pull_comp_mm`) plus half the missing width; pull comp is per side (`SatinColumn.pull_compensation_px`, "mm (each side)"). Built-in preset `cap-small-text-satin` (center walk only, pull comp 0.2 mm). `lint.lettering_heights` is shared with `text_small`.
+- How it was verified: tests/test_cap_text.py: each check on both sides of its threshold, overrides, a suggestion that clears its own warning, the preset validates, and small_lettering on a structured cap ("EST 2026" 4.2 mm and "Brooklyn NY" 6.3 mm too small; its columns already have center walk; 11 "EST 2026" columns of 0.76–0.98 mm get suggestions, and setting them clears the warning). The cap presets' engine differential (P3-4) shows satin pull comp widening the plan.
+- Lessons / gotchas for future agents: pull comp on a satin is per side, and the fabric's share only restores the drawn width. A suggestion that ignores that never clears its own warning.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: yes, in P3-7
+
+### P3-6 — cap-digitizing skill
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #13
+- Status: done
+- What changed: new `skills/cap-digitizing/SKILL.md`: the workflow (context → presets → sequence → optimize-trims → lint → DST decode → stitch-sim), the style and frame tables with limits, what each lint finding means, the presets and when not to use them, small-lettering fixes, how the sequencing works, verification notes, what is not covered yet (3D puff, side panels, automatic fill angle), and sources. Fix found while running it: `params apply-preset --preset cap` refused a `fill_method="tatami_fill"` element; it now maps every default-fill name (`fill_method_aliases`).
+- How it was verified: ran the skill's commands as written on cap_logo (docs/evidence/P3-6/): lint clean, DST 5539 stitches / 3 trims / longest thread 3.62 mm, and looked at the whole stitch-sim render. New test for the tatami case in tests/test_cap_presets.py.
+- Lessons / gotchas for future agents: run a skill's example commands as written before shipping it. The first real run found a bug that every unit test had missed.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: yes, P3-7 is the cap sew-out gate

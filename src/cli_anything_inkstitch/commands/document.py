@@ -350,6 +350,18 @@ def set_binary(ctx, project_path, binary_path):
 # through --set KEY=VALUE.
 _STRETCH_CHOICES = ("none", "low", "medium", "high")
 _TENSION_CHOICES = ("light", "medium", "firm")
+# P3-1 cap context. Plain labels for later cap checks and presets (P3-2..P3-5),
+# not engine facts: Ink/Stitch has no notion of caps.
+#   structured   stiff buckram front panel (most 6-panel baseball caps)
+#   unstructured soft front, no buckram (dad caps)
+#   trucker      structured foam front with mesh back
+#   beanie       knit; embroidered on the cuff
+CAP_STYLES = ("structured", "unstructured", "trucker", "beanie")
+#   wide-angle   commercial ~270 degree cap driver: the frame rotates the cap
+#                under the needle, so a design may wrap toward the sides
+#   standard     ~180 degree cap frame: the front only
+#   flat         hooped flat (sticky backing or a beanie/tubular hoop)
+CAP_FRAMES = ("wide-angle", "standard", "flat")
 
 
 def _ensure_context(proj: ProjectFile) -> dict:
@@ -373,6 +385,12 @@ def _ensure_context(proj: ProjectFile) -> dict:
               help="Hooping firmness.")
 @click.option("--intent", default=None,
               help="Free-form description of what this design is for.")
+@click.option("--cap-style", type=click.Choice(CAP_STYLES), default=None,
+              help="The design goes on a cap: its front style. Read by the cap "
+                   "checks and presets.")
+@click.option("--cap-frame", type=click.Choice(CAP_FRAMES), default=None,
+              help="How the cap is held: wide-angle (~270 degree cap driver), "
+                   "standard (~180 degree cap frame) or flat (hooped flat).")
 @click.option("--set", "kvs", multiple=True, metavar="KEY=VALUE",
               help="Set an arbitrary context key. Repeatable.")
 @click.option("--unset", "unset_keys", multiple=True, metavar="KEY",
@@ -380,7 +398,7 @@ def _ensure_context(proj: ProjectFile) -> dict:
 @click.option("--clear", is_flag=True, help="Drop all context.")
 @click.pass_context
 def set_context(ctx, project_path, material, stretch, thread, stabilizer,
-                 hoop_tension, intent, kvs, unset_keys, clear):
+                 hoop_tension, intent, cap_style, cap_frame, kvs, unset_keys, clear):
     """Capture material/intent context that informs param choices.
 
     The LLM consumes this on every `element list` and `element describe`
@@ -398,6 +416,7 @@ def set_context(ctx, project_path, material, stretch, thread, stabilizer,
             ("material", material), ("stretch", stretch),
             ("thread", thread), ("stabilizer", stabilizer),
             ("hoop_tension", hoop_tension), ("intent", intent),
+            ("cap_style", cap_style), ("cap_frame", cap_frame),
         ):
             if val is not None:
                 ctx_obj[key] = val
@@ -406,7 +425,12 @@ def set_context(ctx, project_path, material, stretch, thread, stabilizer,
             if "=" not in kv:
                 raise UserError(f"--set value must be KEY=VALUE, got: {kv!r}")
             k, v = kv.split("=", 1)
-            ctx_obj[k.strip()] = v.strip()
+            k, v = k.strip(), v.strip()
+            # the typed cap keys keep their choices whichever way they are set
+            for key, choices in (("cap_style", CAP_STYLES), ("cap_frame", CAP_FRAMES)):
+                if k == key and v not in choices:
+                    raise UserError(f"{key} must be one of {', '.join(choices)}, got: {v!r}")
+            ctx_obj[k] = v
         # Removals
         for k in unset_keys:
             ctx_obj.pop(k, None)

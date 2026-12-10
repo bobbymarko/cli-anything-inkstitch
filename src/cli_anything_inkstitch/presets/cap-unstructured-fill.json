@@ -1,0 +1,16 @@
+{
+  "name": "cap-unstructured-fill",
+  "stitch_type": "auto_fill",
+  "params": {
+    "fill_underlay": "True",
+    "fill_underlay_row_spacing_mm": "1.5",
+    "pull_compensation_mm": "0.1"
+  },
+  "why": "Unstructured front: one underlay layer at the engine's default angle and spacing; low twill pull comp.",
+  "sources": [
+    "Melco cap digitizing guide: light density, crossed and diagonal underlay",
+    "Structured vs unstructured caps: stronger underlay and tighter pull compensation on structured fronts, a softer balance on unstructured",
+    "skills/embroidery-digitization/SKILL.md fabric and fill pull-compensation tables"
+  ],
+  "starting_point": true
+}

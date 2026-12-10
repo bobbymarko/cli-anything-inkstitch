@@ -136,13 +136,18 @@ def test_bootstrap_validate_static_flags_clamped_value(tmp_path):
     assert payload["ok"] is False
 
 
-def test_clamped_params_the_bootstrap_lacks_are_refused_as_unknown(tmp_path):
-    # Fill pull compensation and zigzag_angle are clamped by the engine but not
-    # listed in the bootstrap schema: they are refused outright, so no clamped
-    # value can reach the SVG through them either.
+def test_fill_pull_comp_below_the_engine_min_is_refused(tmp_path):
+    # Fill pull compensation is in the bootstrap schema since P3-4 (the cap
+    # presets set it). The engine clamps negatives to 0
+    # (lib/elements/fill_stitch.py FillStitch.pull_compensation_px), so a
+    # negative value is refused rather than written. (Before P3-4 it was
+    # refused as an unknown param.)
     proj, svg = _project(tmp_path)
     r = _cli("params", "set", "--project", proj, "--id", "e",
              "--pull-compensation-mm", "-0.5")
-    assert "unknown param" in r.output, r.output
-    assert r.exit_code != 0
+    assert r.exit_code != 0, r.output
     assert "pull_compensation_mm" not in svg.read_text()
+    r = _cli("params", "set", "--project", proj, "--id", "e",
+             "--pull-compensation-mm", "0.15")
+    assert r.exit_code == 0, r.output
+    assert 'pull_compensation_mm="0.15"' in svg.read_text()

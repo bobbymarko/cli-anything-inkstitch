@@ -163,3 +163,15 @@ def test_engine_drops_both_skips_when_they_cover_every_line(tmp_path):
     covered = plan("covered", 'inkstitch:skip_start="5" inkstitch:skip_end="5"')
     assert len(some) < len(full)        # control: a skip below the count is honoured
     assert covered == full              # 5 + 5 >= 10 lines: both dropped
+
+
+@needs_source
+def test_bootstrap_knows_the_engines_default_fill_method():
+    """Found in P2-8: without the mined default a bootstrap schema assumed
+    "auto_fill", so the gate called wide_shape's explicit
+    fill_method="tatami_fill" (3.3.0's default, lib/elements/fill_stitch.py
+    FillStitch._fill_methods[0]) an ignored method and failed the design."""
+    from cli_anything_inkstitch.schema.extract import extract_schema
+    mined = extract_schema(ENGINE)["fill_method_default"]
+    assert bootstrap_schema()["fill_method_default"] == mined
+    assert load_param_table()["fill_method_default"] == mined

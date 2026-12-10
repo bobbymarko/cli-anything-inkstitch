@@ -1,4 +1,5 @@
 {
+  "fill_method_default": "tatami_fill",
   "generated_by": "cli-anything-inkstitch schema extract --write-clamp-table",
   "inkstitch_version": "3.3.0",
   "stitch_types": {
@@ -61,6 +62,20 @@
         "type": "float",
         "unit": "mm",
         "value_kind": "float"
+      },
+      "pull_compensation_mm": {
+        "default": 0.0,
+        "gui_text": "Pull compensation",
+        "type": "float",
+        "unit": "mm (each side)",
+        "value_kind": "multi_float"
+      },
+      "pull_compensation_percent": {
+        "default": 0.0,
+        "gui_text": "Pull compensation percentage",
+        "type": "float",
+        "unit": "% (each side)",
+        "value_kind": "multi_float"
       },
       "row_spacing_mm": {
         "default": 0.25,

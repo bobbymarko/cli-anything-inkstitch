@@ -247,7 +247,7 @@ params set         --project <abs>  --id <svg-id>  --stitch-type <type>  [--<par
 params unset       --project <abs>  --id <svg-id>  --param <name> [--param <name> …]
 params get         --project <abs>  --id <svg-id>  [--param <name>]      # all if --param omitted
 params copy        --project <abs>  --from <id> --to <id> [--to <id> …]  [--only <p1,p2>]  [--except <p1,p2>]
-params apply-preset --project <abs>  --id <svg-id>  --preset <name>      # presets are JSON files in ~/.config/cli-anything-inkstitch/presets/
+params apply-preset --project <abs>  --id <svg-id>  --preset <name>      # presets are JSON files in ~/.config/cli-anything-inkstitch/presets/, then the built-ins in src/cli_anything_inkstitch/presets/ (user wins); --preset cap = cap-<style family>-<satin|fill> from context cap_style
 params save-preset  --project <abs>  --id <svg-id>  --preset <name>
 params list-presets [--json]
 ```
@@ -306,7 +306,9 @@ tools convert-satin-to-stroke --project <abs>  --ids <id,id,…>
 tools flip-satin            --project <abs>  --id <svg-id>
 tools auto-run              --project <abs>  --ids <id,id,…>     # auto-route running stitches
 tools break-apart           --project <abs>  --id <svg-id>       # for compound paths
-tools cleanup               --project <abs>  [--keep-empty-groups]
+tools cleanup               --project <abs>  [--fill-threshold-mm2 5] [--stroke-threshold-mm 1.35] [--satin-threshold-mm 1.35]
+                            [--keep-fills] [--keep-strokes] [--keep-satins] [--keep-empty-groups] [--dry-run]
+                            # engine Cleanup (lib/extensions/cleanup.py); payload `removed` / dry-run `would_remove` (ids)
 ```
 
 Each invokes the inkstitch binary with `--extension=<name>` and an `--id=…` for each target. The binary rewrites the SVG; the harness diffs the affected subtree and records a `subtree_replace` history entry.
@@ -323,7 +325,13 @@ When the engine has something to say, the payload carries it as `engine_message`
 validate run         --project <abs>  [--strict]                 # invokes inkstitch troubleshoot, parses validation_layer
 validate static      --project <abs>                             # harness-side checks only (no binary)
 validate fix         --project <abs>  [--auto-only]              # apply auto-fixable suggestions
+validate decode      <machine file> [--format <ext>]             # decode an exported file (no project, no binary)
+validate lint        --project <abs>  [--strict]                 # physical-constraint checks (lint.py)
 ```
+
+`validate lint` returns `{ok, errors, warnings, checked_objects, hoop}`. Its findings are `{severity, object, check, message, …}`, with these checks: `width_min`/`width_narrow`/`width_wide`/`width_max` (satin width, using the gate's thresholds; a satin that sets `max_stitch_length_mm` is judged by its split length, because the engine splits its stitches there; the gate does the same and notes such a column as a `width_split` warning), `stitch_long` (needle drop to needle drop inside a plan section: > 8 mm warning, > 12 mm error), `stitch_short` (4+ consecutive stitches under 0.3 mm), `tiny_object` (stroke/satin under 1 mm), `text_small` (text-to-satin lettering whose capitals are under 4 mm), `hoop` (plan extent larger than the project hoop, rotation allowed), and, when the project context sets `cap_style` or `cap_frame`, `cap_height` / `cap_width` / `cap_bill_gap` warnings against `cap.py`'s sourced, tunable limits (context overrides `cap_max_height_mm`, `cap_max_width_mm`, `cap_min_bill_gap_mm`; the planned gap is `cap_bill_gap_mm`). Cap lettering adds `cap_text_small`, `cap_text_underlay` and `cap_text_narrow` (one finding per lettering group; `ids` / `columns` list the columns, each narrow column with `suggest_pull_compensation_mm`). The payload also carries `cap`: the limits in force, or null. `ok` is false only on errors.
+
+`validate decode` reads a machine file with pyembroidery and reports `{format, stitches, jumps, trims, color_changes, stops, threads, longest_stitch_mm, longest_jump_mm, longest_thread_mm, bounding_box{min/max x/y, width_mm, height_mm}}`. `longest_stitch_mm` is between consecutive stitch records only. `longest_thread_mm` runs from one needle drop to the next unless a trim, colour change or stop cuts the thread. It is the same in every format, even where the format splits a long stitch into jump + stitch (DST > ~12.1 mm, JEF > 12.7 mm), and it also catches untrimmed travel. JEF is read with `{trims: True, trim_at: 3, trim_distance: None}` (`engine_output.JEF_READ_SETTINGS`), because the default reader loses JEF trims and invents others (P1-5).
 
 `validate run` invokes `inkstitch --extension=troubleshoot` with arguments to suppress the visual layer (or generates it then strips it from the working SVG before commit), parses the warnings/errors out of the layer's `<text>` nodes, returns:
 
@@ -352,7 +360,10 @@ preview generate   --project <abs>  --out <abs.svg>  [--ids <id,id,…>]
                                     [--needle-points] [--visual-commands] [--render-jumps]
                                     [--insensitive]
 preview stats      --project <abs>  [--ids <id,id,…>]            # JSON: stitch count, jump count, color stops, est. time
+preview density    --project <abs>  [--cell-mm 1.0] [--warn 20] [--error 35] [--out <png>]  # low/ok/high heat map
 ```
+
+`preview density` judges the engine's plan two ways. **Low** marks art (filled shapes, satin columns) that the thread covers less than 0.37 mm / 0.6 mm = 0.617 of. It draws each stitch 0.37 mm wide, the engine's render thread (`lib/svg/rendering.py stitch_height`), and 0.6 mm is where rows of that thread start to show fabric (the reviewed row-spacing range). Only cells at least 75% inside the art are judged. **High** marks needle-penetration hotspots, as in `tools density-map`. The payload has `coverage {judged_cells, low_cells, low_share, median_coverage}`, `low` regions (`area_mm2`, `coverage`, `bbox_mm`), `high` regions and `heatmap` (a PNG: blue low, green ok, red high, grey edge cells). Running stitches have no area and are not judged.
 
 `preview generate` invokes `inkstitch --extension=stitch_plan_preview` and writes the resulting SVG (which contains the `__inkstitch_stitch_plan__` layer; output without that layer — what the engine echoes when nothing is stitchable — is refused with `EngineOutputError`, and `preview stats` refuses it too instead of reporting 0 stitches). `preview stats` runs the same extension to a temp file, then parses the layer to extract counts and color-change positions; returns:
 

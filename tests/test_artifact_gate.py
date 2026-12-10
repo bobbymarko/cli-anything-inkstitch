@@ -356,3 +356,52 @@ class TestTaperedTerminals:
         findings = check_satin(self._obj(a, b), scale=1.0)
         assert any(f["check"] == "width_min" and f["severity"] == "error"
                    for f in findings), findings
+
+
+WIDE_SATIN = ('<path id="s" fill="none" stroke="#000" inkstitch:satin_column="True" {a} '
+              'd="M10,5 L50,5 M10,25 L50,25 M10,5 L10,25 M50,5 L50,25"/>')
+
+
+class TestSplitSatin:
+    """P2-8: a satin that sets max_stitch_length_mm is judged by the stitch the
+    engine sews (lib/elements/satin_column.py SatinColumn.max_stitch_length_px),
+    not by its width."""
+
+    def _checks(self, tmp_path, attr):
+        result = run_gate(make_project(tmp_path, WIDE_SATIN.format(a=attr)))
+        return result, {f["check"]: f["severity"] for f in result["errors"] + result["warnings"]}
+
+    def test_unsplit_20mm_is_error(self, tmp_path):
+        result, checks = self._checks(tmp_path, "")
+        assert checks.get("width_max") == "error" and not result["ok"]
+
+    def test_zero_split_is_no_split(self, tmp_path):
+        _, checks = self._checks(tmp_path, 'inkstitch:max_stitch_length_mm="0"')
+        assert checks.get("width_max") == "error"
+
+    def test_split_at_7mm_passes_with_a_note(self, tmp_path):
+        result, checks = self._checks(tmp_path, 'inkstitch:max_stitch_length_mm="7"')
+        assert result["ok"] is True
+        assert checks == {"width_split": "warning"}
+
+    def test_split_at_10mm_is_wide(self, tmp_path):
+        _, checks = self._checks(tmp_path, 'inkstitch:max_stitch_length_mm="10"')
+        assert checks.get("width_wide") == "warning" and "width_max" not in checks
+
+    def test_split_longer_than_max_is_still_error(self, tmp_path):
+        _, checks = self._checks(tmp_path, 'inkstitch:max_stitch_length_mm="13"')
+        assert checks.get("width_max") == "error"
+
+    @pytest.mark.skipif(discover() is None, reason="Ink/Stitch binary not installed")
+    def test_engine_sews_what_the_gate_assumes(self, tmp_path):
+        """Differential: the same column with and without the split. The engine
+        gate's longest stitch must drop from ~20 mm to the split length."""
+        longest = {}
+        for name, attr in (("plain", ""), ("split", 'inkstitch:max_stitch_length_mm="7"')):
+            d = tmp_path / name
+            d.mkdir()
+            res = run_gate(make_project(d, WIDE_SATIN.format(a=attr)), engine=True,
+                           engine_cache=False)
+            longest[name] = res["engine"]["longest_stitch_mm"]
+        assert longest["plain"] > 19
+        assert longest["split"] <= 7.0 + 0.05

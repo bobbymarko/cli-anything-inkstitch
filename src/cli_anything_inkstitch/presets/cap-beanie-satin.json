@@ -1,0 +1,14 @@
+{
+  "name": "cap-beanie-satin",
+  "stitch_type": "satin_column",
+  "params": {
+    "contour_underlay": "True",
+    "zigzag_underlay": "True",
+    "pull_compensation_mm": "0.35"
+  },
+  "why": "Beanie (knit cuff): German underlay and knit pull comp (fabric table: knit 0.3-0.4 mm).",
+  "sources": [
+    "skills/embroidery-digitization/SKILL.md fabric pull-compensation table and underlay strategy"
+  ],
+  "starting_point": true
+}
