@@ -121,6 +121,25 @@ def decode_cmd(ctx, path, fmt):
     emit(ctx, payload)
 
 
+@validate.command("lint")
+@click.option("--project", "project_path", type=click.Path(), default=None)
+@click.option("--strict", is_flag=True, help="Exit non-zero on any error finding.")
+@click.pass_context
+def lint_cmd(ctx, project_path, strict):
+    """Physical-constraint checks: satin width, stitch length (long and
+    hammering short runs), tiny objects, small lettering, hoop fit.
+
+    Judged on the vectors and the engine's stitch plan (lint.py). Requires
+    the Ink/Stitch binary.
+    """
+    from cli_anything_inkstitch.commands._helpers import get_project_path
+    from cli_anything_inkstitch.lint import lint
+    result = lint(get_project_path(ctx, project_path))
+    emit(ctx, result)
+    if strict and not result["ok"]:
+        raise ValidationError(f"{len(result['errors'])} lint error(s)")
+
+
 @validate.command("run")
 @click.option("--project", "project_path", type=click.Path(), default=None)
 @click.option("--strict", is_flag=True)

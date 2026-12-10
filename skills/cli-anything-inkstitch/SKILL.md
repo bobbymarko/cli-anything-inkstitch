@@ -475,6 +475,11 @@ cli-anything-inkstitch --json validate run --project $PROJ --strict
 
 cli-anything-inkstitch preview generate --project $PROJ --out /tmp/logo-preview.svg
 
+# Physical limits before export: satin width, long/short stitches, tiny
+# objects, small lettering, hoop fit (vectors + the engine's plan)
+cli-anything-inkstitch --json validate lint --project $PROJ
+# → { ok, errors: [{object, check, message, ...}], warnings: [...] }
+
 # After export: what the machine file really holds (no project or binary needed)
 cli-anything-inkstitch --json validate decode /tmp/logo.dst
 # → { stitches, jumps, trims, color_changes, stops, threads, longest_stitch_mm,

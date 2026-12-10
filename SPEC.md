@@ -324,7 +324,10 @@ validate run         --project <abs>  [--strict]                 # invokes inkst
 validate static      --project <abs>                             # harness-side checks only (no binary)
 validate fix         --project <abs>  [--auto-only]              # apply auto-fixable suggestions
 validate decode      <machine file> [--format <ext>]             # decode an exported file (no project, no binary)
+validate lint        --project <abs>  [--strict]                 # physical-constraint checks (lint.py)
 ```
+
+`validate lint` returns `{ok, errors, warnings, checked_objects, hoop}`. Its findings are `{severity, object, check, message, …}`, with these checks: `width_min`/`width_narrow`/`width_wide`/`width_max` (satin width, using the gate's thresholds; wide is skipped when the satin sets `max_stitch_length_mm`, because the engine then splits its stitches), `stitch_long` (needle drop to needle drop inside a plan section: > 8 mm warning, > 12 mm error), `stitch_short` (4+ consecutive stitches under 0.3 mm), `tiny_object` (stroke/satin under 1 mm), `text_small` (text-to-satin lettering whose capitals are under 4 mm), and `hoop` (plan extent larger than the project hoop, rotation allowed). `ok` is false only on errors.
 
 `validate decode` reads a machine file with pyembroidery and reports `{format, stitches, jumps, trims, color_changes, stops, threads, longest_stitch_mm, longest_jump_mm, longest_thread_mm, bounding_box{min/max x/y, width_mm, height_mm}}`. `longest_stitch_mm` is between consecutive stitch records only. `longest_thread_mm` runs from one needle drop to the next unless a trim, colour change or stop cuts the thread. It is the same in every format, even where the format splits a long stitch into jump + stitch (DST > ~12.1 mm, JEF > 12.7 mm), and it also catches untrimmed travel. JEF is read with `{trims: True, trim_at: 3, trim_distance: None}` (`engine_output.JEF_READ_SETTINGS`), because the default reader loses JEF trims and invents others (P1-5).
 

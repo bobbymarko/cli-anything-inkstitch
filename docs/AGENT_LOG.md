@@ -722,3 +722,13 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: a 7 px thread at 0.05 mm/px under-reported every coverage by ~5%, so the raster is sized so the thread is exactly 8 px. Cells that hold a non-integer number of rows alias, so unit tests use spacings that divide the cell.
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: no
+
+### P2-3 — validate lint
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Status: done
+- What changed: `validate lint` (`lint.py`) runs these checks: satin width (the gate's thresholds), long stitches (> 8 mm warning, > 12 mm error, needle drop to needle drop inside each plan section), hammering runs of short stitches (4+ under 0.3 mm), tiny strokes/satins (< 1 mm), text-to-satin lettering under 4 mm cap height, and hoop fit (rotation allowed). SPEC and skill updated.
+- How it was verified: every check has a document that triggers it and a control that doesn't (tests/test_validate_lint.py). Short-run threshold: on all five reference designs, runs of sub-0.3 mm stitches are at most 2 long (lock stitches), so 4 never fires on them, while a manual stitch with nodes 0.2 mm apart does. cap_logo, round_patch and tight_curves lint clean; small_lettering gets only `width_narrow` warnings (0.6–0.95 mm letter columns); wide_shape's plain 14 mm satin is the one error.
+- Lessons / gotchas for future agents: the gate's satin width check calls wide_shape's split satin (14 mm column, 7 mm split stitches) unstitchable. Lint drops width_max/width_wide when the satin sets `max_stitch_length_mm` and lets the plan judge stitch length.
+- Follow-up tasks added to ROADMAP: P2-8 (the same false width_max in the editor gate).
+- Needs Ruky to test on a machine?: no
