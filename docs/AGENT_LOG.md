@@ -782,3 +782,13 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: the editor gate checks rail crossings and lint does not, so small_lettering lints clean but fails the gate until P1-26 lands.
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: no
+
+### P3-1 — cap context
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Status: done
+- What changed: `document set-context --cap-style structured|unstructured|trucker|beanie --cap-frame wide-angle|standard|flat`, stored as `cap_style` / `cap_frame` in the project context (so `element list` / `describe` show them) and validated when set through `--set KEY=VALUE` too. The labels are ours, not the engine's: Ink/Stitch has no notion of caps. Frame types: wide-angle = commercial ~270° cap driver, standard = ~180° cap frame, flat = hooped flat.
+- How it was verified: tests/test_context.py (stored and surfaced, every choice accepted, unknown values refused both ways, undo and unset).
+- Lessons / gotchas for future agents: P3-2's size limits should key off `cap_frame` (a wide-angle driver allows a wider design than a 180° frame); keep every number a tunable default with its source (WHITEPAPER 3.1).
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no
