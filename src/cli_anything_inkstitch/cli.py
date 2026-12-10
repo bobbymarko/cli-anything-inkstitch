@@ -11,8 +11,54 @@ from cli_anything_inkstitch.errors import CLIError
 from cli_anything_inkstitch.output import print_error
 
 
+def _json_requested(group: click.Group, args: list[str]) -> bool:
+    """`--json` among the root options, i.e. before the first command name.
+    Read from argv because a usage error can happen before any context holds
+    the parsed flag."""
+    for a in args:
+        if a == "--json":
+            return True
+        if a in group.commands:
+            return False
+    return False
+
+
 class GroupedCLI(click.Group):
     """Group that catches CLIError and translates to the documented exit codes."""
+
+    def main(self, args=None, prog_name=None, complete_var=None,
+             standalone_mode=True, **extra):
+        """Click's own usage errors (missing required option, a click.Path
+        that doesn't exist, unknown option or command) are raised while it
+        parses, before invoke() below. Under --json they ignored the flag:
+        plain usage text and exit 2, which SPEC §1 reserves for project/SVG
+        errors (AUDIT M4). With --json they now use the documented error
+        shape and exit 1 (user error). Without --json Click's text and exit
+        code are unchanged."""
+        argv = list(sys.argv[1:] if args is None else args)
+        if not standalone_mode or not _json_requested(self, argv):
+            return super().main(args=args, prog_name=prog_name, complete_var=complete_var,
+                                standalone_mode=standalone_mode, **extra)
+        try:
+            return super().main(args=argv, prog_name=prog_name, complete_var=complete_var,
+                                standalone_mode=False, **extra)
+        except click.UsageError as e:
+            import json as _json
+            msg = e.format_message()
+            click.echo(f"error: {msg}", err=True)
+            body = {"type": "UsageError", "message": msg}
+            if e.ctx is not None:
+                body["usage"] = e.ctx.get_usage()
+            click.echo(_json.dumps({"error": body}))
+            sys.exit(1)
+        except click.ClickException as e:       # standalone behaviour, unchanged
+            e.show()
+            sys.exit(e.exit_code)
+        except click.Abort:
+            click.echo("Aborted!", err=True)
+            sys.exit(1)
+        except click.exceptions.Exit as e:
+            sys.exit(e.exit_code)
 
     def invoke(self, ctx: click.Context):
         try:

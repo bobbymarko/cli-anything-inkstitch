@@ -521,7 +521,7 @@ cli-anything-inkstitch document info --project $PROJ
 cli-anything-inkstitch --json document info --project $PROJ
 ```
 
-Errors always go to **stderr**. With `--json`, errors also appear on stdout as `{"error": {"type": "...", "message": "..."}}` while the exit code is preserved.
+Errors always go to **stderr**. With `--json`, errors also appear on stdout as `{"error": {"type": "...", "message": "..."}}` while the exit code is preserved. That includes a bad flag, a missing required option or a `--font`/`--image` path that does not exist: `type: "UsageError"`, exit **1**, plus `usage`. `--json` must come before the command name (it is a root option).
 
 
 ## For AI Agents

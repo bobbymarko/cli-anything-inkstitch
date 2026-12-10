@@ -329,3 +329,13 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
   - Before building lettering, check the 17 shipped fonts that reach ≤ 6.5 mm (`font fonts`: size_mm × scale[0]).
 - Follow-up tasks added to ROADMAP: none yet — depends on Ruky's choice (options 1–3 in the evidence README).
 - Needs Ruky to test on a machine?: no — needs a decision.
+
+### P1-11 — JSON error shape for Click usage errors (AUDIT M4)
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Status: done
+- What changed: `cli.py GroupedCLI.main` — with root `--json`, Click usage errors (missing required option, nonexistent `click.Path`, unknown option/command, bad type) print `{"error": {"type": "UsageError", "message", "usage"}}` on stdout + `error:` on stderr, exit 1. Without `--json`: unchanged (Click text, exit 2). SPEC §4.7, CLI skill error note.
+- How it was verified: repro before (plain text, exit 2) / after; `tests/test_usage_errors_json.py` (9: five usage-error kinds, human mode unchanged, UserError unchanged, success/help/version, `--json` after the command name). Full suite **1170 passed, 0 failed**.
+- Lessons / gotchas for future agents: usage errors are raised during parsing, before `Group.invoke` — an error shim in `invoke` never sees them; override `main`.
+- Follow-up tasks added to ROADMAP: none.
+- Needs Ruky to test on a machine?: no.

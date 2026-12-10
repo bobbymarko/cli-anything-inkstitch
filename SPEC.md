@@ -759,7 +759,7 @@ For extensions that *modify* the SVG in place (auto-satin, convert-to-satin, tro
 | `EngineOutputError` | 3 | binary exited 0 but its output is missing or wrong: empty machine file, not decodable / 0 stitches, zip missing a requested format, preview without a stitch plan, troubleshoot returned nothing. The message ends with the engine's own stderr text (`Ink/Stitch says: …`) — Ink/Stitch reports these failures with `inkex.errormsg` and still exits 0 (`inkstitch.py`, `lib/extensions/base.py no_elements_error`). Subclass of `BinaryError`. |
 | `ValidationError` | 4 | Only raised under `--strict`; otherwise warnings go to stderr |
 
-All exceptions render as `error: <message>` on stderr; `--json` mode wraps them as `{"error": {"type": "...", "message": "..."}}` on stdout *and* still uses the exit code.
+All exceptions render as `error: <message>` on stderr; `--json` mode wraps them as `{"error": {"type": "...", "message": "..."}}` on stdout *and* still uses the exit code. This includes Click's own usage errors (missing required option, a path that must exist but doesn't, unknown option or command, a value of the wrong type): under `--json` they are `{"error": {"type": "UsageError", "message": "…", "usage": "Usage: …"}}` with exit **1**. Without `--json`, Click's usage text and exit 2 are unchanged (`cli.py GroupedCLI.main`).
 
 ### 4.8 SVG mutation safety
 
