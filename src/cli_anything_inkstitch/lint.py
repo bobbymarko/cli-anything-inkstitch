@@ -22,6 +22,9 @@ engine's own stitch plan:
 * text_small   — lettering groups made by `tools text-to-satin` (g id
                  textN) whose capital/digit height is under TEXT_MIN_MM.
 * hoop         — the plan's extent beyond the project's hoop.
+* cap_height / cap_width / cap_bill_gap — when the context names a cap
+                 (`document set-context --cap-style/--cap-frame`), the plan's
+                 extent against cap.py's tunable limits (warnings, P3-2).
 """
 
 from __future__ import annotations
@@ -29,6 +32,7 @@ from __future__ import annotations
 import math
 import re
 
+from cli_anything_inkstitch import cap
 from cli_anything_inkstitch.artifact.gate import (
     SATIN_MAX_WIDTH_MM, SATIN_WIDE_WARN_MM, _finding, check_satin, flatten_path, mm_per_unit)
 
@@ -182,10 +186,16 @@ def lint(project_file: str) -> dict:
     blocks = extract_stitch_blocks(stitch_plan_svg(project_file))["blocks"]
     paths = [p["points"] if isinstance(p, dict) else p for b in blocks for p in b["paths"]]
     findings += _plan_findings(paths, uu)
-    findings += _hoop_findings([q for p in paths for q in p], uu, proj.session.get("hoop"))
+    pts = [q for p in paths for q in p]
+    findings += _hoop_findings(pts, uu, proj.session.get("hoop"))
+    context = proj.session.get("context") or {}
+    if pts:
+        xs = [q[0] / uu for q in pts]
+        ys = [q[1] / uu for q in pts]
+        findings += cap.findings(max(xs) - min(xs), max(ys) - min(ys), context, _finding)
 
     errors = [f for f in findings if f["severity"] == "error"]
     warnings = [f for f in findings if f["severity"] == "warning"]
     return {"ok": not errors, "errors": errors, "warnings": warnings,
             "checked_objects": len(design["objects"]),
-            "hoop": proj.session.get("hoop")}
+            "hoop": proj.session.get("hoop"), "cap": cap.limits(context)}

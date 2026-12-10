@@ -792,3 +792,14 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: P3-2's size limits should key off `cap_frame` (a wide-angle driver allows a wider design than a 180° frame); keep every number a tunable default with its source (WHITEPAPER 3.1).
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: no
+
+### P3-2 — cap size and bill-seam check
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Status: done
+- What changed: new `cap.py` (limits plus sources) and three `validate lint` warnings when the context names a cap: `cap_height` (structured/trucker 2.1 in = 53.3 mm, unstructured 2.0 in = 50.8 mm, beanie 50.8 mm as an unsourced assumption), `cap_width` (standard ~180° frame 4.5 in = 114.3 mm, wide-angle 5.5 in = 139.7 mm front only, flat = the hoop check), `cap_bill_gap` (under 3/8 in = 9.5 mm above the bill seam; the planned gap comes from context `cap_bill_gap_mm`, since placement is the operator's choice). Every limit can be overridden through context keys. The lint payload shows the limits in force as `cap`.
+- Sources: BERNINA "JEI E 16 Cap Embroidery" (height rule, 2.10–2.25 in standard, 2.0 in low profile, 3/8–1/2 in above the seam), Melco's cap guide (same rule), OTTO Cap (front max 4.5 in wide), supplier front imprint area 5.5 in. None says what a 270° driver can wrap to the sides; that needs the machine's field spec.
+- How it was verified: tests/test_cap_limits.py: each limit on both sides of its threshold, beanie skips the bill, overrides, and an engine-backed lint of cap_logo (50 × 50 mm plan: clean on a structured front, cap_height and cap_bill_gap with a 45 mm limit and a 5 mm gap).
+- Lessons / gotchas for future agents: the size is the plan's needle extent, not the art's bounding box, so pull compensation and underlay are included.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no (P3-7 covers the cap sew-out)
