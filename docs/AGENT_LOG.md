@@ -701,6 +701,41 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - How it was verified: plan differential: `--stitch-type bean_stitch` equals the engine's own `bean_stitch_repeats="1"` plan and differs from the running stitch; the old `stroke_method="bean_stitch"` alone sews exactly the running stitch. New tests fail on the old code.
 - Lessons / gotchas for future agents: a first guess at a bean point-count formula (1 + 3(n-1)) was wrong because of lock stitches. Compare against the engine's own direct encoding instead.
 - Follow-up tasks added to ROADMAP: none
+### P1-26 — junction search for failed satin letters
+- Date / agent: 2026-12-10 / Claude Code (cloud session, P1-26 thread)
+- Branch / PR: `claude/project-thread-p8at56` / PR #14
+- Status: partly done (rules 1, 3, 4 met; rule 2 not met literally; rule 5 shows the "B" waist still tangles)
+- What changed:
+  - `planner/autostrokes.py letter_strokes(choices=, options_out=)`: a junction can be cut another way: a named pair of ends runs through, or none does (a corner). With neither argument the planner is unchanged.
+  - `trace/glyph_columns.py plan_text(search_junctions=True)`: a letter that fails is re-planned with each junction cut every other way (one, then two junctions, at most 160 plans). A re-cut is kept only if it passes the unchanged checks (flat_check, flag_stacked) and a quality gate (`plan_quality`, `_search_gate`): each of six measures at or under the 90th percentile of the 1,135 survey plans that already pass. A passing letter is never searched.
+  - CLI skill: the text-to-satin row mentions the re-cut and its payload keys.
+- How it was verified:
+  - Survey (10 fonts × 62 chars × 6/4 mm, re-run on main first): 84 → 59 failing, 0 newly failing. I looked at all 25 re-cut letters; 6 are weak, and they are named in the evidence README.
+  - The checks alone let 61 re-cuts through, many plainly wrong when drawn, which is why the gate exists. Each gate measure was added after a re-cut I looked at, or rule 3, caught a bad one.
+  - Rule 3: 9 letters changed at 10/20/30 mm. None got worse; DejaVu Q 20 mm 44 → 0 top-layer crossings.
+  - small_lettering: every non-loop column 0 crossings except one pull-comp crossing in the 4 mm "E". Ring seams were checked against a perfect-annulus control (same 4 crossings), lock stitches against ties off. Whole design looked at before and after.
+  - Full suite: 1343 passed, 15 skipped, 2 xfailed. New `tests/test_junction_search.py` includes an engine differential.
+- Lessons / gotchas for future agents:
+  - The flat check's bare rule counts only "sewable" area, so thin serif letters pass with whole arms bare. Don't treat `plan_ok` as "looks right".
+  - The stacked detector skips a column that comes out on both sides of another ("a crossing"), so a Q tail laid along the ring and out the other side passes it.
+  - Top-layer crossings with ties on include the tie-in. Measure with `docs/evidence/P1-26/strip_measure.py --no-ties`.
+  - The reference fixture was not rebuilt. Rebuilding makes small_lettering's "B" satin (1533 → 1546 stitches), and that needs a P1-29-style re-baseline.
+- Follow-up tasks added to ROADMAP: P1-26a (seam crossings in loops, Needs Ruky), P1-26b (B waist between-column tangle, other weak re-cuts).
+- Needs Ruky to test on a machine?: no
+
+### P1-26b — the "B" waist: join split bowl pieces
+- Date / agent: 2026-12-10 / Claude Code (cloud session, P1-26 thread)
+- Branch / PR: `claude/project-thread-p8at56` / PR #14
+- Status: done (P1-26c follow-up for letters that pass as planned)
+- What changed:
+  - `glyph_columns._join_text_seams` (plan_text `join_seams=True`): in a letter the junction search re-cut, strokes split at a hard seam (`column_checks.seams`) are chained, re-planned with plan_text's steps, and the joined columns' rails are laid on the outline. The result is kept only if every check and the gate pass, with fewer hard seams and no more fans. This is plan_shapes' existing artwork join, applied to text.
+- How it was verified:
+  - A whole-letter crossing count (within + between columns, underlay and ties off) sees the tangle: DejaVu Sans Bold "B" 6 mm 79 → 41; all its columns 0. Sewn render and whole small_lettering looked at: only the B changes.
+  - Allowed on all letters, the join helped 18 of 19 and hurt Caladea "c" (4 → 19). No plan-level measure separated it; a zigzag estimate failed its engine control 5/19. So the join is limited to re-cut letters.
+  - Survey unchanged (59 failing, none newly failing); 10/20/30 mm: nothing new changes. Full suite: 1364 passed, 15 skipped, 2 xfailed.
+- Lessons / gotchas for future agents:
+  - Within-column crossing counts move when the number of columns changes: joining two columns turns between-column crossings into within-column ones. Compare whole-letter counts for such changes.
+- Follow-up tasks added to ROADMAP: P1-26c.
 - Needs Ruky to test on a machine?: no
 
 ### P2-1 — validate decode
@@ -872,7 +907,7 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Sources: Wilcom EmbroideryStudio "Split satin stitches" ("Use a length of 7.00 mm to preserve the satin effect"); Ink/Stitch satin column docs (staggering avoids a "valley effect").
 - How it was verified: tests/test_auto_spacing.py TestAutoSplitCommand and TestEngineSplits (known-answer control, plan capped at 7 mm including underlay, simple vs staggered split positions). wide_shape before/after (docs/evidence/P4-2/): lint and gate errors cleared, longest thread 14.09 → 7.09 mm.
 - Lessons / gotchas for future agents: random phase belongs to the "default" split method (`select_items`), not a method of its own. Adding a param to the bootstrap changes what text-to-satin writes on machines without a mined schema: `_lettering_satin_params` sets `max_stitch_length_mm` on wide columns, and an unknown name used to drop all of a column's params. The full suite then failed `test_routed_E_keeps_every_move_on_the_letter`, which had only passed because of that gap (the mined schema gives the same 7 counter-crossing stitches).
-- Follow-up tasks added to ROADMAP: P1-38 (routed E crosses its counter; bootstrap lacks `trim_after`); the test is `xfail(strict=True)` until then.
+- Follow-up tasks added to ROADMAP: P1-38 (bootstrap lacks `trim_after`). The routed-E test was `xfail(strict=True)` for a while; after merging main with P1-26's E re-plan (PR #14) it passes and the marker is removed.
 - Needs Ruky to test on a machine?: yes, a wide split satin (staggered vs random) is worth one sample.
 
 ### P4-3 — satin, split satin or fill for wide shapes

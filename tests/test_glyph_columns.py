@@ -395,11 +395,6 @@ class TestEngineSewsThePlan:
         assert abs(w - (max(xs) - min(xs))) < 1.0
         assert abs(h - (max(ys) - min(ys))) < 1.0
 
-    @pytest.mark.xfail(strict=True, reason=(
-        "P1-38: with a schema that knows max_stitch_length_mm (every mined schema, and the "
-        "bootstrap since P4-2) the E's wide column is split and its zigzag lays ~7 stitches "
-        "across the upper counter. This test passed before only because the bootstrap refused "
-        "that param, so the column lost its params (param_errors) and sewed differently."))
     def test_routed_E_keeps_every_move_on_the_letter(self, tmp_path):
         """Routing re-orders and cuts the E's columns (auto_satin), and the
         result must not lay any stitch or untrimmed jump longer than 1 mm
