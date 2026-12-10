@@ -369,3 +369,22 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: simulate CI with `HOME=<empty dir>` + fresh `XDG_CACHE_HOME`: hides the user-dir binary and the extracted schema cache in one go.
 - Follow-up tasks added to ROADMAP: none. P1-14 (Ruky enables Actions) is now unblocked — P1-8 and P1-15 are done.
 - Needs Ruky to test on a machine?: no — but P1-14 needs you on GitHub.
+
+### P1-16 — `export zip --png-realistic` sends the engine's realistic flag
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Status: done
+- What changed: `commands/export.py zip`:
+  - `--png-realistic` → `format-png-realistic=true` (cites `lib/extensions/zip.py`); it used to send `format-png`, pyembroidery's flat PNG.
+  - New `--x-spacing-mm`; `--y-spacing-mm` default 0 → 100 (the engine's default).
+  - A missing Inkscape is reported as a named `UserError`.
+  - `engine_output.check_zip` requires `*_realistic.png`.
+- How it was verified:
+  - `tests/test_export_zip_png.py` (9 tests; 7 fail on the old code). This includes a real-engine differential: the x-spacing 30 vs 60 mm repeat widens the DST by 30 mm. A real-engine run with Inkscape checks the archive holds `*_realistic.png`.
+  - Looked at both PNGs (`docs/evidence/P1-16/old_vs_new_png.png`).
+  - Full suite: 1189 passed, 11 skipped. Reference plan CSVs are byte-identical to the baseline.
+- Lessons / gotchas for future agents:
+  - The realistic and simple PNGs shell out to Inkscape (`png_simple.generate_png`). The container has none by default; `apt-get install -y inkscape` (1.2.2) works.
+  - `BinaryError` keeps only the first 500 characters of stderr, so the cause at the end of a traceback is lost.
+- Follow-up tasks added to ROADMAP: P1-25 (`--y-repeats`, `--png-simple`, the DPI options are not exposed).
+- Needs Ruky to test on a machine?: yes, briefly. `export zip --formats dst --png-realistic` on a machine with Inkscape; open the `_realistic.png`.

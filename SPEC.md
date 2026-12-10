@@ -374,10 +374,12 @@ export formats     [--json]                                      # introspect vi
 export file        --project <abs>  --format <fmt>  --out <abs>  [--id <id> …]  [--no-engine-check]
 export zip         --project <abs>  --formats <f1,f2,…>  --out <abs.zip>  [--no-engine-check]
                                     [--png-realistic] [--svg] [--threadlist]
-                                    [--x-repeats <n>] [--y-spacing-mm <f>]
+                                    [--x-repeats <n>] [--x-spacing-mm <f>] [--y-spacing-mm <f>]
 ```
 
 `export file` invokes `inkstitch --extension=output --format=<fmt>`; `export zip` invokes `inkstitch --extension=zip --format-<fmt>=true …` for each requested format. Both write the binary's stdout to `--out` **only after checking it** (the engine exits 0 on many failures, see §4.7): `export file` requires non-empty output that decodes with pyembroidery as `<fmt>` and has ≥1 stitch (formats pyembroidery can't read — png, svg, txt — only need to be non-empty) and adds the decoded `stitches` to its payload; `export zip` requires a zip archive holding a file for every requested format and lists them as `files`. A failed check writes nothing and raises `EngineOutputError`. After writing, both run the engine's own validation (`troubleshoot`, over the same `--id` selection; `engine_output.engine_check`) and add `engine_check: {checked, errors, warnings, type_warnings, issues: [{category, name, label, x_mm, y_mm}]}` to the payload. It never blocks or changes the exit code — these are the problems the engine stitches through silently ("Too narrow satin" for a one-rail satin that became a straight run, "Border crosses itself" for a fill that vanished). If troubleshoot itself fails, `engine_check` is `{checked: false, reason}` and the export still succeeds. Without `--json` one `warning:` line goes to stderr when there is something to report. `--no-engine-check` skips the extra engine run (~1 s). `--require-gate` is the blocking alternative.
+
+`export zip --png-realistic` sends the engine's `--format-png-realistic=true` (`lib/extensions/zip.py`), and the archive must hold `<name>_realistic.png`: the realistic thread render. (Before P1-16 it sent `--format-png`, which is pyembroidery's flat line PNG.) Ink/Stitch shells out to Inkscape to rasterize it (`lib/extensions/png_simple.py generate_png`). Without `inkscape` on PATH, the command fails with a `UserError` that says so. `--x-spacing-mm` / `--y-spacing-mm` are the distances between `--x-repeats` copies (engine `--x-spacing`/`--y-spacing`, mm). Both default to the engine's 100.
 
 `--format` accepts whatever `pyembroidery.EmbPattern.supported_formats()` returns as a writer: dst, pes, jef, vp3, exp, u01, pec, xxx, tbf, gcode, csv, json, svg, png, txt.
 

@@ -110,8 +110,9 @@ def check_machine_file(data: bytes | None, fmt: str, stderr: str = "",
 def check_zip(data: bytes | None, formats: list[str], stderr: str = "",
               extension: str = "zip") -> list[str]:
     """`zip` result: a zip archive holding a file for every requested format
-    (named by extension; the threadlist is ``*_threadlist.txt``,
-    lib/extensions/zip.py ``generate_output_files``). Returns the names."""
+    (named by extension; the threadlist is ``*_threadlist.txt`` and the
+    realistic render ``*_realistic.png``, lib/extensions/zip.py
+    ``generate_output_files``). Returns the names."""
     if not data:
         raise EngineOutputError(extension, "wrote no zip data", stderr)
     try:
@@ -124,6 +125,8 @@ def check_zip(data: bytes | None, formats: list[str], stderr: str = "",
     for fmt in formats:
         if fmt == "threadlist":
             ok = any(n.endswith("_threadlist.txt") for n in names)
+        elif fmt in ("png-realistic", "png_realistic"):
+            ok = any(n.endswith("_realistic.png") for n in names)
         else:
             ok = any(n.lower().endswith("." + fmt.lower()) for n in names)
         if not ok:
