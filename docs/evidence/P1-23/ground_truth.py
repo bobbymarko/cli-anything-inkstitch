@@ -46,9 +46,9 @@ def main(paths):
                     truth.setdefault(key(i), set()).add(el.get("id"))
             issues = troubleshoot(binary, svg)
             geo = [dict(i) for i in issues]
-            issue_owner.attribute(root, geo)
+            issue_owner.attribute(root, geo, narrow=False)
             conf = [dict(i) for i in issues]
-            issue_owner.attribute(root, conf, confirm=lambda eid: troubleshoot(binary, svg, [eid]))
+            issue_owner.attribute(root, conf, confirm=lambda eid: troubleshoot(binary, svg, [eid]), narrow=False)
             print(f"== {Path(src).name}: {len(issues)} issues")
             for g, c in zip(geo, conf):
                 t = truth.get(key(g), set())

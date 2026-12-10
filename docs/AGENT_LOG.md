@@ -682,3 +682,13 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: at 2 px line width, a whole-design render can make a stitch on a circle's extreme point look like it sticks out past its neighbours. Measure radii before calling it a tail.
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: no
+
+### P1-34 — faster warning attribution
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Status: done
+- What changed: `svg/issue_owner.py attribute` narrows geometric ties before any confirming troubleshoot run: (a) drops candidates whose engine classes cannot raise the message, using `schema/engine_warnings.json`, mined from `lib/elements/*.py` by `extract_warning_owners` and written by `schema extract --write-clamp-table`; (b) prefers an element whose outline carries the point over one whose area contains it. `narrow=False` keeps the P1-23 behaviour, which the P1-23 evidence script now uses.
+- How it was verified: `docs/evidence/P1-34/attribution.py` against the per-element known answer: 0 wrong and 0 unresolved of 21, with confirming runs down from 8 to 2. Unit tests cover both directions: a satin message drops the fill under it, and a fill-only message at the same point drops the satin. The shipped table is pinned to a fresh extraction.
+- Lessons / gotchas for future agents: a satin ring's closed rails count as an area in `_geometry`, so everything inside the ring "lies on" the ring. The outline-only view (b) is what separates them.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no

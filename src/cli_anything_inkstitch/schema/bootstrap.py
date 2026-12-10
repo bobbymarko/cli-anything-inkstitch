@@ -352,6 +352,20 @@ PARAM_TABLE_KEYS = ("type", "default", "unit", "value_kind", "options", "enum",
                     "option_labels", "gui_text")
 
 
+# Which engine element classes can raise each troubleshoot message, mined
+# from lib/elements/*.py (schema/extract.py extract_warning_owners) and
+# shipped for svg/issue_owner.py (P1-34). Regenerate with
+# `schema extract --write-clamp-table`; never edit by hand.
+WARNING_OWNERS_PATH = Path(__file__).with_name("engine_warnings.json")
+
+
+def load_warning_owners() -> dict[str, list[str]]:
+    try:
+        return json.loads(WARNING_OWNERS_PATH.read_text()).get("messages") or {}
+    except (OSError, ValueError, AttributeError):
+        return {}
+
+
 def load_param_table() -> dict:
     try:
         return json.loads(PARAM_TABLE_PATH.read_text())

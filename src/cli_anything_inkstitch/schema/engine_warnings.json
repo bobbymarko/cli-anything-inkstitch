@@ -1,0 +1,94 @@
+{
+  "generated_by": "cli-anything-inkstitch schema extract --write-clamp-table",
+  "inkstitch_version": "3.3.0",
+  "messages": {
+    "Border crosses itself": [
+      "FillStitch"
+    ],
+    "Clone Object": [
+      "Clone"
+    ],
+    "Cross stitch: shape too small": [
+      "FillStitch"
+    ],
+    "Disjointed Guide Line": [
+      "FillStitch"
+    ],
+    "EmptyD": [
+      "EmptyDObject"
+    ],
+    "Expand": [
+      "FillStitch"
+    ],
+    "Fill and Stroke color": [
+      "FillStitch"
+    ],
+    "Image": [
+      "ImageObject"
+    ],
+    "Inset": [
+      "FillStitch"
+    ],
+    "Marker Element": [
+      "MarkerObject"
+    ],
+    "Missing Guideline": [
+      "FillStitch"
+    ],
+    "Multiple Guide Lines": [
+      "FillStitch",
+      "Stroke"
+    ],
+    "Narrow Satin": [
+      "SatinColumn"
+    ],
+    "No customized pattern": [
+      "FillStitch"
+    ],
+    "No linear gradient color": [
+      "FillStitch"
+    ],
+    "No stripes to render": [
+      "FillStitch"
+    ],
+    "Not stitchable satin column": [
+      "SatinColumn"
+    ],
+    "Rail is a closed path": [
+      "SatinColumn"
+    ],
+    "Rung doesn't intersect rails": [
+      "SatinColumn"
+    ],
+    "Rung intersects too many times": [
+      "SatinColumn"
+    ],
+    "Satin has exactly two rungs": [
+      "SatinColumn"
+    ],
+    "Satin has no rungs": [
+      "SatinColumn"
+    ],
+    "Simple Satin": [
+      "SatinColumn"
+    ],
+    "Small Fill": [
+      "FillStitch"
+    ],
+    "Text": [
+      "TextObject"
+    ],
+    "This shape is invalid": [
+      "FillStitch"
+    ],
+    "Too narrow satin": [
+      "Stroke"
+    ],
+    "Unconnected": [
+      "FillStitch"
+    ],
+    "Unequal number of points": [
+      "SatinColumn"
+    ]
+  }
+}
