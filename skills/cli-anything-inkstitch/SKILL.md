@@ -159,7 +159,7 @@ Binary-backed geometry rewrites — operations that require Ink/Stitch's stitch 
 
 #### When a binary tool does nothing
 
-Read the payload's `engine_message`: it is Ink/Stitch's own reason, for example `"Please select at least one satin column."` from `auto-satin` on a fill. `changed: false` with only the generic note means the engine gave no reason. On a freshly opened document the first engine run can still report `changed: true` while `engine_message` says the tool did nothing: the engine returns the document after upgrading its version metadata (P1-30).
+Read the payload's `engine_message`: it is Ink/Stitch's own reason, for example `"Please select at least one satin column."` from `auto-satin` on a fill. `changed: false` with only the generic note means the engine gave no reason. `changed` compares the art outside `<metadata>`: if the engine only wrote metadata (its version, its settings' defaults) the payload says `changed: false` and lists them as `engine_metadata_written` (P1-30).
 
 #### Geometry safety around binary tools
 
@@ -300,7 +300,7 @@ as plain auto fill. Support is MEASURED per binary version (a background
 probe renders each fill method vs auto fill; cached). Heed the warnings:
 `params set` returns `capability_warning` when a value provably has no
 effect on the installed engine, the editor badges those options, and the
-gate errors on elements using them (`ignored_fill_method`). If the engine cannot render an element for that comparison, the gate says so with a `fill_method_not_checked` **warning** (with the engine's `reason`) instead of passing it silently.
+gate errors on elements using them (`ignored_fill_method`). If the engine cannot render an element for that comparison, the gate says so with a `fill_method_not_checked` **warning** (with the engine's `reason`) instead of passing it silently. With no binary installed it gives one such warning for the whole design (`object: "design"`, with the unmeasured `ids`).
 
 **Value ranges.** `params set` refuses a value past the engine's own clamp —
 the engine would silently stitch the bound instead (fill `row_spacing_mm`

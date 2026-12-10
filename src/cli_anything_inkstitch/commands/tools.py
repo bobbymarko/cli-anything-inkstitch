@@ -511,13 +511,60 @@ def run_tool_core(ctx, project_path, extension_name, ids, args, *,
                 etree.tostring(new_tree.getroot()).decode("utf-8"))))
         proj.svg_sha256 = save_svg(new_tree, proj.svg_path)
         proj.save()
-        payload = {"tool": extension_name, "ids": ids, "changed": True,
+        # judge "changed" by the art, not by non-empty output: the engine
+        # returns the whole document whenever it touched anything, including
+        # only its own version stamp (lib/update.py _update_inkstitch_svg_version)
+        # or a reserialization (P1-30)
+        art_changed = bool(extra_payload) or _art_signature(
+            etree.fromstring(before_xml.encode("utf-8"))) != _art_signature(new_tree.getroot())
+        payload = {"tool": extension_name, "ids": ids, "changed": art_changed,
                    "bytes": len(stdout), **extra_payload, **heard}
+        if not art_changed:
+            payload["note"] = (f"no changes to the art — Ink/Stitch says: {says}" if says else
+                               "no changes to the art")
+        meta_added = _metadata_added(etree.fromstring(before_xml.encode("utf-8")), new_tree.getroot())
+        if meta_added:
+            # settings the engine wrote into <metadata> (usually its defaults);
+            # they are engine-read (CLAUDE.md .rde rule 5), so say so
+            payload["engine_metadata_written"] = meta_added
         if baked:
             payload["baked_transforms"] = baked
         if unit_warning:
             payload["unit_warning"] = unit_warning
         return payload
+
+
+def _art_signature(root) -> bytes:
+    """Canonical form of a document's art: everything but <metadata>, where
+    the engine stamps its version and writes its settings' defaults
+    (lib/update.py _update_inkstitch_svg_version; lib/metadata.py) on any
+    run that returns the document (P1-30). Two serializations of the same
+    art compare equal."""
+    import copy
+    root = copy.deepcopy(root)
+    for el in list(root.iter()):
+        if isinstance(el.tag, str) and etree.QName(el).localname == "metadata":
+            el.getparent().remove(el)
+    for el in root.iter():
+        if isinstance(el.tag, str) and el.text is not None and not el.text.strip():
+            el.text = None
+        if el.tail is not None and not el.tail.strip():
+            el.tail = None
+    return etree.tostring(root, method="c14n")
+
+
+def _metadata_added(before_root, after_root) -> dict:
+    """<metadata> entries (by local name) that are new or different."""
+    def entries(root):
+        out = {}
+        for md in root.iter():
+            if isinstance(md.tag, str) and etree.QName(md).localname == "metadata":
+                for c in md:
+                    if isinstance(c.tag, str):
+                        out[etree.QName(c).localname] = (c.text or "").strip()
+        return out
+    b, a = entries(before_root), entries(after_root)
+    return {k: v for k, v in a.items() if b.get(k) != v}
 
 
 @tools.command("auto-satin")
