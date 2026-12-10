@@ -19,11 +19,11 @@ exports it as an 800 px transparent PNG, and then uses only the CLI:
 
 | Step | Result |
 |---|---|
-| Import | 3 colour layers; pixel agreement 99.85 % (layer IoU 0.997 / 0.996 / 0.984) |
+| Import | 3 colour layers; pixel agreement 99.84 % (layer IoU 0.996 / 0.996 / 0.979) |
 | Threads | Royal Blue 1843 (ΔE94 3.4), 1955 (ΔE94 0.8), Blanc de Blanc 1804 (ΔE94 4.1) |
 | Lint | **ok, 0 warnings, 0 errors** (cap limits 114.3 × 53.3 mm) |
-| Gate (engine) | **ok**; 6105 stitches, 13 trims, 0 untrimmed moves, longest stitch 4.32 mm |
-| DST decode | 6105 stitches, 2 colour changes, 80.0 × 49.2 mm |
+| Gate (engine) | **ok**; 5846 stitches, 16 trims, 0 untrimmed moves, longest stitch 3.91 mm |
+| DST decode | 5846 stitches, 2 colour changes, 80.0 × 49.2 mm |
 
 `source_vs_thread.png` is the source art beside the engine's realistic
 render. `out/summit_sim.png` is the needle path (DST carries no thread
@@ -40,10 +40,8 @@ The first version sewed everything as tatami at one angle. After review:
   column over 7 mm whose width at least doubles along it stays a fill (the
   `element describe` width_advice rule, embroidery/wide_shapes.py). Without
   it the sun was planned as one 17 mm satin column.
-  **Open:** the second M fails the planner's outline check (4.2 % of it
-  outside the letter, at every size from 83 to 87 mm; no joint, end or
-  turn option changes it), so it falls back to a fill while the first M is
-  satin. M junctions are the planner's weak spot (P1-26).
+  The second M then failed the planner's outline check and fell back to
+  fill (fixed in round three, below).
 - **Fill angles.** Mountain 15°, sun -60°, snow caps 60°: adjacent colours
   at least 45° apart, none at ±45° (the cap preset's underlay) or 90°
   (parallel to the cap's centre seam).
@@ -67,10 +65,19 @@ The first version sewed everything as tatami at one angle. After review:
   22 px: satin with cap pull compensation sews bolder than the vector.
 - **Bar height.** The rule is a 2 mm satin; the 7 mm split rule
   (`params auto-split`, wide_shapes.py) covers it if the logo is scaled up.
-- **M junctions: open.** Joint overlap 0 to 0.4 mm, mitred joints and the
-  other planner options leave the Ms' plans unchanged; one M still fails
-  the outline check (3.2 % outside) and sews as a fill. This needs work
-  in the satin planner's junction handling (P1-26).
+- **M junctions: fixed.** Joint overlap and mitre options did nothing
+  because the cause was upstream: the trace's blur rounded every corner,
+  and the refit turned each corner into a curve running several px down
+  the edge, so the planner cut the Ms in the wrong places (diagonals fanned
+  into the stems, 2.0–2.6 mm² of column overlap; the vector M has 0.98).
+  New `sharpen_corners` (trace/image_import.py) puts each rounded corner
+  back at the intersection of the straight runs either side. Both Ms now
+  plan as satin with 1.5 mm² overlap (`tests/test_image_import.py
+  TestCorners`, fixture `dejavu_bold_mm.png`), and the mountain and snow
+  cap corners are sharper too. `m_before_after_vector.png`: traced MM
+  before | after | the same MM as vectors.
+
+All of these, written as rules for a future auto-digitizer: skills/embroidery-digitization/SKILL.md §16.
 
 ## Control: the same logo as vectors
 

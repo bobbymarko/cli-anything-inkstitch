@@ -599,7 +599,75 @@ attempt before it failed review; this sequence did not.
 
 ---
 
-## 16. When this skill doesn't have the answer
+## 16. Raster logo → cap file: what an auto-digitizer must decide
+
+Learned on the P5-4 gate (`docs/evidence/P5-4/run_gate.py`, a three-colour
+SUMMIT cap logo, PNG to DST) over two review rounds from Ruky. Each item is
+a decision the first automatic pass got wrong; a future one-click
+auto-digitizer should make it by itself. The gate script is the current
+reference pipeline.
+
+**Tracing**
+1. Trace smooth, not faithful. Pixel staircases on ~45° edges became 1–2 px
+   notches, and the 45° cap underlay hammered on them (0.18 mm stitches,
+   lint `stitch_short`). Blur each colour region and take the 0.5 iso-line
+   (marching squares), then refit to curves no tighter than 0.75 source px.
+2. Wind holes opposite to their shell, or nonzero-rule renderers fill them.
+3. Merge specks below the engine's Small Fill area (1.4 mm²) or under
+   0.5 mm wide into their surroundings before tracing.
+4. Import width applies to the whole canvas, margins included. Crop to the
+   art, then size it to the frame (structured cap: 114.3 × 53.3 mm; the
+   85 mm import came out 80 × 49 mm).
+
+**Stitch type per shape**
+5. Lettering and thin bars → satin, not tatami (`tools shapes-to-satin
+   --fabric cap`). Tatami lettering reads as auto-digitized.
+6. A shape with a column over 7 mm whose width at least doubles along it
+   (a disc, a wedge) stays a fill (`--wide-as-fill`, on by default). Without
+   it the sun became one 17 mm satin column.
+7. A bar that stays even and under 7 mm is a satin; over 7 mm split it
+   (`params auto-split`).
+8. Keep corners sharp when tracing. The blur that removes the staircase
+   rounds every corner, and the satin planner cuts letters at their
+   corners: rounded Ms got diagonals fanning into their stems, bulky joins,
+   and one M fell back to tatami while the other was satin. The import puts
+   corners back (`sharpen_corners`). Still check that repeated letters got
+   the same stitch type.
+
+**Layering and order**
+9. A raster can't say which shape is in front. Ask or infer it, then sew
+   the shapes behind first (`import-image --sew-first`). Largest-first put
+   the sun on top of the mountain, and its row ends beaded over the slope.
+10. Each colour runs 0.3 mm under the colour sewn after it (import
+   `--overlap-mm`), so pull can't open a gap at the seam.
+11. Sequence for caps: bottom-centre out (`tools sequence --cap`), then
+   `tools optimize-trims`.
+
+**Fill settings**
+12. Give adjacent colours different fill angles, at least 45° apart, so
+   light catches them differently. Avoid ±45° (the cap preset's underlay
+   angles) and 90° (parallel to the cap's centre seam). The gate uses
+   mountain 15°, sun -60°, snow caps 60°.
+13. Keep the engine's 0.25 mm row spacing. A needle-path sim draws every
+   stitch as a 1 px line and makes any fill look open, so judge coverage
+   on the engine's realistic render (`preview generate --render-mode
+   realistic-300`; the image sits beside the page, see run_gate.py
+   `save_plan_png`).
+
+**Layout of the source art** (when the art is yours to adjust)
+14. Satin sews bolder than the vector, so open up the letter spacing.
+   Narrow cap satins get 0.4 mm pull compensation per side.
+15. Align the bars and rules to the edges of the art above them, and
+   centre the text under it.
+
+**Proof**
+16. Gate on lint with 0 warnings, `artifact gate --engine`, the export's
+   engine check, and a look at the whole realistic render beside the
+   source. Then do a test sew-out on the real cap.
+
+---
+
+## 17. When this skill doesn't have the answer
 
 Test sew-out. Embroidery is empirical. Take a 5×5cm scrap of the actual fabric you'll use, hoop with the actual stabilizer, run the design at the actual machine speed, then look at it under good light. If it looks wrong, the symptom usually maps to one of the entries in §10 above. Iterate.
 

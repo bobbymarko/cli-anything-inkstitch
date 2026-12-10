@@ -554,12 +554,95 @@ def trace_layers(index, palette, background, overlap_px=0, workdir=None,
             f = np.asarray(img, dtype=np.float64) / 255.0
             ox, oy = x0 - pad, y0 - pad
             rings = [[(x + ox, y + oy) for x, y in r] for r in iso_contours(f)]
+            if smooth_px > 0:
+                rings = [sharpen_corners(r, scale=smooth_px) for r in rings]
             for shell, holes in nest_rings(rings):
                 paths.append((_rings_d([shell] + holes), None))
         layers.append(ColorLayer(rgb=palette[i], pixels=count, paths=paths))
     bg = palette[background] if background is not None else None
     return ImportResult(size=index.size, background=bg, layers=layers,
                         index=index, palette=palette)
+
+
+CORNER_WINDOW_PX = 3.0    # direction measured this far either side of a vertex
+CORNER_TURN_DEG = 40.0    # windowed turn above this is inside a rounded corner
+CORNER_RUN_PX = 4.0       # straight run each side fitted to find the true corner
+CORNER_MAX_MOVE_PX = 2.5  # never move the outline further than this
+
+
+def sharpen_corners(ring, scale: float = 1.0):
+    """Put back the corners the blur rounded (P5-4 review: the Ms).
+
+    The blur that removes the pixel staircase also rounds every corner over
+    about a blur radius, and the refit then turns each corner into a curve
+    that runs several px down the edge.  The satin planner cuts letters into
+    columns at their corners, so a rounded corner moved the cut and left an
+    M's diagonal fanning into its stem.  Where the direction turns by more
+    than CORNER_TURN_DEG across +-CORNER_WINDOW_PX (a cluster of such
+    vertices is one rounded corner), the cluster is replaced by the
+    intersection of lines fitted to the CORNER_RUN_PX of outline either
+    side, unless that would move it more than CORNER_MAX_MOVE_PX.  A curve
+    gentler than the window (a circle over ~4 px radius) has no cluster,
+    and a ring that turns everywhere (a dot) is left alone.  Lengths scale
+    with the blur radius.  ring: closed, dense (about a vertex per px).
+    """
+    import numpy as np
+    window, run, max_move = (CORNER_WINDOW_PX * max(1.0, scale), CORNER_RUN_PX * max(1.0, scale),
+                             CORNER_MAX_MOVE_PX * max(1.0, scale))
+    p = np.asarray(ring, dtype=float)
+    n = len(p)
+    if n < 12:
+        return ring
+    seg = np.linalg.norm(np.roll(p, -1, 0) - p, axis=1)
+    cum = np.concatenate([[0.0], np.cumsum(seg)])
+    total = cum[-1]
+
+    def at(s):
+        s %= total
+        i = min(int(np.searchsorted(cum, s, "right")) - 1, n - 1)
+        t = (s - cum[i]) / seg[i] if seg[i] else 0.0
+        return p[i] + t * (p[(i + 1) % n] - p[i])
+
+    def line(pts):
+        q = np.asarray(pts)
+        c = q.mean(0)
+        return c, np.linalg.svd(q - c)[2][0]
+
+    hot = np.zeros(n, dtype=bool)
+    for i in range(n):
+        u, v = p[i] - at(cum[i] - window), at(cum[i] + window) - p[i]
+        nu, nv = np.linalg.norm(u), np.linalg.norm(v)
+        if nu and nv:
+            hot[i] = np.degrees(np.arccos(np.clip(u @ v / nu / nv, -1, 1))) > CORNER_TURN_DEG
+    if not hot.any() or hot.all():
+        return ring
+    start = int(np.argmin(hot))                 # a cold vertex: clusters don't wrap
+    clusters, cur = [], []
+    for i in [(start + k) % n for k in range(n)]:
+        if hot[i]:
+            cur.append(i)
+        elif cur:
+            clusters.append(cur)
+            cur = []
+    if cur:
+        clusters.append(cur)
+    corner_at, drop = {}, set()
+    for cl in clusters:
+        sa, sb = cum[cl[0]], cum[cl[-1]]
+        c1, d1 = line([at(sa - run + k * run / 8) for k in range(9)])
+        c2, d2 = line([at(sb + k * run / 8) for k in range(9)])
+        m = np.array([d1, -d2]).T
+        if abs(np.linalg.det(m)) < 1e-9:
+            continue
+        q = c1 + np.linalg.solve(m, c2 - c1)[0] * d1
+        if np.linalg.norm(q - p[cl[len(cl) // 2]]) > max_move:
+            continue
+        corner_at[cl[0]] = (float(q[0]), float(q[1]))
+        drop.update(cl)
+    if not corner_at:
+        return ring
+    return [corner_at[i] if i in corner_at else tuple(p[i]) for i in range(n)
+            if i in corner_at or i not in drop]
 
 
 def _signed_area(r) -> float:

@@ -3,13 +3,13 @@
 `python docs/evidence/P5-1/make_evidence.py` regenerates everything here
 (needs Inkscape, used as the independent renderer).
 
-Three inputs with known answers (numbers from the P5-4 tracer):
+Three inputs with known answers (numbers from the P5-4 tracer with corner sharpening):
 
 | input | background | layers (color, area, shapes) | agreement | control |
 |---|---|---|---|---|
-| badge.png (Inkscape render, transparent, anti-aliased) | transparent | yellow 2753 mm² ×2, navy 1062 mm² ×5, red 147 mm² ×1 | 99.80 % | 99.91 % |
-| badge.jpg (same, JPEG q60) | #feffff | yellow ×2, navy ×5, red ×1 | 99.78 % | 99.89 % |
-| ring.jpg (red ring + blue box, JPEG q70) | #fefdfd | red 1570 mm² ×1, blue 510 mm² ×1 | 99.81 % | 99.94 % |
+| badge.png (Inkscape render, transparent, anti-aliased) | transparent | yellow 2753 mm² ×2, navy 1062 mm² ×5, red 147 mm² ×1 | 99.81 % | 99.92 % |
+| badge.jpg (same, JPEG q60) | #feffff | yellow ×2, navy ×5, red ×1 | 99.79 % | 99.90 % |
+| ring.jpg (red ring + blue box, JPEG q70) | #fefdfd | red 1570 mm² ×1, blue 510 mm² ×1 | 99.78 % | 99.94 % |
 
 The shape counts are the true ones: yellow = the field plus the A's counter,
 navy = the frame plus A, C, M, E. The blue box is 130 × 100 px at 0.2 mm/px
