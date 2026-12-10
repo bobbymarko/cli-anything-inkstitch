@@ -88,6 +88,23 @@ class TestReverseCoverage:
         assert min(xs) <= 32 and max(xs) >= 58
         assert min(ys) <= 62 and max(ys) >= 78
 
+    def test_thick_mark_is_not_recovered_as_a_chord(self):
+        # P1-36: a 30 px ring centerlined as a circle; the 9 px band leaves
+        # most of it "uncovered" and the recovery pass cut a chord across it
+        img = Image.new("L", (140, 140), 255)
+        d = ImageDraw.Draw(img)
+        d.ellipse((10, 10, 130, 130), fill=0)
+        d.ellipse((40, 40, 100, 100), fill=255)
+        import math
+        circle = [(70 + 45 * math.cos(a / 20 * math.pi), 70 + 45 * math.sin(a / 20 * math.pi))
+                  for a in range(41)]
+        mask = lineart.stroke_cover_mask(img.size, [circle])
+        assert lineart.uncovered_ink_components(img, mask) == []
+        # control: without the thickness test it is "missed"
+        assert len(lineart.uncovered_ink_components(img, mask, max_half=None)) == 1
+        # and the ring is stitched by its centerline: nothing uncovered
+        assert lineart.uncovered_ink(img, [circle], px_per_mm=PPM)[0] == []
+
     def test_fully_covered_ink_reports_nothing(self):
         img = Image.new("L", (100, 100), 255)
         ImageDraw.Draw(img).line((10, 20, 90, 20), fill=0, width=4)
@@ -404,6 +421,9 @@ class TestUncoveredInkOnTheCommand:
         # file lost half the ellipse
         payload, variants, image = self._run(tmp_path, f"base{scale}", scale=scale)
         assert payload["spurs_removed"] == []
+        # only the isolated tick is recovered: no chord across the eye ring
+        # at 2x (P1-36)
+        assert len(payload["recovered_marks"]) == 1
         assert payload["gate_ok"] is True       # the gate alone says nothing
         assert payload["coverage_ok"] is False
         assert payload["uncovered_ink"], "dropped letters not reported"
