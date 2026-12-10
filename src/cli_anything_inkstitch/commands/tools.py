@@ -920,11 +920,19 @@ def digitize_lineart(ctx, project_path, image_path, width_mm, height_mm,
             {"op": "add_element", "d": d, "kind": "run", "color": "#1a1a1a"}])
         added_ids.append(r["results"][0]["id"])
 
+    # 7b: what is still not stitched, judged per ink pixel (P1-24): a mark
+    # merged into a covered shape escapes the per-component pass above
+    from cli_anything_inkstitch.svg.geometry import PIXELS_PER_MM
+    uncovered, _reg = lineart.uncovered_ink(
+        img, [to_src(pts) for _sid, pts in kept], px_per_mm=PIXELS_PER_MM / kd,
+        registered_polys_src=added_src)
+
     lineart.overlay_png(img,
                         kept_src=[to_src(pts) for _sid, pts in kept],
                         suspects_src=[to_src(pts) for _sid, pts in suspects],
                         added_src=added_src,
-                        out_path=overlay_path)
+                        out_path=overlay_path,
+                        uncovered_src=uncovered)
     for sid, _pts in suspects:
         apply_edits(project_path, [{"op": "delete_element", "id": sid}])
 
@@ -936,6 +944,13 @@ def digitize_lineart(ctx, project_path, image_path, width_mm, height_mm,
         "strokes": len(kept) + len(added_ids),
         "spurs_removed": [sid for sid, _ in suspects],
         "recovered_marks": added_ids,
+        # source px -> mm: kd maps source px to document px (px-unit document)
+        "uncovered_ink": [
+            {"bbox_mm": [round(v * kd / PIXELS_PER_MM, 2) for v in (
+                min(x for x, _ in c), min(y for _, y in c),
+                max(x for x, _ in c) + 1, max(y for _, y in c) + 1)],
+             "area_mm2": round(len(c) * (kd / PIXELS_PER_MM) ** 2, 2)}
+            for c in uncovered],
     }
 
     # 8: route + style

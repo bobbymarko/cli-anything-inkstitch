@@ -231,6 +231,157 @@ def uncovered_ink_components(img, mask, min_size: int = 40,
     return missed
 
 
+# How far past the ink's own half-thickness a stroke may pass and still
+# count as stitching that ink (source px; P1-24). A centerline lies in the
+# middle of its mark, so ink is covered when the stroke comes within the
+# mark's local half-thickness — the 15 px donut of
+# docs/evidence/P1-8/test_image.png from its centerline, a 3 px letter stroke
+# only from a line through it. A fixed reach (the 9 px coverage mask) let
+# stray centerline fragments crossing 4 mm letters "cover" them. Slack
+# forgives the centerline being a pixel or so off the medial axis. Tune with
+# docs/evidence/P1-24/coverage_controls.py.
+UNCOVERED_SLACK_PX = 1.5
+
+
+def _bfs_distance(w, h, sources, passable=None):
+    """8-connected multi-source BFS distance (chessboard metric, px)."""
+    dist = {}
+    q = deque()
+    for p in sources:
+        dist[p] = 0
+        q.append(p)
+    while q:
+        x, y = q.popleft()
+        d = dist[(x, y)] + 1
+        for a in (-1, 0, 1):
+            for b in (-1, 0, 1):
+                n = (x + a, y + b)
+                if n in dist or not (0 <= n[0] < w and 0 <= n[1] < h):
+                    continue
+                if passable is not None and n not in passable:
+                    continue
+                dist[n] = d
+                q.append(n)
+    return dist
+
+
+def local_half_thickness(ink: set, to_bg: dict) -> dict:
+    """Per ink pixel: radius of the largest ink disk containing it.
+
+    to_bg[q] = distance from ink pixel q to the background; every pixel
+    within to_bg[q] of q lies in a disk of that radius inside the ink, so its
+    local half-thickness is at least to_bg[q]. Takes the max over all disks.
+    """
+    out = {p: 0 for p in ink}
+    for (qx, qy), r in sorted(((q, to_bg[q]) for q in ink), key=lambda t: t[1]):
+        for a in range(-r + 1, r):
+            for b in range(-r + 1, r):
+                p = (qx + a, qy + b)
+                if p in out and out[p] < r:
+                    out[p] = r
+    return out
+
+
+def register_strokes(line_px: list, to_bg: dict, search: int | None = None) -> tuple[int, int]:
+    """Offset (dx, dy) that puts stroke pixels deepest inside the ink.
+
+    Centerlines belong on the ink's medial axis, where the distance to the
+    background peaks; the sum of to_bg over the stroke's pixels is largest
+    there. digitize-lineart's step-5 alignment matches the strokes' bbox to
+    the ink's bbox, which puts centerlines half a line width outside the
+    medial axis (P1-24: 2 px up-left on docs/evidence/P1-8/test_image.png),
+    so coverage must not assume the registration either. The search reaches
+    as far as the thickest ink's half-width (the largest possible misplacement
+    of a centerline that still lies on its mark), at least 4 px.
+    """
+    if search is None:
+        search = max(4, max(to_bg.values(), default=0))
+    best, best_off = -1, (0, 0)
+    for dx in range(-search, search + 1):
+        for dy in range(-search, search + 1):
+            score = sum(to_bg.get((x + dx, y + dy), 0) for x, y in line_px)
+            if score > best:
+                best, best_off = score, (dx, dy)
+    return best_off
+
+
+# Uncovered pixels this close form one patch: stray centerline fragments
+# crossing a letter cut its leftover ink into pieces that together are the
+# letter (P1-24 controls: 6–37 px pieces of a 4 mm "Ruky" at 4.5 px/mm).
+UNCOVERED_GROUP_GAP_MM = 0.6
+# Smallest patch reported. On the P1-24 controls every uncovered patch
+# outside the text is < 0.6 mm2 (corners the centerline cuts), the text's
+# patches 1.3–3.4 mm2. In mm, not px, so it means the same at any scan
+# resolution.
+UNCOVERED_MIN_MM2 = 1.0
+
+
+def uncovered_ink(img, stroke_polys_src, px_per_mm: float,
+                  slack: float = UNCOVERED_SLACK_PX,
+                  min_mm2: float = UNCOVERED_MIN_MM2, registered_polys_src=(),
+                  gap_mm: float = UNCOVERED_GROUP_GAP_MM):
+    """Ink no stroke stitches: (groups of >= min_size pixels, registration offset).
+
+    uncovered_ink_components judges whole ink components against a fixed
+    9 px mask, so a mark merged into a covered shape — text touching a
+    triangle's edge — hides in that shape's coverage (P1-24: R, k, y of
+    "Ruky" dropped with gate_ok true). Here each ink PIXEL is judged: covered
+    when a stroke (registered onto the ink, register_strokes) passes within
+    its local half-thickness + slack. `registered_polys_src` are strokes
+    already in source px (recovered marks, drawn from the raster itself):
+    they count as coverage but take no offset.
+    """
+    from PIL import Image, ImageDraw
+    gap = max(1, round(gap_mm * px_per_mm))
+    min_size = max(1, min_mm2 * px_per_mm ** 2)
+    w, h = img.size
+    ipx = img.load()
+    ink = {(x, y) for y in range(h) for x in range(w) if ipx[x, y] < 128}
+    background = [(x, y) for y in range(h) for x in range(w) if (x, y) not in ink]
+    to_bg = _bfs_distance(w, h, background)
+    lines = Image.new("L", (w, h), 0)
+    draw = ImageDraw.Draw(lines)
+    for pts in stroke_polys_src:
+        if len(pts) >= 2:
+            draw.line(pts, fill=255, width=1)
+    lpx = lines.load()
+    line_px = [(x, y) for y in range(h) for x in range(w) if lpx[x, y]]
+    dx, dy = register_strokes(line_px, to_bg)
+    on_line = [(x + dx, y + dy) for x, y in line_px
+               if 0 <= x + dx < w and 0 <= y + dy < h]
+    if registered_polys_src:
+        extra = Image.new("L", (w, h), 0)
+        edraw = ImageDraw.Draw(extra)
+        for pts in registered_polys_src:
+            if len(pts) >= 2:
+                edraw.line(pts, fill=255, width=1)
+        epx = extra.load()
+        on_line += [(x, y) for y in range(h) for x in range(w) if epx[x, y]]
+    to_line = _bfs_distance(w, h, on_line)
+    half = local_half_thickness(ink, to_bg)
+    left = {p for p in ink if to_line.get(p, 10 ** 9) > half[p] + slack}
+    seen: set = set()
+    out = []
+    for start in sorted(left):
+        if start in seen:
+            continue
+        comp = []
+        q = deque([start])
+        seen.add(start)
+        while q:
+            x, y = q.popleft()
+            comp.append((x, y))
+            for a in range(-gap, gap + 1):
+                for b in range(-gap, gap + 1):
+                    n = (x + a, y + b)
+                    if n in left and n not in seen:
+                        seen.add(n)
+                        q.append(n)
+        if len(comp) >= min_size:
+            out.append(comp)
+    return out, (dx, dy)
+
+
 def component_centerline(comp, simplify_step: int = 6):
     """Polyline through a thin pixel component: BFS farthest-pair walk.
 
@@ -276,8 +427,9 @@ def component_centerline(comp, simplify_step: int = 6):
 # ---- visual verification artifact -------------------------------------------
 
 def overlay_png(img, kept_src=(), suspects_src=(), added_src=(),
-                out_path: str | Path | None = None):
-    """Render strokes over the source: green kept, red suspect, blue added.
+                out_path: str | Path | None = None, uncovered_src=()):
+    """Render strokes over the source: green kept, red suspect, blue added,
+    magenta ink that no stroke reaches (uncovered_ink).
 
     This is the look-before-you-delete artifact — the deletion decision must
     be verifiable against the drawing, not just a score.
@@ -285,6 +437,9 @@ def overlay_png(img, kept_src=(), suspects_src=(), added_src=(),
     from PIL import ImageDraw
     vis = img.convert("RGB")
     draw = ImageDraw.Draw(vis)
+    for comp in uncovered_src:
+        for xy in comp:
+            vis.putpixel(xy, (230, 0, 200))
     for pts in kept_src:
         if len(pts) >= 2:
             draw.line(pts, fill=(0, 200, 0), width=1)
