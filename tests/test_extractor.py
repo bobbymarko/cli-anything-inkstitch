@@ -375,7 +375,7 @@ class TestValidateMultiValueParams:
 
     def test_multi_float_range_applies_per_element(self):
         from cli_anything_inkstitch.errors import UserError
-        spec = {"type": "float", "value_kind": "multi_float", "min": 0.0}
+        spec = {"type": "float", "value_kind": "multi_float", "engine_min": 0.0}
         with pytest.raises(UserError):
             self._validate(spec, "1 -5")
 

@@ -180,7 +180,7 @@ Static and binary-backed checks for digitization completeness and geometry healt
 | Command | Description |
 |---------|-------------|
 | `run` | Invoke the Ink/Stitch troubleshoot extension; returns errors, warnings, type warnings as JSON. `--strict` makes any error a non-zero exit. |
-| `static` | Run harness-only checks (no binary): missing required params, unknown attrs, out-of-range values |
+| `static` | Run harness-only checks (no binary): missing required params, unknown attrs, param values — `invalid_param_value` error when a value is past the engine's own clamp (it would silently stitch as the bound), `unusual_param_value` warning outside the usual range |
 | `fix` | Categorize issues: auto-fixable ones (empty paths, tiny fills) are dispatched to `cleanup` (default `--auto`; pass `--no-auto` to skip). Manual issues come back with one-line suggestions. `--strict` exits non-zero if any errors remain. |
 
 
@@ -298,6 +298,15 @@ probe renders each fill method vs auto fill; cached). Heed the warnings:
 `params set` returns `capability_warning` when a value provably has no
 effect on the installed engine, the editor badges those options, and the
 gate errors on elements using them (`ignored_fill_method`).
+
+**Value ranges.** `params set` refuses a value past the engine's own clamp —
+the engine would silently stitch the bound instead (fill `row_spacing_mm`
+below 0.1, negative fill `pull_compensation_mm`, `repeats` 0, `zigzag_angle`
+past ±89…). The bounds are mined from the reading code and cited
+(`schema get-stitch-type` shows `engine_min` / `engine_max` /
+`engine_clamp_source`). A value outside the usual `min`/`max` is legal: it is
+written and `range_warnings` says so — treat that as "double-check", not
+"wrong".
 
 #### Polling discipline (message-loss hazard)
 

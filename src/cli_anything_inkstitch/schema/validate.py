@@ -143,12 +143,58 @@ def validate_param(stitch_type_schema: dict, param_name: str, raw_value) -> str:
 
 
 def _check_range(name: str, value, spec: dict) -> None:
-    lo = spec.get("min")
-    hi = spec.get("max")
+    """Refuse values the engine would silently replace.
+
+    engine_min / engine_max are mined from the reading property's clamp
+    (schema/extract.py _engine_clamps; e.g. lib/elements/fill_stitch.py
+    FillStitch.row_spacing `max(..., 0.1 * PIXELS_PER_MM)`). A value past one
+    is stitched as the bound, so writing it is a silent no-op — refuse it.
+
+    The plain min / max keys are hand-picked "usual" ranges carried from
+    schema/bootstrap.py, not engine facts: they only warn (range_warnings).
+    """
+    lo = spec.get("engine_min")
+    hi = spec.get("engine_max")
+    src = spec.get("engine_clamp_source")
+    where = f" ({src})" if src else ""
     if lo is not None and value < lo:
-        raise UserError(f"{name}: {value} below min {lo}")
+        raise UserError(
+            f"{name}: {_fmt_float(float(value))} is below the engine's minimum "
+            f"{_fmt_float(float(lo))} — Ink/Stitch would silently stitch it as "
+            f"{_fmt_float(float(lo))}{where}")
     if hi is not None and value > hi:
-        raise UserError(f"{name}: {value} above max {hi}")
+        raise UserError(
+            f"{name}: {_fmt_float(float(value))} is above the engine's maximum "
+            f"{_fmt_float(float(hi))} — Ink/Stitch would silently stitch it as "
+            f"{_fmt_float(float(hi))}{where}")
+
+
+def range_warnings(stitch_type_schema: dict, param_name: str, value: str) -> list[str]:
+    """Warnings for legal-but-unusual values of an already-validated param.
+
+    `value` is the stored attribute string. The usual range is the param's
+    plain min / max — a starting-point range, not an engine limit — so values
+    outside it are written, with a warning.
+    """
+    spec = (stitch_type_schema.get("params") or {}).get(param_name) or {}
+    lo, hi = spec.get("min"), spec.get("max")
+    if (lo is None and hi is None) or spec.get("type") not in ("int", "float"):
+        return []
+    if spec.get("value_kind") == "string":
+        return []
+    out = []
+    for part in str(value).replace(",", " ").split():
+        try:
+            v = float(part)
+        except ValueError:
+            continue
+        if (lo is not None and v < lo) or (hi is not None and v > hi):
+            rng = (f"{_fmt_float(float(lo)) if lo is not None else '…'}–"
+                   f"{_fmt_float(float(hi)) if hi is not None else '…'}")
+            out.append(
+                f"{param_name}: {_fmt_float(v)} is outside the usual range {rng} "
+                f"(a starting-point range, not an engine limit — written anyway)")
+    return out
 
 
 def _fmt_float(v: float) -> str:

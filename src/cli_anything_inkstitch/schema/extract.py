@@ -266,6 +266,130 @@ def _value_kind(stmt: ast.FunctionDef, param_name: str) -> str | None:
     return None
 
 
+# ---- engine-side clamps ----------------------------------------------------------
+#
+# `@param` (lib/elements/element.py Param) declares NO min or max: the engine's
+# real limits live in the reading property's body, where the getter's value is
+# clamped before use, e.g. lib/elements/fill_stitch.py FillStitch.row_spacing:
+#     return max(self.get_float_param("row_spacing_mm", 0.25), 0.1 * PIXELS_PER_MM)
+# A value past such a clamp is silently replaced by the bound at stitch time, so
+# writing it is a no-op the user never sees. These are mined, never hand-written
+# (CLAUDE.md rule 2). Shapes recognised, all seen in v3.3.0:
+#   max(getter, c) / max(c, getter) / np.maximum(getter, c)      -> engine_min c
+#   min(getter, c) / np.minimum(...)                              -> engine_max c
+#   min(100, max(0, getter))                                      -> both
+#   v = getter; ...max(-89, min(89, v))                           -> both
+#   [max(value, c) for value in getter]                           -> per value
+# Constants may be scaled by PIXELS_PER_MM. Getters that read `_mm` params in px
+# (get_float_param / get_int_param / get_multiple_*_param on a *_mm name, and
+# get_split_mm_param_as_px always) are compared in px, so the bound is divided
+# back to mm to match what the attribute stores.
+
+_PX_PER_MM = 96 / 25.4      # lib/svg/units.py PIXELS_PER_MM
+_CLAMP_LOWER = {"max", "maximum"}   # builtin max / np.maximum: result >= c
+_CLAMP_UPPER = {"min", "minimum"}
+
+
+def _clamp_func(call: ast.Call) -> str | None:
+    f = call.func
+    name = f.id if isinstance(f, ast.Name) else f.attr if isinstance(f, ast.Attribute) else None
+    if name in _CLAMP_LOWER:
+        return "lower"
+    if name in _CLAMP_UPPER:
+        return "upper"
+    return None
+
+
+def _const_px(node: ast.AST) -> float | None:
+    """A numeric constant (optionally `c * PIXELS_PER_MM`, or an all-equal
+    tuple like `(1, 1)`), in the getter's own units."""
+    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)) \
+            and not isinstance(node.value, bool):
+        return float(node.value)
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+        v = _const_px(node.operand)
+        return -v if v is not None else None
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Mult):
+        for a, b in ((node.left, node.right), (node.right, node.left)):
+            if isinstance(b, ast.Name) and b.id == "PIXELS_PER_MM":
+                v = _const_px(a)
+                return v * _PX_PER_MM if v is not None else None
+    if isinstance(node, (ast.Tuple, ast.List)) and node.elts:
+        vals = [_const_px(e) for e in node.elts]
+        if all(v is not None for v in vals) and len(set(vals)) == 1:
+            return vals[0]
+    return None
+
+
+def _getter_scales_to_px(getter: str, param_name: str) -> bool:
+    # lib/elements/element.py: get_float_param / get_int_param /
+    # get_multiple_*_param multiply by PIXELS_PER_MM when the name ends in
+    # _mm; get_split_mm_param_as_px always does.
+    if getter == "get_split_mm_param_as_px":
+        return True
+    return param_name.endswith("_mm") and getter in (
+        "get_float_param", "get_int_param",
+        "get_multiple_float_param", "get_multiple_int_param")
+
+
+def _engine_clamps(stmt: ast.FunctionDef, param_name: str) -> dict[str, float]:
+    """engine_min / engine_max for `param_name`, mined from the property body."""
+    getter_call = None
+    for sub in ast.walk(stmt):
+        if (isinstance(sub, ast.Call) and isinstance(sub.func, ast.Attribute)
+                and sub.func.attr in _GETTER_KINDS
+                and sub.args and isinstance(sub.args[0], ast.Constant)
+                and sub.args[0].value == param_name):
+            getter_call = sub
+            break
+    if getter_call is None:
+        return {}
+    # names bound to the raw getter value: `v = getter` and comprehension
+    # targets iterating it (`for value in getter`)
+    bound: set[str] = set()
+    for sub in ast.walk(stmt):
+        if (isinstance(sub, ast.Assign) and sub.value is getter_call
+                and len(sub.targets) == 1 and isinstance(sub.targets[0], ast.Name)):
+            bound.add(sub.targets[0].id)
+        if (isinstance(sub, ast.comprehension) and sub.iter is getter_call
+                and isinstance(sub.target, ast.Name)):
+            bound.add(sub.target.id)
+
+    def carries(node: ast.AST) -> bool:
+        # node's value is the param value, possibly already clamped
+        if node is getter_call:
+            return True
+        if isinstance(node, ast.Name) and node.id in bound:
+            return True
+        return (isinstance(node, ast.Call) and _clamp_func(node) is not None
+                and any(carries(a) for a in node.args))
+
+    out: dict[str, float] = {}
+    for sub in ast.walk(stmt):
+        if not isinstance(sub, ast.Call) or len(sub.args) != 2:
+            continue
+        kind = _clamp_func(sub)
+        if kind is None:
+            continue
+        a, b = sub.args
+        if carries(a):
+            c = _const_px(b)
+        elif carries(b):
+            c = _const_px(a)
+        else:
+            continue
+        if c is None:
+            continue
+        if _getter_scales_to_px(getter_call.func.attr, param_name):
+            c = c / _PX_PER_MM
+        c = float(f"{c:.6g}")
+        key = "engine_min" if kind == "lower" else "engine_max"
+        # nested clamps: the tightest bound wins
+        if key not in out or (c > out[key] if key == "engine_min" else c < out[key]):
+            out[key] = c
+    return out
+
+
 def parse_element_file(path: Path) -> dict[str, dict]:
     """Return {class_name: {"params": [param_info, ...], "options": {assign_name: [...]}, "order": int}}."""
     tree = ast.parse(path.read_text(), filename=str(path))
@@ -287,6 +411,12 @@ def parse_element_file(path: Path) -> dict[str, dict]:
                         kind = _value_kind(stmt, info["name"])
                         if kind:
                             info["value_kind"] = kind
+                        clamps = _engine_clamps(stmt, info["name"])
+                        if clamps:
+                            info.update(clamps)
+                            info["engine_clamp_source"] = (
+                                f"lib/elements/{path.name}:{stmt.lineno} "
+                                f"{node.name}.{stmt.name}")
                         params.append(info)
         if params:
             opts_map = _resolve_method_options(node)
@@ -330,7 +460,7 @@ def _normalize_param(raw: dict) -> dict:
     if "gui_text" in raw and raw["gui_text"] is not None:
         out["gui_text"] = raw["gui_text"]
     for key in ("unit", "tooltip", "group", "sort_index", "enables", "inverse",
-                "value_kind"):
+                "value_kind", "engine_min", "engine_max", "engine_clamp_source"):
         if raw.get(key) is not None:
             out[key] = raw[key]
     if "options" in raw and raw["options"] is not None:
@@ -463,12 +593,29 @@ def assemble_schema(classes: dict[str, dict], version: str) -> dict:
         disc = mapping.get("discriminator")
         params = _params_for_stitch_type(classes, host, disc)
         # Carry forward bootstrap min/max ranges where AST can't see them.
-        if st_name in BOOTSTRAP_TYPES:
-            for pname, bp in BOOTSTRAP_TYPES[st_name]["params"].items():
+        # A renamed type (v3.3.0 auto_fill -> tatami_fill) takes its legacy
+        # name's bootstrap entry, or the current name would get no range at
+        # all while the alias did.
+        boot_name = st_name if st_name in BOOTSTRAP_TYPES else next(
+            (alias for alias, m in all_types.items()
+             if m.get("legacy_alias_of") == st_name and alias in BOOTSTRAP_TYPES), None)
+        if boot_name:
+            for pname, bp in BOOTSTRAP_TYPES[boot_name]["params"].items():
                 merged = params.get(pname, {}).copy()
-                for key in ("min", "max"):
-                    if key in bp and key not in merged:
-                        merged[key] = bp[key]
+                # bootstrap min/max are hand-picked usual ranges (warn-only,
+                # schema/validate.py range_warnings). Drop one that excludes
+                # the engine's own mined default — it is simply wrong (e.g.
+                # cross_stitch fill_coverage 0.1–1.0 vs engine int default 50,
+                # lib/elements/fill_stitch.py FillStitch.fill_coverage).
+                mined_default = merged.get("default")
+                lo, hi = bp.get("min"), bp.get("max")
+                if isinstance(mined_default, (int, float)) and not isinstance(mined_default, bool) \
+                        and ((lo is not None and mined_default < lo)
+                             or (hi is not None and mined_default > hi)):
+                    lo = hi = None
+                for key, val in (("min", lo), ("max", hi)):
+                    if val is not None and key not in merged:
+                        merged[key] = val
                 if "default" in bp and "default" not in merged:
                     merged["default"] = bp["default"]
                 if "type" not in merged and "type" in bp:

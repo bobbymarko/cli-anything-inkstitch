@@ -1,0 +1,56 @@
+## Mined engine clamps (schema/extract.py _engine_clamps)
+
+| param | engine_min | engine_max | reader |
+|---|---|---|---|
+| end_row_spacing_mm | 0.0 |  | lib/elements/fill_stitch.py:392 FillStitch.end_row_spacing |
+| max_stitch_length_mm | 0.1 |  | lib/elements/fill_stitch.py:360 FillStitch.max_stitch_length |
+| pull_compensation_mm | 0.0 |  | lib/elements/fill_stitch.py:663 FillStitch.pull_compensation_px |
+| pull_compensation_percent | 0.0 |  | lib/elements/fill_stitch.py:678 FillStitch.pull_compensation_percent |
+| random_stitch_length_jitter_percent | 0.0 |  | lib/elements/fill_stitch.py:565 FillStitch.random_stitch_length_jitter |
+| row_spacing_mm | 0.1 |  | lib/elements/fill_stitch.py:378 FillStitch.row_spacing |
+| running_stitch_length_mm | 0.00264583 |  | lib/elements/fill_stitch.py:513 FillStitch.running_stitch_length |
+| running_stitch_tolerance_mm | 0.00264583 |  | lib/elements/fill_stitch.py:532 FillStitch.running_stitch_tolerance |
+| repeats | 1.0 |  | lib/elements/fill_stitch.py:578 FillStitch.repeats |
+| cross_offset_mm | 0.0 |  | lib/elements/fill_stitch.py:877 FillStitch.cross_offset |
+| fill_coverage | 1.0 |  | lib/elements/fill_stitch.py:906 FillStitch.fill_coverage |
+| max_cross_stitch_length_mm | 0.1 |  | lib/elements/fill_stitch.py:919 FillStitch.max_cross_stitch_length |
+| pattern_size_mm | 0.1 |  | lib/elements/fill_stitch.py:844 FillStitch.pattern_size |
+| meander_scale_percent | 1.0 |  | lib/elements/fill_stitch.py:247 FillStitch.meander_scale |
+| rows_per_thread | 1.0 |  | lib/elements/fill_stitch.py:635 FillStitch.rows_per_thread |
+| center_walk_underlay_position | 0.0 | 100.0 | lib/elements/satin_column.py:541 SatinColumn.center_walk_underlay_position |
+| center_walk_underlay_repeats | 1.0 |  | lib/elements/satin_column.py:531 SatinColumn.center_walk_underlay_repeats |
+| center_walk_underlay_stitch_length_mm | 0.00264583 |  | lib/elements/satin_column.py:501 SatinColumn.center_walk_underlay_stitch_length |
+| center_walk_underlay_stitch_tolerance_mm | 0.01 |  | lib/elements/satin_column.py:519 SatinColumn.center_walk_underlay_stitch_tolerance |
+| contour_underlay_stitch_length_mm | 0.00264583 |  | lib/elements/satin_column.py:444 SatinColumn.contour_underlay_stitch_length |
+| contour_underlay_stitch_tolerance_mm | 0.01 |  | lib/elements/satin_column.py:461 SatinColumn.contour_underlay_stitch_tolerance |
+| random_split_jitter_percent | 0.0 | 100.0 | lib/elements/satin_column.py:199 SatinColumn.random_split_jitter |
+| random_zigzag_spacing_percent | 0.0 |  | lib/elements/satin_column.py:164 SatinColumn.random_zigzag_spacing |
+| running_stitch_length_mm | 0.00264583 |  | lib/elements/satin_column.py:395 SatinColumn.running_stitch_length |
+| running_stitch_position | 0.0 | 100.0 | lib/elements/satin_column.py:416 SatinColumn.running_stitch_position |
+| running_stitch_tolerance_mm | 0.00264583 |  | lib/elements/satin_column.py:407 SatinColumn.running_stitch_tolerance |
+| zigzag_spacing_mm | 0.00264583 |  | lib/elements/satin_column.py:270 SatinColumn.zigzag_spacing |
+| zigzag_underlay_spacing_mm | 0.00264583 |  | lib/elements/satin_column.py:557 SatinColumn.zigzag_underlay_spacing |
+| random_stitch_length_jitter_percent | 0.0 |  | lib/elements/stroke.py:232 Stroke.random_stitch_length_jitter |
+| repeats | 1.0 |  | lib/elements/stroke.py:110 Stroke.repeats |
+| running_stitch_length_mm | 0.00264583 |  | lib/elements/stroke.py:171 Stroke.running_stitch_length |
+| running_stitch_tolerance_mm | 0.00264583 |  | lib/elements/stroke.py:193 Stroke.running_stitch_tolerance |
+| zigzag_angle | -89.0 | 89.0 | lib/elements/stroke.py:304 Stroke.zigzag_angle |
+| zigzag_spacing_mm | 0.00264583 |  | lib/elements/stroke.py:265 Stroke.zigzag_spacing |
+| exponent | 0.1 |  | lib/elements/stroke.py:438 Stroke.exponent |
+| line_count | 1.0 |  | lib/elements/stroke.py:320 Stroke.line_count |
+
+## Engine behaviour at the bound (30x30 mm tatami square)
+
+| attr | value | stitches | x extent (mm) | same plan as bound? |
+|---|---|---|---|---|
+| row_spacing_mm | -1 | 4561 | 30.0 | yes |
+| row_spacing_mm | 0 | 4561 | 30.0 | yes |
+| row_spacing_mm | 0.05 | 4561 | 30.0 | yes |
+| row_spacing_mm | 0.1 | 4561 | 30.0 | yes |
+| row_spacing_mm | 0.25 | 1972 | 30.0 | no |
+| pull_compensation_mm | -0.5 | 1972 | 30.0 | yes |
+| pull_compensation_mm | 0 | 1972 | 30.0 | yes |
+| pull_compensation_mm | 0.5 | 2021 | 31.254 | no |
+| max_stitch_length_mm | -3 | 24389 | 30.0 | yes |
+| max_stitch_length_mm | 0.1 | 24389 | 30.0 | yes |
+| max_stitch_length_mm | 4 | 1532 | 30.0 | no |

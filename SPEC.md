@@ -263,7 +263,7 @@ When `--stitch-type` is set, the implementation:
 
 **`--<param>` flag naming**: kebab-case maps 1:1 to underscore_case attribute names. `--row-spacing-mm 0.3` ⇒ `inkstitch:row_spacing_mm="0.3"`. Booleans accept `true|false|yes|no|1|0` (lowercase, written as `True`/`False` per inkstitch convention).
 
-**Validation**: every value is checked against the schema (§3) for type, min/max, enum membership. Failures return exit 1 with `error: <param>: <reason>`.
+**Validation**: every value is checked against the schema (§3) for type and enum membership, and against the engine's own clamps (`engine_min` / `engine_max`, mined from the reading property — e.g. `lib/elements/fill_stitch.py FillStitch.row_spacing` clamps to 0.1 mm — by `schema/extract.py _engine_clamps`, cited in `engine_clamp_source`). A value past an engine clamp would be silently stitched as the bound, so it is refused. Failures return exit 1 with `error: <param>: <reason>`. The schema's plain `min` / `max` are hand-picked usual ranges, not engine limits: a value outside them is written, and the payload carries `range_warnings: [{id, param, value, message}]`. (In the bootstrap fallback schema no clamps are known, so only the warnings apply.)
 
 **`params get` JSON output**:
 
@@ -331,7 +331,7 @@ validate fix         --project <abs>  [--auto-only]              # apply auto-fi
 }
 ```
 
-`validate static` runs without the binary: checks that every element with a stitch_type has its required params set; flags unknown `inkstitch:*` attribute names; flags param values out of declared range.
+`validate static` runs without the binary: checks that every element with a stitch_type has its required params set; flags unknown `inkstitch:*` attribute names; runs the same per-value checks as `params set` on every stored `inkstitch:*` value — unparseable or past an engine clamp → `error` issue `invalid_param_value`; outside the usual range → `warning` issue `unusual_param_value` (both carry `param` and `value`). The attribute that classified the element (e.g. legacy `fill_method="auto_fill"`, which the engine renames on load in `lib/update.py _update_to_four`) is not judged.
 
 Exit code with `--strict`: 4 if any error, 0 otherwise.
 

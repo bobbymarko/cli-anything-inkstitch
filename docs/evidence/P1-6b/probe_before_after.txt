@@ -1,0 +1,21 @@
+## BEFORE (HEAD fceeb84)
+params set --id f --row-spacing-mm -1 -> exit 0 : {   "id": "f",   "stitch_type": "tatami_fill",   "changed": {     "row_spacing_mm": "-1"   } } 
+params set --id f --row-spacing-mm 0.05 -> exit 0 : {   "id": "f",   "stitch_type": "tatami_fill",   "changed": {     "row_spacing_mm": "0.05"   } } 
+params set --id f --pull-compensation-mm -0.5 -> exit 0 : {   "id": "f",   "stitch_type": "tatami_fill",   "changed": {     "pull_compensation_mm": "-0.5"   } } 
+params set --id f --repeats 0 -> exit 1 : error: unknown param 'repeats' for this stitch type (known: angle, enable_random_stitch_length, end_row_spacing_mm, expand_mm, fill, fill_method, fill_underlay, fill_underlay_angle, fill_underlay_inset_mm, fill_underlay_max_stitch
+params set --id f --row-spacing-mm 6 -> exit 0 : {   "id": "f",   "stitch_type": "tatami_fill",   "changed": {     "row_spacing_mm": "6"   } } 
+params set --id x --fill-coverage 50 -> exit 0 : {   "id": "x",   "stitch_type": "cross_stitch",   "changed": {     "fill_coverage": "50"   } } 
+params set --id z --zigzag-angle 120 -> exit 0 : {   "id": "z",   "stitch_type": "zigzag_stitch",   "changed": {     "zigzag_angle": "120"   } } 
+validate static (element h has row_spacing -1, pull_comp -0.5):
+   ok = True
+## AFTER
+params set --id f --row-spacing-mm -1 -> exit 1 : error: row_spacing_mm: -1 is below the engine's minimum 0.1 — Ink/Stitch would silently stitch it as 0.1 (lib/elements/fill_stitch.py:378 FillStitch.row_spacing)
+params set --id f --row-spacing-mm 0.05 -> exit 1 : error: row_spacing_mm: 0.05 is below the engine's minimum 0.1 — Ink/Stitch would silently stitch it as 0.1 (lib/elements/fill_stitch.py:378 FillStitch.row_spacing)
+params set --id f --pull-compensation-mm -0.5 -> exit 1 : error: pull_compensation_mm: -0.5 is below the engine's minimum 0 — Ink/Stitch would silently stitch it as 0 (lib/elements/fill_stitch.py:663 FillStitch.pull_compensation_px)
+params set --id f --row-spacing-mm 6 -> exit 0 : {   "id": "f",   "stitch_type": "tatami_fill",   "changed": {     "row_spacing_mm": "6"   },   "range_warnings": [     {       "id": "f",       "param": "row_spacing_mm",       "value": "6",       "message": "row_spacing_mm: 6 is 
+params set --id x --fill-coverage 50 -> exit 0 : {   "id": "x",   "stitch_type": "cross_stitch",   "changed": {     "fill_coverage": "50"   } } 
+params set --id z --zigzag-angle 120 -> exit 1 : error: zigzag_angle: 120 is above the engine's maximum 89 — Ink/Stitch would silently stitch it as 89 (lib/elements/stroke.py:304 Stroke.zigzag_angle)
+validate static (element h has row_spacing -1, pull_comp -0.5):
+   error h invalid_param_value row_spacing_mm: -1 is below the engine's minimum 0.1 — Ink/Stitch would silently stitch it as 0.1 (lib/elements/fill_stitch.py:378 FillStitch.row_spac
+   error h invalid_param_value pull_compensation_mm: -0.5 is below the engine's minimum 0 — Ink/Stitch would silently stitch it as 0 (lib/elements/fill_stitch.py:663 FillStitch.pull
+   ok = False
