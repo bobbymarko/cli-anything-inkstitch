@@ -1069,7 +1069,7 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 
 ### P5-4 M junctions — traced corners sharpened
 - Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
-- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #22
 - Status: done
 - What changed: trace/image_import.py `sharpen_corners`, run on every traced ring when smooth_px > 0: where the direction turns > 40° across ±3 px, the rounded run is replaced by the intersection of lines fitted to 4 px of outline either side (moves at most 2.5 px; scaled by the blur radius). Circles and dots are untouched.
 - How it was verified: the cause was found by comparing the same DejaVu Sans Bold "MM" traced vs text-to-path through shapes-to-satin --fabric cap: vector Ms clean (overlap 0.98 mm²), traced Ms fanned (2.0-2.6 mm²), with the refit turning each corner into a curve several px long. tests/test_image_import.py TestCorners (6): blurred rectangle's corners back within 0.2 px (control: 0.73 px off), circles r 3-20 px unchanged, traced MM fixture plans as satin with less overlap and less outside than with sharpening off. Gate: every letter satin, lint ok 0 warnings, gate ok, 5846 stitches; render looked at whole. P5-1/P5-3 evidence regenerated (agreement 99.81/99.79/99.78 %, nodes badge 8566 → 198). Full suite: 1567 passed, 1 failed: the 43° slope test, whose spread now caught a 0.47 px tilt (the sharpened acute corners carry the blur's bias), not wobble. It now measures wobble about the edge's best-fit line and separately bounds the offset (< 0.6 px from the true line); the staircase control still trips it. test_image_import: 38 passed.
