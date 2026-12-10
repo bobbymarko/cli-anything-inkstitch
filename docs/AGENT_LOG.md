@@ -712,3 +712,13 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: a stitch-to-stitch "longest stitch" says 7.09 mm for wide_shape's DST but 14.09 mm for its PES, because DST splits the 14 mm satin stitches into jump + stitch. Measure thread from needle drop to needle drop until a trim cuts it (`longest_thread_mm`, 14.09 mm in all three formats). Also: test patterns must be written with the engine's settings, or JEF holds no trims at all.
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: no
+
+### P2-2 — preview density (low / ok / high)
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Status: done
+- What changed: `preview density` plus `embroidery/coverage.py`. "Low" cannot come from penetration counts (P1-4: a plain wide satin covers fully at 0.61 penetrations/mm²), so it measures thread coverage of the art instead. Each plan stitch is drawn 0.37 mm wide (the engine's realistic-render thread, `lib/svg/rendering.py stitch_height`) over the art area (fills even-odd, satins between rails). A cell is low when it is ≥ 75% art and covered < 0.37/0.6. "High" reuses the density-map hotspots.
+- How it was verified: `docs/evidence/P2-2/controls.py` runs fills at row spacing 0.25–1.5 mm through the engine. Median coverage tracks 0.37/spacing (0.92 vs 0.92 at 0.4 mm; 0.46 vs 0.46 at 0.8 mm), 0.5 mm has no low cells, and 0.8 mm and wider is > 90% low. Satins flag from zigzag spacing 1.0 mm. All five reference designs: 0 low cells, 0 hotspots. Looked at the whole cap_logo map and a sparse-fill control (`cap_logo_and_sparse_fill.png`).
+- Lessons / gotchas for future agents: a 7 px thread at 0.05 mm/px under-reported every coverage by ~5%, so the raster is sized so the thread is exactly 8 px. Cells that hold a non-integer number of rows alias, so unit tests use spacings that divide the cell.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no

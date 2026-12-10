@@ -294,6 +294,78 @@ def stitch_sim(ctx, dst_path, out, img_width, img_height,
     })
 
 
+@preview.command("density")
+@click.option("--project", "project_path", type=click.Path(), default=None)
+@click.option("--cell-mm", type=float, default=1.0, show_default=True,
+              help="Coverage cell size (rounded to whole raster pixels).")
+@click.option("--warn", type=float, default=20.0, show_default=True,
+              help="Needle penetrations/mm² that mark a high-density region "
+                   "(same default as tools density-map).")
+@click.option("--error", "error_", type=float, default=35.0, show_default=True)
+@click.option("--out", "out_path", type=click.Path(), default=None,
+              help="Heat map PNG (default: <svg dir>/density.png).")
+@click.pass_context
+def density_cmd(ctx, project_path, cell_mm, warn, error_, out_path):
+    """Low / ok / high heat map over the design, from the engine's plan.
+
+    Low = art the thread does not cover enough to hide the fabric
+    (embroidery/coverage.py: coverage under what 0.6 mm row spacing gives,
+    with the engine's 0.37 mm render thread). High = needle-penetration
+    hotspots (embroidery/density.py, as tools density-map). Running stitches
+    have no area and are not judged. Requires the Ink/Stitch binary.
+    """
+    from lxml import etree
+
+    from cli_anything_inkstitch.artifact.design_model import (
+        _uu_per_mm, extract_stitch_blocks, stitch_plan_svg)
+    from cli_anything_inkstitch.commands._helpers import get_project_path
+    from cli_anything_inkstitch.embroidery import coverage as cov
+    from cli_anything_inkstitch.embroidery.density import density_grid, hotspots
+    from cli_anything_inkstitch.project import ProjectFile
+
+    proj_file = get_project_path(ctx, project_path)
+    proj = ProjectFile.load(proj_file)
+    root = etree.parse(proj.svg_path).getroot()
+    uu = _uu_per_mm(root)
+    blocks = extract_stitch_blocks(stitch_plan_svg(proj_file))["blocks"]
+    paths = [p["points"] if isinstance(p, dict) else p for b in blocks for p in b["paths"]]
+    points = [q for p in paths for q in p]
+    if not points:
+        raise UserError("the stitch plan has no stitches")
+    area = cov.art_area(root)
+    grid = cov.coverage_grid(paths, area, uu, cell_mm) if area is not None else None
+    dgrid = density_grid(points, cell_mm=0.5, uu_per_mm=uu)
+    spots = hotspots(dgrid, warn=warn, error=error_)
+    payload = {
+        "thread_width_mm": round(cov.THREAD_WIDTH_MM, 3),
+        "low_coverage_below": round(cov.LOW_COVERAGE, 3),
+        "peak_per_mm2": round(dgrid.peak(), 1),
+        "high": spots,
+        "total_stitches": len(points),
+    }
+    if grid is None:
+        payload["coverage"] = None
+        payload["note"] = "no filled or satin area to judge coverage on"
+    else:
+        payload["cell_mm"] = round(grid.cell_mm, 3)
+        payload["coverage"] = cov.judged_summary(grid)
+        payload["low"] = cov.low_regions(grid)
+        high_cells = set()
+        for r in range(dgrid.rows):
+            for c in range(dgrid.cols):
+                if dgrid.density(r, c) >= warn:
+                    x = dgrid.x0_mm + (c + 0.5) * dgrid.cell_mm
+                    y = dgrid.y0_mm + (r + 0.5) * dgrid.cell_mm
+                    high_cells.add((int((y - grid.y0) / grid.cell_mm),
+                                    int((x - grid.x0) / grid.cell_mm)))
+        # only cells that are part of a reported hotspot region are painted
+        if not spots:
+            high_cells = set()
+        out_path = out_path or str(Path(proj.svg_path).parent / "density.png")
+        payload["heatmap"] = cov.render_coverage(grid, out_path, high_cells=high_cells)
+    emit(ctx, payload)
+
+
 @preview.command("stats")
 @click.option("--project", "project_path", type=click.Path(), default=None)
 @click.option("--id", "ids", multiple=True)

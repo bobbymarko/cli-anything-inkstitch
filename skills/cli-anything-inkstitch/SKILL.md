@@ -483,6 +483,11 @@ cli-anything-inkstitch --json validate decode /tmp/logo.dst
 # stitch DST splits into jump + stitch still reads 14 mm here.
 cli-anything-inkstitch --json preview stats --project $PROJ
 
+# Where fabric will show (low) and where needles pile up (high), from the plan
+cli-anything-inkstitch --json preview density --project $PROJ --out /tmp/density.png
+# → { coverage: {low_cells, low_share, ...}, low: [{area_mm2, coverage, bbox_mm}],
+#     high: [...hotspots], heatmap } — blue = low, green = ok, red = high
+
 cli-anything-inkstitch export file --project $PROJ --format dst --out /tmp/logo.dst
 cli-anything-inkstitch export zip  --project $PROJ --formats dst,pes,jef --out /tmp/logo.zip
 ```

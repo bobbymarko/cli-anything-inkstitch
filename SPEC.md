@@ -355,7 +355,10 @@ preview generate   --project <abs>  --out <abs.svg>  [--ids <id,id,…>]
                                     [--needle-points] [--visual-commands] [--render-jumps]
                                     [--insensitive]
 preview stats      --project <abs>  [--ids <id,id,…>]            # JSON: stitch count, jump count, color stops, est. time
+preview density    --project <abs>  [--cell-mm 1.0] [--warn 20] [--error 35] [--out <png>]  # low/ok/high heat map
 ```
+
+`preview density` judges the engine's plan two ways. **Low** marks art (filled shapes, satin columns) that the thread covers less than 0.37 mm / 0.6 mm = 0.617 of. It draws each stitch 0.37 mm wide, the engine's render thread (`lib/svg/rendering.py stitch_height`), and 0.6 mm is where rows of that thread start to show fabric (the reviewed row-spacing range). Only cells at least 75% inside the art are judged. **High** marks needle-penetration hotspots, as in `tools density-map`. The payload has `coverage {judged_cells, low_cells, low_share, median_coverage}`, `low` regions (`area_mm2`, `coverage`, `bbox_mm`), `high` regions and `heatmap` (a PNG: blue low, green ok, red high, grey edge cells). Running stitches have no area and are not judged.
 
 `preview generate` invokes `inkstitch --extension=stitch_plan_preview` and writes the resulting SVG (which contains the `__inkstitch_stitch_plan__` layer; output without that layer — what the engine echoes when nothing is stitchable — is refused with `EngineOutputError`, and `preview stats` refuses it too instead of reporting 0 stitches). `preview stats` runs the same extension to a temp file, then parses the layer to extract counts and color-change positions; returns:
 
