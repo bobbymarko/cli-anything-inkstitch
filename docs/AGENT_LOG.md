@@ -436,3 +436,19 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
   - Byte-identical render files were pruned from the evidence to keep the repo small (each full render is about 2.5 MB).
 - Follow-up tasks added to ROADMAP: P1-29 (Needs Ruky: rebuild fixtures and re-baseline).
 - Needs Ruky to test on a machine?: no
+
+### P1-29 — Rebuild reference fixtures, re-record the baseline
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4); Ruky approved ("Yes")
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Status: done
+- What changed:
+  - `docs/evidence/baseline/` moved to `docs/evidence/baseline-P0-3/`, with a "superseded" note.
+  - Fixtures rebuilt (`reference_designs.py build`): only `small_lettering.svg` changed, its "B" now a fill (P1-10).
+  - Baseline re-recorded (`render --out docs/evidence/baseline`); its README says what changed and where the old one is.
+- How it was verified:
+  - 4 designs' CSVs are byte-identical to the P0-3 baseline.
+  - small_lettering's CSV is byte-identical to the P1-7 gate's rebuilt render.
+  - `test_reference_designs.py` (fixture-hash guard included) and `test_stacked_columns.py` pass.
+- Lessons / gotchas for future agents: compare new work against `docs/evidence/baseline/` (the Phase 1 output). Folders P0-3 to P1-7 refer to `baseline-P0-3/`.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no

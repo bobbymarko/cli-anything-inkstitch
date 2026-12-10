@@ -1,4 +1,10 @@
-# Baseline (ROADMAP P0-3)
+# Baseline (re-recorded at P1-29, after the Phase 1 gate)
+
+**This is the current "before".** It was re-recorded on 2026-12-10 (ROADMAP P1-29, approved by Ruky) from fixtures rebuilt with Phase 1's tools. Only `small_lettering` differs from the original P0-3 baseline: its "B" now sews as a tatami fill (P1-10), 1529 → 1527 stitches. The original is kept in `../baseline-P0-3/`; evidence folders from P0-3 to P1-7 were compared against that one. The gate's comparison is in `../P1-7/README.md`.
+
+The text below is from P0-3 and still applies.
+
+---
 
 The "before" for every later task: the five reference designs
 (`tests/fixtures/reference/`) rendered by the code as it stood at P0-2, with
@@ -33,8 +39,8 @@ Then look at the whole `sim.png` / `plan.svg` of each design that moved
 
 ## Known things in this baseline (not regressions when they persist)
 
-- `small_lettering`: twisted lower bowl of "B" and a stray zigzag on "r" at
-  6 mm (ROADMAP P1-10).
+- `small_lettering`: a stray zigzag on "r" at 6 mm (P1-26). The twisted "B"
+  of the P0-3 baseline is a tatami fill here (P1-10).
 - `wide_shape`: `wide_satin` sews 14 mm stitches on purpose (the "don't do
   this" case). DST stats show 298 jumps for it because DST stores each stitch
   over ~12.1 mm as jump + stitch; the plan has 3.
