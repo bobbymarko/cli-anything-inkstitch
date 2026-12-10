@@ -38,7 +38,7 @@ def test_extractor_pulls_more_params_than_bootstrap(schema):
     """Each stitch type should have at least as many params as the bootstrap fallback."""
     for st_name, bootstrap_st in BOOTSTRAP_TYPES.items():
         if st_name not in schema["stitch_types"]:
-            continue  # bootstrap names like cross_stitch_half not in extractor map
+            continue
         bootstrap_count = len(bootstrap_st["params"])
         extracted_count = len(schema["stitch_types"][st_name]["params"])
         assert extracted_count >= bootstrap_count, (

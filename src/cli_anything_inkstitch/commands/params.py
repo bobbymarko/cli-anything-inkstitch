@@ -18,7 +18,8 @@ from cli_anything_inkstitch.errors import UserError
 from cli_anything_inkstitch.history import attr_diff, multi_patch
 from cli_anything_inkstitch.output import emit
 from cli_anything_inkstitch.schema.cache import load_schema, schema_warning
-from cli_anything_inkstitch.schema.validate import (range_warnings, validate_geometry,
+from cli_anything_inkstitch.schema.validate import (RIPPLE_SKIP_PARAMS, range_warnings,
+                                                    ripple_skip_warning, validate_geometry,
                                                     validate_param)
 from cli_anything_inkstitch.svg.attrs import (
     INKSTITCH_PREFIX,
@@ -69,6 +70,19 @@ def _strip_competing_definers(elem, target: str, schema: dict) -> dict[str, str 
         if existing == da["value"]:
             before[qname(da["name"])] = existing
             del_inkstitch(elem, da["name"])
+    # Pre-v4 definers this CLI used to write. The engine reads neither on a
+    # current document, but lib/update.py converts them on an older one
+    # (_update_to_four: auto_fill False -> fill_method legacy_fill, overriding
+    # any fill_method; _update_to_one/_update_to_two: manual_stitch True ->
+    # stroke_method manual_stitch), and classify() still honours them — so a
+    # left-over one would pin the element to its old type.
+    for name, value in (("auto_fill", "False"), ("manual_stitch", "True")):
+        if name == keep_name:
+            continue
+        existing = get_inkstitch(elem, name)
+        if existing is not None and existing.strip().lower() == value.lower():
+            before.setdefault(qname(name), existing)
+            del_inkstitch(elem, name)
     return before
 
 
@@ -202,6 +216,12 @@ def set_cmd(ctx, project_path, svg_id, ids_csv, stitch_type, force, refresh_sche
                 for msg in range_warnings(st_now, pname, pval):
                     unusual.append({"id": one_id, "param": pname, "value": pval,
                                     "message": msg})
+            if classify(elem) == "ripple_stitch" and set(changed) & set(RIPPLE_SKIP_PARAMS):
+                attrs = {k.replace(INKSTITCH_PREFIX, ""): v for k, v in elem.attrib.items()
+                         if k.startswith(INKSTITCH_PREFIX)}
+                if (msg := ripple_skip_warning(attrs)):
+                    unusual.append({"id": one_id, "param": "skip_start",
+                                    "value": attrs.get("skip_start", "0"), "message": msg})
             applied.append({"id": one_id, "stitch_type": classify(elem),
                             "changed": changed})
 

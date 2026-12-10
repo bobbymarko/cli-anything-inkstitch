@@ -67,11 +67,14 @@ def stroke_width_px(elem) -> float:
 
 def classify(elem) -> str:
     """Return the stitch_type for an element. See SPEC.md §1.4."""
-    if get_inkstitch(elem, "manual_stitch") and parse_bool(get_inkstitch(elem, "manual_stitch")):
-        return "manual_stitch"
-
     # explicit stroke method overrides
     stroke_method = get_inkstitch(elem, "stroke_method")
+    # stroke_method="manual_stitch" is what the engine reads; a legacy
+    # manual_stitch="True" attr is converted by lib/update.py on old documents
+    if stroke_method == "manual_stitch" or (
+            get_inkstitch(elem, "manual_stitch") and parse_bool(get_inkstitch(elem, "manual_stitch"))):
+        return "manual_stitch"
+
     fill_method = get_inkstitch(elem, "fill_method")
 
     satin = get_inkstitch(elem, "satin_column")

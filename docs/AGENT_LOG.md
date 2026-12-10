@@ -651,3 +651,24 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
   - The engine reads the first `inkstitch_svg_version` in document order and writes its own namespaced one, so stale plain stamps make it re-run its update forever.
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: no, but new designs now sew fills at 4 mm max stitch length (the engine's default) where they used to get 3 mm.
+
+### P1-32 — mined param table; stitch types the engine never reads
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Status: done
+- What changed:
+  - `schema/engine_params.json` (new, written by `schema extract --write-clamp-table` next to the clamp table): type, default, unit, value_kind, options/enum/labels and gui_text of every param the bootstrap schema lists, mined from the engine. `bootstrap_schema()` lets it win over the hand values. Fixes e.g. auto_fill max stitch 3.0 → 4.0, running stitch length 1.5 → 2.5, cross_stitch fill_coverage float 1.0 → int 50, `ties` boolean → dropdown index, guided_fill_strategy labels → index.
+  - `range_warnings` now also checks list-valued params (`value_kind` multi_float/multi_int). It skipped them before, also on the extracted schema, so a 0.3 mm running stitch never warned.
+  - Ripple usual ranges reviewed by measurement: line_count has no fixed range (line spacing = shape size / count); exponent 0.5–2.0; skip_start/skip_end min 0, no max. `params set` warns when skip_start + skip_end >= line_count, because the engine then drops both (`lib/stitches/ripple_stitch.py _adjust_skip`).
+  - Stitch-type definers: `legacy_fill` now writes `fill_method="legacy_fill"` (was `auto_fill="False"`), `manual_stitch` writes `stroke_method="manual_stitch"` (was `manual_stitch="True"`), in bootstrap and the extractor map. Switching type strips those pre-v4 attrs. `classify` recognises `stroke_method="manual_stitch"`.
+  - Removed the invented `cross_stitch_half` type; half crosses are `cross_stitch` + `cross_stitch_method half_cross` (added to the bootstrap).
+- How it was verified:
+  - Shipped table equals a fresh extraction; every bootstrap param's contract equals the extracted one.
+  - Plan differentials with the engine: `--stitch-type legacy_fill` and `manual_stitch` used to sew exactly the default tatami / running stitch on a new document; now legacy fill equals the engine's own `fill_method="legacy_fill"` plan, and manual stitch puts needles only on the path nodes. `fill_method="cross_stitch_half"` sews exactly tatami; half_cross differs.
+  - Ripple measurement has a known-answer control (defaults: 10 turns, ~1 mm apart). The first version clustered radii into rings, failed its control (3 rings), and was replaced after plotting the plan: a closed ripple is one spiral.
+  - New tests fail on the old code.
+- Lessons / gotchas for future agents:
+  - Since P1-30 stamps new documents as version 4, any attribute only `lib/update.py` reads is now dead on new documents. `legacy_fill` broke that way in PR #10; `manual_stitch` was already dead (its update runs only for versions 1–2).
+  - A test document born with inkstitch attrs and no version is stamped 3 and gets 3 mm fills, so differential tests should carry a version 4 stamp.
+- Follow-up tasks added to ROADMAP: P1-37 (`bean_stitch` writes a stroke_method the engine does not know).
+- Needs Ruky to test on a machine?: no

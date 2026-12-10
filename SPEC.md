@@ -131,10 +131,10 @@ Bounded ring buffer, **max 50 entries**. Older entries dropped FIFO. Each entry 
 | Value | Detection rule (matches `lib/elements/utils/nodes.py:node_to_elements`) |
 |---|---|
 | `auto_fill` | has fill color, fill-opacity > 0, `inkstitch:auto_fill="True"` (or unset — default is True) |
-| `legacy_fill` | has fill color, `inkstitch:auto_fill="False"` |
+| `legacy_fill` | has fill color, `inkstitch:fill_method="legacy_fill"` (a pre-v4 `inkstitch:auto_fill="False"` is still recognised; the engine converts it only in documents stamped older than svg version 4) |
 | `satin_column` | has stroke color AND (`inkstitch:satin_column="True"` OR stroke-width > satin_threshold) |
 | `running_stitch` | has stroke color, no satin attr, `inkstitch:stroke_method` unset or `"running_stitch"` |
-| `manual_stitch` | `inkstitch:manual_stitch="True"` |
+| `manual_stitch` | `inkstitch:stroke_method="manual_stitch"` (legacy `inkstitch:manual_stitch="True"` still recognised) |
 | `ripple_stitch` / `zigzag_stitch` / `bean_stitch` | `inkstitch:stroke_method=<value>` |
 | `ignore` | `<svg:use xlink:href="#inkstitch_ignore">` attached |
 | `unassigned` | none of the above (will be skipped during stitch) |
@@ -253,11 +253,11 @@ params list-presets [--json]
 
 **Allowed `--stitch-type` values** (each maps to a default attribute set; see §3.2):
 
-`auto_fill`, `legacy_fill`, `contour_fill`, `guided_fill`, `meander_fill`, `circular_fill`, `linear_gradient_fill`, `tartan_fill`, `running_stitch`, `bean_stitch`, `ripple_stitch`, `zigzag_stitch`, `manual_stitch`, `satin_column`, `e_stitch`, `cross_stitch`, `cross_stitch_half`.
+`auto_fill`, `legacy_fill`, `contour_fill`, `guided_fill`, `meander_fill`, `circular_fill`, `linear_gradient_fill`, `tartan_fill`, `running_stitch`, `bean_stitch`, `ripple_stitch`, `zigzag_stitch`, `manual_stitch`, `satin_column`, `e_stitch`, `cross_stitch` (half crosses: `cross_stitch_method half_cross`).
 
 When `--stitch-type` is set, the implementation:
 1. Validates the element's geometry is compatible with that type (e.g., satin requires a stroke; auto_fill requires a closed filled path). On mismatch returns exit 1 with a clear message; `--force` overrides.
-2. Sets the *defining* attribute (`inkstitch:auto_fill`, `inkstitch:satin_column`, `inkstitch:manual_stitch`, or `inkstitch:stroke_method`/`inkstitch:fill_method` as appropriate).
+2. Sets the *defining* attribute (`inkstitch:satin_column`, or `inkstitch:stroke_method`/`inkstitch:fill_method` as appropriate), and removes the pre-v4 definers `auto_fill="False"`/`manual_stitch="True"` that `lib/update.py` would otherwise apply to an older document.
 3. Sets any other attributes given in the same call.
 4. Records one `attr_diff` history entry covering all changes.
 

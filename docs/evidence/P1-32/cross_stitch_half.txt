@@ -1,0 +1,3 @@
+tatami (no fill_method):         1532 points
+fill_method=cross_stitch_half:   1532 points, identical to tatami: True
+cross_stitch + half_cross:       533 points, identical to tatami: False
