@@ -308,7 +308,8 @@ the engine would silently stitch the bound instead (fill `row_spacing_mm`
 below 0.1, negative fill `pull_compensation_mm`, `repeats` 0, `zigzag_angle`
 past ±89…). The bounds are mined from the reading code and cited
 (`schema get-stitch-type` shows `engine_min` / `engine_max` /
-`engine_clamp_source`). A value outside the usual `min`/`max` is legal: it is
+`engine_clamp_source`). These clamps ship with the package, so they apply
+even without the engine source (bootstrap schema). A value outside the usual `min`/`max` is legal: it is
 written and `range_warnings` says so — treat that as "double-check", not
 "wrong".
 

@@ -263,7 +263,7 @@ When `--stitch-type` is set, the implementation:
 
 **`--<param>` flag naming**: kebab-case maps 1:1 to underscore_case attribute names. `--row-spacing-mm 0.3` ⇒ `inkstitch:row_spacing_mm="0.3"`. Booleans accept `true|false|yes|no|1|0` (lowercase, written as `True`/`False` per inkstitch convention).
 
-**Validation**: every value is checked against the schema (§3) for type and enum membership, and against the engine's own clamps (`engine_min` / `engine_max`, mined from the reading property — e.g. `lib/elements/fill_stitch.py FillStitch.row_spacing` clamps to 0.1 mm — by `schema/extract.py _engine_clamps`, cited in `engine_clamp_source`). A value past an engine clamp would be silently stitched as the bound, so it is refused. Failures return exit 1 with `error: <param>: <reason>`. The schema's plain `min` / `max` are hand-picked usual ranges, not engine limits: a value outside them is written, and the payload carries `range_warnings: [{id, param, value, message}]`. (In the bootstrap fallback schema no clamps are known, so only the warnings apply.)
+**Validation**: every value is checked against the schema (§3) for type and enum membership, and against the engine's own clamps (`engine_min` / `engine_max`, mined from the reading property — e.g. `lib/elements/fill_stitch.py FillStitch.row_spacing` clamps to 0.1 mm — by `schema/extract.py _engine_clamps`, cited in `engine_clamp_source`). A value past an engine clamp would be silently stitched as the bound, so it is refused. Failures return exit 1 with `error: <param>: <reason>`. The schema's plain `min` / `max` are hand-picked usual ranges, not engine limits: a value outside them is written, and the payload carries `range_warnings: [{id, param, value, message}]`. The bootstrap fallback schema (no engine source available) carries the same clamps from the packaged table `schema/engine_clamps.json`, so a binary-only install refuses the same values; its `source` names the release they were mined from (`engine_clamps_from`). Params the bootstrap schema does not list are refused as unknown, so they need no clamp.
 
 **`params get` JSON output**:
 
@@ -544,6 +544,8 @@ The harness ships a `bin/extract-schema` script run at install time. It does, in
 3. Independently, import `inkstitch.lib.elements` and walk the `@param(...)` decorators on `FillStitch`, `SatinColumn`, `Stroke`, etc. (introspect via `inspect.getsource` or by importing the param decorator module and reading its registry). Use this to fill in fields the INX doesn't expose: `unit`, `select_items` (conditional visibility), `sort_index`.
 4. Cross-reference (1)+(3); flag any params present in code but not INX as `gui_hidden=true`.
 5. Write the merged schema to `~/.cache/cli-anything-inkstitch/schema-<inkstitch-version>.json`.
+
+`schema extract --write-clamp-table` also regenerates the packaged `src/cli_anything_inkstitch/schema/engine_clamps.json` (just the mined `engine_min` / `engine_max` / `engine_clamp_source` per stitch type and param) that the bootstrap fallback merges in. `tests/test_clamp_table.py` fails when the shipped table differs from a fresh extraction, so re-run it when moving to a new Ink/Stitch release.
 
 ### 3.3 Cache file shape
 

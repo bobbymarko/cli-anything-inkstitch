@@ -762,3 +762,38 @@ def write_cache(schema: dict, version: str | None = None) -> Path:
     path = cache_file(v)
     path.write_text(json.dumps(schema, indent=2, sort_keys=True))
     return path
+
+
+# --- Packaged clamp table (P1-20) -------------------------------------------
+# A binary-only install has no ./inkstitch source to extract from, so it runs
+# on the bootstrap schema — which, before this table, knew none of the
+# engine's clamps and accepted values the engine silently replaces (fill
+# row_spacing_mm 0.05 is sewn at 0.1). The clamps are mined by
+# _engine_clamps above (rule 2: never hand-written), written here by
+# `schema extract --write-clamp-table`, and shipped in the package;
+# tests/test_clamp_table.py checks the shipped file against a fresh
+# extraction whenever the source is present.
+
+CLAMP_KEYS = ("engine_min", "engine_max", "engine_clamp_source")
+
+
+def clamp_table(schema: dict) -> dict:
+    """Just the mined engine clamps of `schema`, per stitch type and param."""
+    types: dict[str, dict] = {}
+    for st, body in sorted((schema.get("stitch_types") or {}).items()):
+        for name, spec in sorted((body.get("params") or {}).items()):
+            clamp = {k: spec[k] for k in CLAMP_KEYS if k in spec}
+            if "engine_min" in clamp or "engine_max" in clamp:
+                types.setdefault(st, {})[name] = clamp
+    return {
+        "inkstitch_version": schema.get("inkstitch_version"),
+        "generated_by": "cli-anything-inkstitch schema extract --write-clamp-table",
+        "stitch_types": types,
+    }
+
+
+def write_clamp_table(schema: dict, path: Path | None = None) -> Path:
+    from cli_anything_inkstitch.schema.bootstrap import CLAMP_TABLE_PATH
+    path = path or CLAMP_TABLE_PATH
+    path.write_text(json.dumps(clamp_table(schema), indent=2, sort_keys=True) + "\n")
+    return path

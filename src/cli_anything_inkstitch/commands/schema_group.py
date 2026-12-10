@@ -86,12 +86,15 @@ def list_commands(ctx, refresh_schema):
 @click.option("--source", "source", default=None,
               help="Path to inkstitch source root (defaults to sibling clone or known install paths).")
 @click.option("--no-write", is_flag=True, help="Print the schema instead of writing to cache.")
+@click.option("--write-clamp-table", is_flag=True,
+              help="Also regenerate the packaged engine-clamp table "
+                   "(schema/engine_clamps.json) that the bootstrap fallback uses.")
 @click.pass_context
-def extract_cmd(ctx, source, no_write):
+def extract_cmd(ctx, source, no_write, write_clamp_table):
     """Mine the full param schema from inkstitch source via AST."""
     from pathlib import Path
     from cli_anything_inkstitch.schema.extract import (
-        extract_schema, find_inkstitch_source, write_cache,
+        extract_schema, find_inkstitch_source, write_cache, write_clamp_table as _write_clamps,
     )
     root = Path(source) if source else find_inkstitch_source()
     if root is None:
@@ -99,6 +102,7 @@ def extract_cmd(ctx, source, no_write):
             "inkstitch source not found. Pass --source PATH or clone inkstitch as a sibling directory."
         )
     schema = extract_schema(root)
+    clamp_path = _write_clamps(schema) if write_clamp_table else None
     if no_write:
         emit(ctx, schema)
         return
@@ -109,6 +113,7 @@ def extract_cmd(ctx, source, no_write):
         "stitch_type_count": len(schema["stitch_types"]),
         "param_count": schema["source"]["param_count"],
         "source_root": schema["source"].get("root"),
+        **({"wrote_clamp_table": str(clamp_path)} if clamp_path else {}),
     })
 
 

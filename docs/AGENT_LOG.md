@@ -499,3 +499,19 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: when a test fails once, save its output before re-running; P1-6a didn't, and the cause can't be recovered now. Leading guess: memory pressure in that period (the suite was OOM-killed in the foreground then).
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: no
+
+### P1-20 — engine clamps ship with the package
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Status: done
+- What changed:
+  - `schema extract --write-clamp-table` (new, optional flag) writes the mined clamps to `schema/engine_clamps.json`, which is shipped in the wheel. 122 clamps for v3.3.0.
+  - `bootstrap_schema()` merges them into the params it lists (30 of them) and records `source.engine_clamps_from`.
+  - SPEC §2.4/§3.2 and the CLI skill updated.
+- How it was verified:
+  - `tests/test_clamp_table.py` (12 tests): the shipped table equals a fresh extraction; on the bootstrap schema `params set --row-spacing-mm 0.05` is refused (before: written silently); `validate static` flags it.
+  - `pip wheel .` contains the JSON.
+  - Full suite: 1232 passed, 11 skipped, 2 xfailed (pytest exit code 0).
+- Lessons / gotchas for future agents: the bootstrap schema refuses params it doesn't list, so clamps on those (fill pull comp, `zigzag_angle`) were never reachable there. Only the 30 listed ones were the gap. When moving to a new Ink/Stitch release, re-run `schema extract --write-clamp-table` or the staleness test fails.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no

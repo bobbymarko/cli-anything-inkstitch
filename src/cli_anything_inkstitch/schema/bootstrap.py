@@ -11,6 +11,10 @@ classes have many more params).
 
 from __future__ import annotations
 
+import copy
+import json
+from pathlib import Path
+
 # Each stitch type has:
 #   defining_attribute: the inkstitch:* attr that "marks" this stitch type
 #                       (None means any unmarked element with matching geometry)
@@ -243,14 +247,51 @@ VISUAL_COMMANDS: list[dict] = [
 ]
 
 
+# Engine clamps mined from the Ink/Stitch source (schema/extract.py
+# _engine_clamps, e.g. lib/elements/fill_stitch.py FillStitch.row_spacing
+# `max(..., 0.1 * PIXELS_PER_MM)`) and shipped with the package, so an install
+# with no source checkout still refuses values the engine silently replaces
+# (schema/validate.py _check_range). Regenerate with
+# `schema extract --write-clamp-table`; never edit by hand (CLAUDE.md rule 2).
+CLAMP_TABLE_PATH = Path(__file__).with_name("engine_clamps.json")
+
+
+def load_clamp_table() -> dict:
+    try:
+        return json.loads(CLAMP_TABLE_PATH.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def _with_engine_clamps(types: dict, table: dict) -> dict:
+    """Copy of `types` with the table's clamps on the params it already has.
+
+    Params the bootstrap schema does not list stay absent: validate_param
+    refuses those as unknown, so they need no clamp to be safe.
+    """
+    out = copy.deepcopy(types)
+    for st, clamps in (table.get("stitch_types") or {}).items():
+        params = (out.get(st) or {}).get("params")
+        if not params:
+            continue
+        for name, clamp in clamps.items():
+            if name in params:
+                params[name].update(clamp)
+    return out
+
+
 def bootstrap_schema(version: str = "bootstrap") -> dict:
+    table = load_clamp_table()
+    source = {"kind": "bootstrap"}
+    if table.get("stitch_types"):
+        source["engine_clamps_from"] = table.get("inkstitch_version")
     return {
         "inkstitch_version": version,
         "extracted_at": None,
         "namespace": "http://inkstitch.org/namespace",
-        "stitch_types": STITCH_TYPES,
+        "stitch_types": _with_engine_clamps(STITCH_TYPES, table),
         "extensions": {},  # populated only by full extractor
         "commands": VISUAL_COMMANDS,
         "machine_formats": [],  # populated by export.formats at runtime
-        "source": {"kind": "bootstrap"},
+        "source": source,
     }
