@@ -10,6 +10,7 @@ from cli_anything_inkstitch.commands._helpers import open_project
 from cli_anything_inkstitch.errors import UserError, ValidationError
 from cli_anything_inkstitch.output import emit
 from cli_anything_inkstitch.schema.cache import load_schema, schema_warning
+from cli_anything_inkstitch.schema.validate import range_warnings, validate_param
 from cli_anything_inkstitch.svg.attrs import INKSTITCH_PREFIX
 from cli_anything_inkstitch.svg.document import all_addressable_elements
 from cli_anything_inkstitch.svg.elements import classify, warnings_for_element
@@ -64,6 +65,32 @@ def static(ctx, project_path, strict, refresh_schema):
                         issues.append({"severity": "warning", "id": elem.get("id"),
                                         "type": "unknown_param",
                                         "message": f"unknown param {local} for stitch type {st_name}"})
+                        continue
+                    # SPEC §2.9: same checks `params set` applies. A value past
+                    # an engine clamp (or unparseable) is an error — the engine
+                    # silently stitches something else; outside the usual
+                    # range is a warning.
+                    raw = elem.attrib[k]
+                    da = st.get("defining_attribute") or {}
+                    if da.get("name") == local and raw in (da.get("value"), st_name):
+                        # the value that classified the element, e.g. the
+                        # legacy fill_method="auto_fill" the engine itself
+                        # renames to tatami_fill on load (lib/update.py
+                        # _update_to_four) — not a param value to judge
+                        continue
+                    try:
+                        validate_param(st, local, raw)
+                    except UserError as exc:
+                        issues.append({"severity": "error", "id": elem.get("id"),
+                                        "type": "invalid_param_value",
+                                        "param": local, "value": raw,
+                                        "message": str(exc)})
+                        continue
+                    for msg in range_warnings(st, local, raw):
+                        issues.append({"severity": "warning", "id": elem.get("id"),
+                                        "type": "unusual_param_value",
+                                        "param": local, "value": raw,
+                                        "message": msg})
     payload = {"issues": issues, "ok": not any(i["severity"] == "error" for i in issues)}
     if (w := schema_warning(schema, binary_version)):
         payload["schema_warning"] = w
@@ -110,7 +137,14 @@ def run(ctx, project_path, strict, show_errors, show_warnings, show_type_warning
             args=extra_args or None,
             capture_stdout=True,
         )
-        parsed = parse_validation_layer(stdout or b"")
+        # troubleshoot always returns the document (a clean one simply has no
+        # __validation_layer__); empty stdout means it never ran, not "no issues"
+        if not stdout:
+            from cli_anything_inkstitch.engine_output import EngineOutputError
+            raise EngineOutputError("troubleshoot", "returned no document, so nothing was checked")
+        parsed = parse_validation_layer(stdout)
+        from cli_anything_inkstitch.engine_output import attribute_issue_ids
+        attribute_issue_ids(binary, proj.svg_path, parsed["issues"])
         ok = len(parsed["errors"]) == 0
         emit(ctx, {
             "ok": ok,
@@ -191,10 +225,12 @@ def fix(ctx, project_path, auto, strict):
             })
             return
 
-        before = parse_validation_layer(
-            run_extension(binary, "troubleshoot", proj.svg_path,
-                          capture_stdout=True) or b""
-        )
+        before_stdout = run_extension(binary, "troubleshoot", proj.svg_path,
+                                      capture_stdout=True)
+        if not before_stdout:            # see `validate run`: empty = never ran
+            from cli_anything_inkstitch.engine_output import EngineOutputError
+            raise EngineOutputError("troubleshoot", "returned no document, so nothing was checked")
+        before = parse_validation_layer(before_stdout)
         before_issues = before["issues"]
 
         auto_issues = [i for i in before_issues if i["name"] in AUTO_FIX_NAMES]

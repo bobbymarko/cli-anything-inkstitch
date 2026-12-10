@@ -60,6 +60,20 @@ def require_id(tree, svg_id: str):
     return elem
 
 
+def require_ids(tree, ids) -> None:
+    """Refuse ids that aren't in the SVG before they reach the engine (AUDIT H1).
+
+    Ink/Stitch treats `--id=<missing>` as no selection and so works on the WHOLE
+    document (lib/extensions/base.py get_nodes: `if self.svg.selection: ...
+    else` every node): `export file --id typo` exported everything, and
+    `tools auto-satin --ids typo` re-routed every satin. One missing id among
+    good ones was dropped without a word. An empty list still means "all"."""
+    missing = [i for i in dict.fromkeys(ids or []) if find_by_id(tree, i) is None]
+    if missing:
+        noun = "element" if len(missing) == 1 else "elements"
+        raise UserError(f"no {noun} with id {', '.join(repr(m) for m in missing)} in SVG")
+
+
 def xpath_for_id(svg_id: str) -> str:
     return f"//*[@id='{svg_id}']"
 

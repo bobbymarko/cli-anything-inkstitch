@@ -27,6 +27,7 @@ from cli_anything_inkstitch.commands import tools as tools_mod
 from cli_anything_inkstitch.project import ProjectFile
 from cli_anything_inkstitch.svg.document import sha256_of
 from cli_anything_inkstitch.trace.satinize import simplify_satin_d
+from engine_fakes import stdout_only
 
 
 def _arc_pts(cx, cy, r, a0, a1, n):
@@ -44,6 +45,44 @@ def _dense_satin_d(n=200):
     b = _arc_pts(0, 0, 24, 0, math.pi / 2, n)
     rungs = " M20,0 L24,0 M0,20 L0,24"
     return _poly_d(a) + " " + _poly_d(b) + rungs
+
+
+# Ported from upstream bobbymarko/cli-anything-inkstitch PR #26 (97b4fb1), tests only (P1-1b):
+# its code fix isn't needed here — main keeps the rung via _rung_crossings_kept, which falls
+# back to the original d when a refit would change any rung/rail crossing count.
+#
+# A routed Lora "H" stem as auto_satin left it (mm): two rails that kink 0.1 mm near the foot, and the
+# rung auto_satin synthesized at the kink nodes, scaled 1.1 about its middle
+# (inkstitch lib/elements/satin_column.py _synthesize_rungs).
+KINKED_D = ("M26.083,24.980 26.178,24.477 26.198,19.380 M27.130,24.980 27.431,24.492 27.450,19.395 "
+            "M 26.1153 24.4762 L 27.4936 24.4927")
+
+
+def _subpaths(d):
+    """Each subpath flattened to points. #26 parsed M/L numbers directly; main refits rails as
+    beziers (svg/curvefit.py), so flatten through the gate's path reader instead."""
+    from cli_anything_inkstitch.artifact.design_model import split_subpaths
+    from cli_anything_inkstitch.artifact.gate import flatten_path
+    return [flatten_path(sub, 24) for sub in split_subpaths(d)]
+
+
+def _crossings(line, other) -> list[tuple[int, float]]:
+    """(segment index in `line`, parameter along it) of each point where polyline `other` crosses
+    polyline `line`. A touch at a shared vertex counts once. (From upstream #26, where it lived in
+    trace/satinize.py; kept test-side so the test checks crossings independently of the code.)"""
+    out = []
+    for i, (a, b) in enumerate(zip(line, line[1:])):
+        for c, d in zip(other, other[1:]):
+            den = (b[0] - a[0]) * (d[1] - c[1]) - (b[1] - a[1]) * (d[0] - c[0])
+            if abs(den) < 1e-15:
+                continue
+            t = ((c[0] - a[0]) * (d[1] - c[1]) - (c[1] - a[1]) * (d[0] - c[0])) / den
+            u = ((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])) / den
+            if -1e-9 <= t <= 1 + 1e-9 and -1e-9 <= u <= 1 + 1e-9:
+                if out and abs((out[-1][0] + out[-1][1]) - (i + t)) < 1e-9:
+                    continue
+                out.append((i, t))
+    return out
 
 
 class TestSimplifySatinD:
@@ -79,6 +118,18 @@ class TestSimplifySatinD:
         d = ("M0,0 C5,0 10,5 10,10 M2,0 C7,0 12,5 12,10 M0,0 L2,0")
         new_d, before, after = simplify_satin_d(d)
         assert new_d == d
+
+    def test_rung_at_a_small_kink_still_crosses_both_rails(self):
+        """auto_satin turns an old-style satin's node pairs into rungs scaled 1.1 at those nodes
+        (lib/elements/satin_column.py _synthesize_rungs). A Lora "H" stem kinks 0.1 mm near its foot:
+        a simplifier that drops that node straightens the rail past the rung's end, the engine keeps
+        no rung (_get_filtered_rungs) and its preview of the whole letter comes back empty."""
+        new_d, before, after = simplify_satin_d(KINKED_D)
+        rails, rungs = _subpaths(new_d)[:2], _subpaths(new_d)[2:]
+        assert rungs
+        for rung in rungs:
+            for rail in rails:
+                assert len(_crossings(rail, rung)) == 1, (rail, rung)
 
     def test_short_rails_untouched(self):
         d = "M0,0 L10,0 M0,2 L10,2 M0,0 L0,2"
@@ -127,8 +178,7 @@ class TestPipelineHook:
                     ) + untouched
         fake_out = SVG_TMPL.format(body=out_body).encode()
         monkeypatch.setattr(tools_mod, "require", lambda *a, **k: "/fake")
-        monkeypatch.setattr(tools_mod, "run_extension",
-                            lambda *a, **k: fake_out)
+        monkeypatch.setattr(tools_mod, "run_extension_full", stdout_only(lambda *a, **k: fake_out))
         result = CliRunner().invoke(
             root, ["--json", "tools", "auto-satin", "--project", proj_path,
                    "--ids", "s1"], catch_exceptions=False)
@@ -163,8 +213,7 @@ class TestNormalizeEngineSatins:
             f'd="{_dense_satin_d(20)}"/>')
         fake_out = SVG_TMPL.format(body=out_body).encode()
         monkeypatch.setattr(tools_mod, "require", lambda *a, **k: "/fake")
-        monkeypatch.setattr(tools_mod, "run_extension",
-                            lambda *a, **k: fake_out)
+        monkeypatch.setattr(tools_mod, "run_extension_full", stdout_only(lambda *a, **k: fake_out))
         result = CliRunner().invoke(
             root, ["--json", "tools", "auto-satin", "--project", proj_path,
                    "--ids", "s1"], catch_exceptions=False)
@@ -206,3 +255,23 @@ class TestStitchPlanEquivalence:
         assert totals["dense"] > 0
         ratio = totals["simple"] / totals["dense"]
         assert 0.95 < ratio < 1.05, totals
+
+    def test_simplified_kinked_satin_still_renders(self, tmp_path):
+        """The engine must still sew a satin whose rung sits on a small rail kink once its rails are
+        simplified (upstream it crashed in _get_center_line_stitches and rendered nothing, exit 0).
+        The coordinates are scaled into the px document so the kink stays under the 0.5 tolerance,
+        as in the mm one. (Ported from upstream #26.)"""
+        from cli_anything_inkstitch.artifact.design_model import stitch_sequence
+
+        k = 4.0
+        kinked = " ".join("M" + " ".join(f"{x * k:.4f},{y * k:.4f}" for x, y in sp)
+                          for sp in _subpaths(KINKED_D))
+        simplified, _nb, _na = simplify_satin_d(kinked)
+        totals = {}
+        for name, d in (("as_drawn", kinked), ("simple", simplified)):
+            body = (f'<path id="sat" inkstitch:satin_column="true" inkstitch:center_walk_underlay="true" '
+                    f'stroke="#000000" fill="none" d="{d}"/>')
+            proj_path, _svg = _project(tmp_path / name, body)
+            totals[name] = stitch_sequence(proj_path)["total_stitches"]
+        assert totals["as_drawn"] > 0
+        assert totals["simple"] > 0.9 * totals["as_drawn"], totals

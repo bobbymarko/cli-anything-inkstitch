@@ -1,0 +1,104 @@
+{
+ "designs": {
+  "cap_logo": {
+   "tatami fill": {
+    "stitches": 3310,
+    "area_mm2": 1557.8,
+    "average_per_mm2": 2.12,
+    "peak_per_mm2_0.5mm_cell": 28.0
+   },
+   "satin": {
+    "stitches": 1564,
+    "area_mm2": 600.8,
+    "average_per_mm2": 2.6,
+    "peak_per_mm2_0.5mm_cell": 28.0
+   },
+   "whole design": {
+    "stitches": 4874,
+    "area_mm2": 1962.1,
+    "average_per_mm2": 2.48,
+    "peak_per_mm2_0.5mm_cell": 28.0
+   }
+  },
+  "round_patch": {
+   "tatami fill": {
+    "stitches": 7443,
+    "area_mm2": 3728.6,
+    "average_per_mm2": 2.0,
+    "peak_per_mm2_0.5mm_cell": 24.0
+   },
+   "satin": {
+    "stitches": 1661,
+    "area_mm2": 891.9,
+    "average_per_mm2": 1.86,
+    "peak_per_mm2_0.5mm_cell": 28.0
+   },
+   "whole design": {
+    "stitches": 9104,
+    "area_mm2": 4416.1,
+    "average_per_mm2": 2.06,
+    "peak_per_mm2_0.5mm_cell": 28.0
+   }
+  },
+  "small_lettering": {
+   "lettering (satin + its run underpaths)": {
+    "stitches": 1529,
+    "area_mm2": 201.7,
+    "average_per_mm2": 7.58,
+    "peak_per_mm2_0.5mm_cell": 24.0
+   },
+   "whole design": {
+    "stitches": 1529,
+    "area_mm2": 201.7,
+    "average_per_mm2": 7.58,
+    "peak_per_mm2_0.5mm_cell": 24.0
+   }
+  },
+  "tight_curves": {
+   "satin": {
+    "stitches": 901,
+    "area_mm2": 394.8,
+    "average_per_mm2": 2.28,
+    "peak_per_mm2_0.5mm_cell": 16.0
+   },
+   "tatami fill": {
+    "stitches": 728,
+    "area_mm2": 215.1,
+    "average_per_mm2": 3.38,
+    "peak_per_mm2_0.5mm_cell": 24.0
+   },
+   "whole design": {
+    "stitches": 1668,
+    "area_mm2": 609.9,
+    "average_per_mm2": 2.74,
+    "peak_per_mm2_0.5mm_cell": 28.0
+   }
+  },
+  "wide_shape": {
+   "wide_satin": {
+    "stitches": 350,
+    "area_mm2": 573.5,
+    "average_per_mm2": 0.61,
+    "peak_per_mm2_0.5mm_cell": 12.0
+   },
+   "wide_split": {
+    "stitches": 776,
+    "area_mm2": 573.5,
+    "average_per_mm2": 1.35,
+    "peak_per_mm2_0.5mm_cell": 32.0
+   },
+   "wide_fill": {
+    "stitches": 1473,
+    "area_mm2": 573.5,
+    "average_per_mm2": 2.57,
+    "peak_per_mm2_0.5mm_cell": 32.0
+   },
+   "whole design": {
+    "stitches": 2627,
+    "area_mm2": 1720.6,
+    "average_per_mm2": 1.53,
+    "peak_per_mm2_0.5mm_cell": 32.0
+   }
+  }
+ }
+}

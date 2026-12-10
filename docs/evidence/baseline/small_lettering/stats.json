@@ -1,20 +1,20 @@
 {
   "plan": {
-    "stitches": 1529,
+    "stitches": 1527,
     "jumps": 18,
     "trims": 16,
     "color_changes": 0,
-    "longest_stitch_mm": 3.43,
-    "width_mm": 56.3,
+    "longest_stitch_mm": 3.0,
+    "width_mm": 56.1,
     "height_mm": 18.4
   },
   "dst": {
-    "stitches": 1529,
+    "stitches": 1527,
     "jumps": 22,
     "trims": 17,
     "color_changes": 0,
-    "longest_stitch_mm": 3.44,
-    "width_mm": 56.2,
+    "longest_stitch_mm": 3.01,
+    "width_mm": 56.0,
     "height_mm": 18.4
   }
 }

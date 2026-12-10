@@ -290,8 +290,84 @@ def plan_text(font_path: str | Path, text: str, height_mm: float, *,
             out.append(PlannedLetter(sh.char, [], [[tuple(map(float, p)) for p in c] for c in sh.outline],
                                      False, {}, f"no column plan ({type(exc).__name__}: {str(exc)[:80]})"))
             continue
-        out.append(_from_letter(lt, bool(check["ok"]), check))
+        out.append(flag_stacked(_from_letter(lt, bool(check["ok"]), check)))
     return out
+
+
+# A letter fails its plan when one satin column lies mostly on top of another
+# (P1-10). The planner's flat_check counts only consecutive crossed rungs and a
+# per-join overlap allowance (48 mm2 for DejaVu Sans Bold "B" at 6 mm, which
+# overlapped 2.4), so a column laid over its neighbour passed: the engine sews
+# both layers, crossing at an angle (the twisted "B" waist, a "Q" tail run along
+# its ring). Starting points, tunable -- measured on 1,116 glyph plans (A-Z a-z
+# 0-9 at 6 and 4 mm, 10 fonts; docs/evidence/P1-10/README.md):
+# * share: the glyphs at 0.40 and above that were inspected by eye were stacked
+#   columns; an "f" hook into its bar (an ordinary junction) scores 0.27.
+#   0.35 sits between. NimbusSans-Bold "B" (0.31, a real defect) is missed.
+# * overlap: serif fonts tuck a small serif column under its stem (0.1-0.4
+#   mm2, the usual hand-digitized junction); the defects overlapped 0.5-7 mm2.
+#   0.5 mm2 is about one junction square of a 0.7 mm column.
+STACKED_SHARE_MAX = 0.35
+STACKED_MIN_OVERLAP_MM2 = 0.5
+STACKED_MIN_PIECE_MM2 = 0.05   # a leftover smaller than this is not "the column continues past"
+
+
+def column_shape(c: PlannedColumn):
+    """The area a column covers: the union of its rung-to-rung quads (mm)."""
+    from shapely.geometry import Polygon
+    from shapely.ops import unary_union
+
+    pairs = list(zip(c.left, c.right))
+    quads = []
+    for (a0, b0), (a1, b1) in zip(pairs, pairs[1:]):
+        q = Polygon([a0, a1, b1, b0])
+        if not q.is_valid:
+            q = q.buffer(0)
+        if not q.is_empty:
+            quads.append(q)
+    return unary_union(quads) if quads else Polygon()
+
+
+def stacked_columns(planned: PlannedLetter) -> dict | None:
+    """The worst column of a letter that lies on top of another one, or None.
+
+    For each pair, the smaller column's share that the larger covers. A column
+    that passes through another and comes out on both sides is a crossing (a
+    "t" bar over its stem), which is sewn on purpose, so it is skipped: the
+    smaller column minus the larger leaves two or more pieces. Returns
+    {column, under, share, overlap_mm2} for the highest share among pairs
+    overlapping at least STACKED_MIN_OVERLAP_MM2."""
+    shapes = [column_shape(c) for c in planned.columns]
+    worst = None
+    for i, si in enumerate(shapes):
+        for j, sj in enumerate(shapes):
+            if i == j or si.area <= 0 or (si.area, i) > (sj.area, j):
+                continue                    # i is the smaller of the pair
+            a = si.intersection(sj).area
+            if a < STACKED_MIN_OVERLAP_MM2:
+                continue
+            rest = si.difference(sj)
+            if sum(1 for g in getattr(rest, "geoms", [rest]) if g.area > STACKED_MIN_PIECE_MM2) >= 2:
+                continue
+            share = a / si.area
+            if worst is None or share > worst["share"]:
+                worst = {"column": i, "under": j, "share": round(share, 3), "overlap_mm2": round(a, 2)}
+    return worst
+
+
+def flag_stacked(planned: PlannedLetter, max_share: float = STACKED_SHARE_MAX) -> PlannedLetter:
+    """Fail a letter's plan when a column is stacked on another (see STACKED_SHARE_MAX)."""
+    if len(planned.columns) < 2:
+        return planned
+    worst = stacked_columns(planned)
+    if worst is None:
+        return planned
+    planned.check["stacked_share"] = worst["share"]
+    if worst["share"] > max_share and planned.ok:
+        planned.ok = False
+        planned.error = (f"column {worst['column']} lies {worst['share']:.0%} on top of column "
+                         f"{worst['under']} ({worst['overlap_mm2']} mm2): sewn, the two cross")
+    return planned
 
 
 def _plan_merged(letters, ac) -> list[PlannedLetter]:
@@ -315,7 +391,7 @@ def _plan_merged(letters, ac) -> list[PlannedLetter]:
             out.append(PlannedLetter(chars, [], [[tuple(p) for p in c] for c in contours],
                                      False, {}, sc.error))
             continue
-        out.append(_from_letter(sc.letter, sc.ok, sc.check, chars))
+        out.append(flag_stacked(_from_letter(sc.letter, sc.ok, sc.check, chars)))
     return out
 
 

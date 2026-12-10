@@ -1,0 +1,212 @@
+{
+ "cap_logo": {
+  "csv": {
+   "stitch": 4874,
+   "jump": 6,
+   "trim": 3,
+   "color_change": 2,
+   "stop": 0,
+   "threads": 3,
+   "plan_trims_found": 3,
+   "plan_color_changes_found": 2
+  },
+  "dst": {
+   "stitch": 4874,
+   "jump": 7,
+   "trim": 3,
+   "color_change": 2,
+   "stop": 0,
+   "threads": 0,
+   "plan_trims_found": 3,
+   "plan_color_changes_found": 2
+  },
+  "pes": {
+   "stitch": 4874,
+   "jump": 7,
+   "trim": 5,
+   "color_change": 2,
+   "stop": 0,
+   "threads": 3,
+   "plan_trims_found": 3,
+   "plan_color_changes_found": 2
+  },
+  "jef": {
+   "stitch": 4874,
+   "jump": 7,
+   "trim": 3,
+   "color_change": 2,
+   "stop": 0,
+   "threads": 3,
+   "plan_trims_found": 3,
+   "plan_color_changes_found": 2
+  }
+ },
+ "round_patch": {
+  "csv": {
+   "stitch": 9104,
+   "jump": 2,
+   "trim": 0,
+   "color_change": 1,
+   "stop": 0,
+   "threads": 2,
+   "plan_trims_found": 0,
+   "plan_color_changes_found": 1
+  },
+  "dst": {
+   "stitch": 9104,
+   "jump": 4,
+   "trim": 0,
+   "color_change": 1,
+   "stop": 0,
+   "threads": 0,
+   "plan_trims_found": 0,
+   "plan_color_changes_found": 1
+  },
+  "pes": {
+   "stitch": 9104,
+   "jump": 3,
+   "trim": 1,
+   "color_change": 1,
+   "stop": 0,
+   "threads": 2,
+   "plan_trims_found": 0,
+   "plan_color_changes_found": 1
+  },
+  "jef": {
+   "stitch": 9104,
+   "jump": 4,
+   "trim": 0,
+   "color_change": 1,
+   "stop": 0,
+   "threads": 2,
+   "plan_trims_found": 0,
+   "plan_color_changes_found": 1
+  }
+ },
+ "small_lettering": {
+  "csv": {
+   "stitch": 1529,
+   "jump": 18,
+   "trim": 16,
+   "color_change": 0,
+   "stop": 0,
+   "threads": 1,
+   "plan_trims_found": 16,
+   "plan_color_changes_found": 0
+  },
+  "dst": {
+   "stitch": 1529,
+   "jump": 22,
+   "trim": 17,
+   "color_change": 0,
+   "stop": 0,
+   "threads": 0,
+   "plan_trims_found": 16,
+   "plan_color_changes_found": 0
+  },
+  "pes": {
+   "stitch": 1529,
+   "jump": 19,
+   "trim": 17,
+   "color_change": 0,
+   "stop": 0,
+   "threads": 1,
+   "plan_trims_found": 16,
+   "plan_color_changes_found": 0
+  },
+  "jef": {
+   "stitch": 1529,
+   "jump": 22,
+   "trim": 17,
+   "color_change": 0,
+   "stop": 0,
+   "threads": 1,
+   "plan_trims_found": 16,
+   "plan_color_changes_found": 0
+  }
+ },
+ "tight_curves": {
+  "csv": {
+   "stitch": 1668,
+   "jump": 2,
+   "trim": 0,
+   "color_change": 1,
+   "stop": 0,
+   "threads": 2,
+   "plan_trims_found": 0,
+   "plan_color_changes_found": 1
+  },
+  "dst": {
+   "stitch": 1668,
+   "jump": 4,
+   "trim": 0,
+   "color_change": 1,
+   "stop": 0,
+   "threads": 0,
+   "plan_trims_found": 0,
+   "plan_color_changes_found": 1
+  },
+  "pes": {
+   "stitch": 1668,
+   "jump": 3,
+   "trim": 1,
+   "color_change": 1,
+   "stop": 0,
+   "threads": 2,
+   "plan_trims_found": 0,
+   "plan_color_changes_found": 1
+  },
+  "jef": {
+   "stitch": 1668,
+   "jump": 4,
+   "trim": 0,
+   "color_change": 1,
+   "stop": 0,
+   "threads": 2,
+   "plan_trims_found": 0,
+   "plan_color_changes_found": 1
+  }
+ },
+ "wide_shape": {
+  "csv": {
+   "stitch": 2627,
+   "jump": 3,
+   "trim": 0,
+   "color_change": 2,
+   "stop": 0,
+   "threads": 3,
+   "plan_trims_found": 0,
+   "plan_color_changes_found": 2
+  },
+  "dst": {
+   "stitch": 2627,
+   "jump": 298,
+   "trim": 0,
+   "color_change": 2,
+   "stop": 0,
+   "threads": 0,
+   "plan_trims_found": 0,
+   "plan_color_changes_found": 2
+  },
+  "pes": {
+   "stitch": 2627,
+   "jump": 4,
+   "trim": 2,
+   "color_change": 2,
+   "stop": 0,
+   "threads": 3,
+   "plan_trims_found": 0,
+   "plan_color_changes_found": 2
+  },
+  "jef": {
+   "stitch": 2627,
+   "jump": 288,
+   "trim": 0,
+   "color_change": 2,
+   "stop": 0,
+   "threads": 3,
+   "plan_trims_found": 0,
+   "plan_color_changes_found": 2
+  }
+ }
+}

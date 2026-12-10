@@ -205,3 +205,65 @@ class TestMultiValueDifferential:
         assert asym != base
         set_param(p, "pull_compensation_mm", "3 1")
         assert plan_hash(p) not in (base, asym)   # sides are independent
+
+
+def _fill_extent(tmp_path, attrs: dict, angle=0, method="auto_fill"):
+    """(width, height, stitches) of the stitched area of a 30 x 30 mm fill (1 unit = 1 mm),
+    underlay off so the extent is the top rows' ends."""
+    extra = " ".join(f'inkstitch:{k}="{v}"' for k, v in attrs.items())
+    body = (f'<path id="e" d="M5,5 L35,5 L35,35 L5,35 Z" fill="#ff0000" '
+            f'inkstitch:fill_method="{method}" inkstitch:angle="{angle}" '
+            f'inkstitch:fill_underlay="False" {extra}/>')
+    p = make_project(tmp_path, body)
+    blocks = extract_stitch_blocks(stitch_plan_svg(p))["blocks"]
+    pts = [q for b in blocks for path in b["paths"] for q in path]
+    xs, ys = [q[0] for q in pts], [q[1] for q in pts]
+    return max(xs) - min(xs), max(ys) - min(ys), len(pts), min(xs), max(xs)
+
+
+class TestFillPullCompensation:
+    """P1-3: tatami fill pull compensation (lib/elements/fill_stitch.py pull_compensation_px /
+    pull_compensation_percent -> lib/stitches/tatami_fill.py adjust_shape_for_pull_compensation)
+    lengthens each ROW at both ends; expand_mm grows the whole shape. Measured on a 30 mm square;
+    the default's 30.0 x 30.0 mm is the known answer that checks the measurement itself.
+
+    Any non-zero pull comp also rebuilds the shape from its rows buffered by row_spacing/2 + 0.01
+    (0.135 mm at the default 0.25 mm), so each row end moves out by about that much on top of the
+    value; the bounds below allow for it."""
+
+    def test_control_is_the_drawn_square(self, tmp_path):
+        w, h, *_ = _fill_extent(tmp_path, {})
+        assert abs(w - 30) < 0.05 and abs(h - 30) < 0.05
+
+    @pytest.mark.parametrize("angle,grows", [(0, "w"), (90, "h")])
+    def test_rows_lengthen_along_the_stitch_direction_only(self, tmp_path, angle, grows):
+        w, h, *_ = _fill_extent(tmp_path, {"pull_compensation_mm": "0.5"}, angle=angle)
+        along, across = (w, h) if grows == "w" else (h, w)
+        assert 31.0 < along < 31.4          # 30 + 2 x (0.5 + ~0.135)
+        assert across < 30.05               # rows don't spread sideways
+
+    def test_two_values_are_one_per_side(self, tmp_path):
+        _w, _h, _n, x0, x1 = _fill_extent(tmp_path, {"pull_compensation_mm": "1 0"})
+        assert 5 - x0 > 1.0 and x1 - 35 < 0.2
+
+    def test_negative_is_clamped_to_zero(self, tmp_path):
+        # np.maximum(..., 0): a negative value can't shrink a fill -- that's expand_mm's job
+        (tmp_path / "a").mkdir()
+        (tmp_path / "b").mkdir()
+        assert _fill_extent(tmp_path / "a", {"pull_compensation_mm": "-0.5"}) == \
+            _fill_extent(tmp_path / "b", {})
+
+    def test_percent_scales_with_row_length(self, tmp_path):
+        w, *_ = _fill_extent(tmp_path, {"pull_compensation_percent": "10"})
+        assert 36.0 < w < 36.5              # 30 + 2 x (10 % of 30 + ~0.135)
+
+    def test_expand_moves_every_side(self, tmp_path):
+        w, h, *_ = _fill_extent(tmp_path, {"expand_mm": "-0.5"})
+        assert abs(w - 29) < 0.05 and abs(h - 29) < 0.05
+
+    def test_contour_fill_ignores_it(self, tmp_path):
+        # select_items limits it to tatami_fill; params set refuses it there, so plant it raw
+        (tmp_path / "a").mkdir()
+        (tmp_path / "b").mkdir()
+        assert _fill_extent(tmp_path / "a", {"pull_compensation_mm": "0.5"}, method="contour_fill") == \
+            _fill_extent(tmp_path / "b", {}, method="contour_fill")

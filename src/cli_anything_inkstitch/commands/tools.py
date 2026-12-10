@@ -7,8 +7,9 @@ from collections import Counter
 import click
 from lxml import etree
 
-from cli_anything_inkstitch.binary import require, run_extension
-from cli_anything_inkstitch.commands._helpers import open_project
+from cli_anything_inkstitch.binary import require, run_extension_full
+from cli_anything_inkstitch.engine_output import engine_message
+from cli_anything_inkstitch.commands._helpers import open_project, require_ids
 from cli_anything_inkstitch.errors import UserError
 from cli_anything_inkstitch.history import document_replace, make_entry, push
 from cli_anything_inkstitch.output import emit
@@ -391,6 +392,7 @@ def run_tool_core(ctx, project_path, extension_name, ids, args, *,
         unit_scale_warning,
     )
     with open_project(ctx, project_path, mutate=False) as (proj, _tree):
+        require_ids(_tree, ids)          # a missing id = no selection = whole document
         binary = require(ctx.obj.get("binary_override"), proj.session)
         # snapshot for history BEFORE any pre-processing mutates the tree,
         # so undo restores the document exactly as it was
@@ -413,8 +415,14 @@ def run_tool_core(ctx, project_path, extension_name, ids, args, *,
                 # pre-processing changed the document — the binary reads from
                 # disk, so flush before invoking it
                 save_svg(_tree, proj.svg_path)
-        stdout = run_extension(binary, extension_name, proj.svg_path,
-                                args=args, ids=ids, capture_stdout=True)
+        # stderr is where the engine says why it did nothing: it calls
+        # inkex.errormsg and exits 0 with no output (inkstitch.py; e.g.
+        # lib/extensions/auto_satin.py "Please select at least one satin
+        # column."). Pass it on instead of guessing (P1-17).
+        stdout, stderr = run_extension_full(binary, extension_name, proj.svg_path,
+                                            args=args, ids=ids, capture_stdout=True)
+        says = engine_message(stderr)
+        heard = {"engine_message": says} if says else {}
         if not stdout:
             if extra_payload:
                 # pre-processing already changed the doc; record + keep it
@@ -427,8 +435,9 @@ def run_tool_core(ctx, project_path, extension_name, ids, args, *,
                 proj.save()
             # Empty stdout = nothing applicable; not an error.
             return {"tool": extension_name, "ids": ids, "changed": bool(extra_payload),
-                    "note": "no changes — selection may not match tool requirements",
-                    **extra_payload}
+                    "note": (f"no changes — Ink/Stitch says: {says}" if says else
+                             "no changes — selection may not match tool requirements"),
+                    **extra_payload, **heard}
         new_tree = etree.ElementTree(etree.fromstring(stdout))
         ensure_inkstitch_namespace(new_tree)
         # engine tools may leave their px-space correction transform as an
@@ -503,7 +512,7 @@ def run_tool_core(ctx, project_path, extension_name, ids, args, *,
         proj.svg_sha256 = save_svg(new_tree, proj.svg_path)
         proj.save()
         payload = {"tool": extension_name, "ids": ids, "changed": True,
-                   "bytes": len(stdout), **extra_payload}
+                   "bytes": len(stdout), **extra_payload, **heard}
         if baked:
             payload["baked_transforms"] = baked
         if unit_warning:
@@ -865,26 +874,26 @@ def digitize_lineart(ctx, project_path, image_path, width_mm, height_mm,
         apply_edits(project_path, [
             {"op": "convert_element", "id": f"elem_{i}", "to": "run"}])
 
-    # 5: align art onto the raster's pixel grid so kd maps geometry ↔ ink
-    # (the engine writes px-space absolute coordinates; position must be
-    # measured, never assumed)
+    # 5: align art onto the raster's pixel grid so kd maps geometry <-> ink.
+    # The engine writes px-space absolute coordinates, so position is
+    # measured, never assumed: register the centerlines onto the ink's medial
+    # axis (lineart.stroke_offset). Matching the strokes' bbox to the ink's
+    # bbox (the old step) put them half a line width off and, at higher
+    # scan resolutions, deleted real outlines as spurs (P1-35).
     def strokes():
         return [(o["id"], flatten_path(o["d"]))
                 for o in read_design(project_path)["objects"]
                 if len(flatten_path(o["d"])) >= 2]
 
-    pts_all = [p for _sid, pts in strokes() for p in pts]
-    if not pts_all:
+    found = strokes()
+    if not found:
         raise UserError("centerline extraction produced no strokes")
-    dx = 0.0 - min(p[0] for p in pts_all)
-    dy = 0.0 - min(p[1] for p in pts_all)
-    ink = lineart.ink_bbox(img)
-    dx += ink[0] * kd
-    dy += ink[1] * kd
-    if abs(dx) > 0.01 or abs(dy) > 0.01:
+    ox, oy = lineart.stroke_offset(
+        img, [[(x / kd, y / kd) for x, y in pts] for _sid, pts in found])
+    if ox or oy:
         apply_edits(project_path, [
             {"op": "set_path", "id": o["id"],
-             "d": transform_d(o["d"], (1, 0, 0, 1, dx, dy))}
+             "d": transform_d(o["d"], (1, 0, 0, 1, ox * kd, oy * kd))}
             for o in read_design(project_path)["objects"]])
 
     # 6: stroke→ink verification; overlay rendered BEFORE any deletion
@@ -911,11 +920,19 @@ def digitize_lineart(ctx, project_path, image_path, width_mm, height_mm,
             {"op": "add_element", "d": d, "kind": "run", "color": "#1a1a1a"}])
         added_ids.append(r["results"][0]["id"])
 
+    # 7b: what is still not stitched, judged per ink pixel (P1-24): a mark
+    # merged into a covered shape escapes the per-component pass above
+    from cli_anything_inkstitch.svg.geometry import PIXELS_PER_MM
+    uncovered, _reg = lineart.uncovered_ink(
+        img, [to_src(pts) for _sid, pts in kept], px_per_mm=PIXELS_PER_MM / kd,
+        registered_polys_src=added_src)
+
     lineart.overlay_png(img,
                         kept_src=[to_src(pts) for _sid, pts in kept],
                         suspects_src=[to_src(pts) for _sid, pts in suspects],
                         added_src=added_src,
-                        out_path=overlay_path)
+                        out_path=overlay_path,
+                        uncovered_src=uncovered)
     for sid, _pts in suspects:
         apply_edits(project_path, [{"op": "delete_element", "id": sid}])
 
@@ -927,7 +944,18 @@ def digitize_lineart(ctx, project_path, image_path, width_mm, height_mm,
         "strokes": len(kept) + len(added_ids),
         "spurs_removed": [sid for sid, _ in suspects],
         "recovered_marks": added_ids,
+        # source px -> mm: kd maps source px to document px (px-unit document)
+        "uncovered_ink": [
+            {"bbox_mm": [round(v * kd / PIXELS_PER_MM, 2) for v in (
+                min(x for x, _ in c), min(y for _, y in c),
+                max(x for x, _ in c) + 1, max(y for _, y in c) + 1)],
+             "area_mm2": round(len(c) * (kd / PIXELS_PER_MM) ** 2, 2)}
+            for c in uncovered],
     }
+    # report, don't block: gate_ok judges stitchability of what was made,
+    # coverage_ok whether everything drawn was made (P1-24: a 6 mm "Ruky"
+    # lost three letters with gate_ok true and nothing else saying so)
+    payload["coverage_ok"] = not uncovered
 
     # 8: route + style
     if route:
@@ -951,6 +979,12 @@ def digitize_lineart(ctx, project_path, image_path, width_mm, height_mm,
     gate = run_gate(project_path)
     payload["gate_ok"] = gate.get("ok")
     payload["gate_issues"] = len(gate.get("issues", []))
+    if uncovered and not (ctx.obj or {}).get("json"):
+        total = sum(u["area_mm2"] for u in payload["uncovered_ink"])
+        click.echo(
+            f"warning: {len(uncovered)} patch(es) of drawn ink "
+            f"({total:.1f} mm2) have no stitches — magenta in "
+            f"{overlay_path}; see uncovered_ink", err=True)
     emit(ctx, payload)
 
 
@@ -2211,7 +2245,7 @@ def text_to_satin(ctx, project_path, font_path, text, height_mm, wght,
                 "routed": bool(to_route and to_route[-1] == ids_here) if not as_fill else False,
                 **({"error": lt.error} if lt.error else {}),
                 **{k: chk[k] for k in ("sewable_bare_pct", "sewable_bare_mm2", "outside_pct", "outside_mm2",
-                                       "overlap_mm2", "crossed_pairs")
+                                       "overlap_mm2", "crossed_pairs", "stacked_share")
                    if k in chk},
             })
         push(proj.history, make_entry(
@@ -2219,6 +2253,14 @@ def text_to_satin(ctx, project_path, font_path, text, height_mm, wght,
             patch=document_replace(
                 before_xml, etree.tostring(root).decode("utf-8"))))
         failed = [r["letter"] for r in report if not r["plan_ok"]]
+        if failed and not (ctx.obj and ctx.obj.get("json")):
+            # the payload says it too; a human without --json hears it here
+            why = "; ".join(f"{r['letter']!r} sewn as {r['stitch']}"
+                            + (f" ({r['error']})" if r.get("error") else "")
+                            for r in report if not r["plan_ok"])
+            click.echo(f"warning: {len(failed)} letter(s) could not be planned as clean satin: {why}. "
+                       f"For small lettering, an Ink/Stitch font (`font compose`) sews cleaner.",
+                       err=True)
         payload = {"group": top.get("id"), "font": str(font),
                    "letters": report, "failed_plans": failed,
                    "fallback": fallback if failed else None}

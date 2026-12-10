@@ -91,12 +91,13 @@ def test_set_then_undo_redo(runner, fixture_svg, project_path):
 
 def test_validate_param_range(runner, fixture_svg, project_path):
     invoke(runner, "document", "open", "--project", project_path, "--svg", fixture_svg)
-    # row_spacing_mm has max 5.0; try 99
-    result = invoke(runner, "params", "set", "--project", project_path,
-                    "--id", "logo_text", "--stitch-type", "auto_fill",
-                    "--row-spacing-mm", "99")
-    assert result.exit_code == 1
-    assert "above max" in result.stderr or "row_spacing_mm" in result.stderr
+    # row_spacing_mm's usual range tops out at 5.0, but that is a hand-picked
+    # starting range, not an engine limit (P1-6b): 99 is written, with a
+    # warning. Values past an engine clamp are refused — tests/test_param_ranges.py
+    payload = jrun(runner, "params", "set", "--project", project_path,
+                   "--id", "logo_text", "--stitch-type", "auto_fill",
+                   "--row-spacing-mm", "99")
+    assert payload["range_warnings"][0]["param"] == "row_spacing_mm"
 
 
 def test_unknown_param(runner, fixture_svg, project_path):

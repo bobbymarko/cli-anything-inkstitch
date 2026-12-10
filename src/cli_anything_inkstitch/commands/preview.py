@@ -6,10 +6,10 @@ import re
 from pathlib import Path
 
 import click
-from lxml import etree as _etree
 
-from cli_anything_inkstitch.binary import require, run_extension
-from cli_anything_inkstitch.commands._helpers import open_project
+from cli_anything_inkstitch.binary import require, run_extension_full
+from cli_anything_inkstitch.engine_output import check_plan_svg
+from cli_anything_inkstitch.commands._helpers import open_project, require_ids
 from cli_anything_inkstitch.errors import UserError
 from cli_anything_inkstitch.output import emit
 from cli_anything_inkstitch.project import require_absolute
@@ -91,6 +91,7 @@ def preview():
 def generate(ctx, project_path, out, ids, render_mode, needle_points, visual_commands, render_jumps, insensitive, raster, dpi):
     out = require_absolute(out, "out")
     with open_project(ctx, project_path) as (proj, _tree):
+        require_ids(_tree, ids)
         binary = require(ctx.obj.get("binary_override"), proj.session)
         args = {
             "render-mode": render_mode,
@@ -99,11 +100,13 @@ def generate(ctx, project_path, out, ids, render_mode, needle_points, visual_com
             "render-jumps": str(render_jumps).lower(),
             "insensitive": str(insensitive).lower(),
         }
-        stdout = run_extension(binary, "stitch_plan_preview", proj.svg_path,
-                                args=args, ids=list(ids), capture_stdout=True)
+        stdout, stderr = run_extension_full(binary, "stitch_plan_preview", proj.svg_path,
+                                            args=args, ids=list(ids), capture_stdout=True)
+        # an empty design echoes the input SVG with no plan in it (exit 0)
+        check_plan_svg(stdout, stderr)
         Path(out).parent.mkdir(parents=True, exist_ok=True)
-        Path(out).write_bytes(stdout or b"")
-        result = {"preview": out, "bytes": len(stdout or b"")}
+        Path(out).write_bytes(stdout)
+        result = {"preview": out, "bytes": len(stdout)}
         if raster:
             from cli_anything_inkstitch.inkscape import rasterize
             png_path = str(Path(out).with_suffix(".png"))
@@ -300,11 +303,12 @@ def stitch_sim(ctx, dst_path, out, img_width, img_height,
 def stats(ctx, project_path, ids, spm):
     """Run stitch_plan_preview and parse counts out of the generated SVG."""
     with open_project(ctx, project_path) as (proj, _tree):
+        require_ids(_tree, ids)
         binary = require(ctx.obj.get("binary_override"), proj.session)
-        stdout = run_extension(binary, "stitch_plan_preview", proj.svg_path,
-                                args={"render-mode": "simple"},
-                                ids=list(ids), capture_stdout=True)
-        if not stdout:
-            raise UserError("preview produced no output")
-        root = _etree.fromstring(stdout)
+        stdout, stderr = run_extension_full(binary, "stitch_plan_preview", proj.svg_path,
+                                            args={"render-mode": "simple"},
+                                            ids=list(ids), capture_stdout=True)
+        # no plan layer = the engine stitched nothing (it exits 0); don't
+        # report that as a 0-stitch design
+        root = check_plan_svg(stdout, stderr)
         emit(ctx, _parse_stitch_stats(root, spm))

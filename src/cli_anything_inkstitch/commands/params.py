@@ -18,7 +18,8 @@ from cli_anything_inkstitch.errors import UserError
 from cli_anything_inkstitch.history import attr_diff, multi_patch
 from cli_anything_inkstitch.output import emit
 from cli_anything_inkstitch.schema.cache import load_schema, schema_warning
-from cli_anything_inkstitch.schema.validate import validate_geometry, validate_param
+from cli_anything_inkstitch.schema.validate import (range_warnings, validate_geometry,
+                                                    validate_param)
 from cli_anything_inkstitch.svg.attrs import (
     INKSTITCH_PREFIX,
     del_inkstitch,
@@ -176,6 +177,7 @@ def set_cmd(ctx, project_path, svg_id, ids_csv, stitch_type, force, refresh_sche
         applied = []
         errors = []
         changed_union: dict[str, str] = {}
+        unusual: list[dict] = []
         for one_id in ids:
             try:
                 elem = require_id(tree, one_id)
@@ -195,6 +197,11 @@ def set_cmd(ctx, project_path, svg_id, ids_csv, stitch_type, force, refresh_sche
             proj.elements[one_id]["set_params"] = set_params_on(elem)
             changed = {k.replace(INKSTITCH_PREFIX, ""): v for k, v in after.items()}
             changed_union.update(changed)
+            st_now = schema["stitch_types"].get(classify(elem)) or {}
+            for pname, pval in changed.items():
+                for msg in range_warnings(st_now, pname, pval):
+                    unusual.append({"id": one_id, "param": pname, "value": pval,
+                                    "message": msg})
             applied.append({"id": one_id, "stitch_type": classify(elem),
                             "changed": changed})
 
@@ -219,6 +226,10 @@ def set_cmd(ctx, project_path, svg_id, ids_csv, stitch_type, force, refresh_sche
             payload["schema_warning"] = w
         if (cw := _capability_warning(changed_union)):
             payload["capability_warning"] = cw
+        if unusual:
+            # legal-but-unusual: written, but flagged (schema/validate.py
+            # range_warnings). Values the engine would clamp never get here.
+            payload["range_warnings"] = unusual
         emit(ctx, payload)
 
 

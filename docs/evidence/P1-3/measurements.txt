@@ -1,0 +1,9 @@
+{}                                     angle=  0  x   5.00.. 35.00 (w 30.00)  y   5.00.. 35.00 (h 30.00)  pts 1477
+{"pull_compensation_mm": "0.5"}        angle=  0  x   4.37.. 35.63 (w 31.26)  y   5.12.. 35.00 (h 29.88)  pts 1527
+{"pull_compensation_mm": "0.5"}        angle= 90  x   5.12.. 35.00 (w 29.88)  y   4.37.. 35.63 (h 31.26)  pts 1526
+{"pull_compensation_mm": "1 0"}        angle=  0  x   3.87.. 35.13 (w 31.26)  y   5.12.. 35.00 (h 29.88)  pts 1509
+{"pull_compensation_mm": "-0.5"}       angle=  0  x   5.00.. 35.00 (w 30.00)  y   5.00.. 35.00 (h 30.00)  pts 1477
+{"pull_compensation_percent": "10"}    angle=  0  x   1.87.. 38.13 (w 36.26)  y   5.12.. 35.00 (h 29.88)  pts 1722
+{"expand_mm": "-0.5"}                  angle=  0  x   5.50.. 34.50 (w 29.00)  y   5.50.. 34.50 (h 29.00)  pts 1370
+{"expand_mm": "0.5"}                   angle=  0  x   4.50.. 35.50 (w 31.00)  y   4.50.. 35.50 (h 31.00)  pts 1557
+contour_fill pull 0.5 vs 0 identical extents+count: True

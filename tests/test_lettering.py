@@ -210,3 +210,31 @@ class TestShippedFonts:
         fonts = list_fonts(discover())
         assert len(fonts) > 50
         assert any(f["font"] == "small_font" for f in fonts)
+
+
+class TestShippedFontsLayout:
+    """P1-9: find shipped fonts where the engine does (lib/lettering/paths.py via
+    lib/utils/paths.py get_bundled_dir): <ext>/fonts/src next to <ext>/bin on
+    Linux/Windows, Contents/Resources/fonts/src on macOS. No binary needed."""
+
+    def _exe(self, root, *parts):
+        exe = root.joinpath(*parts)
+        exe.parent.mkdir(parents=True)
+        exe.write_text("")
+        return exe
+
+    def test_linux_and_windows_release_layout(self, tmp_path):
+        exe = self._exe(tmp_path / "inkstitch", "bin", "inkstitch")
+        (tmp_path / "inkstitch" / "fonts" / "src" / "small_font").mkdir(parents=True)
+        assert shipped_fonts_dir(str(exe)) == (tmp_path / "inkstitch" / "fonts" / "src").resolve()
+
+    def test_macos_bundle_layout(self, tmp_path):
+        app = tmp_path / "Inkstitch.app" / "Contents"
+        exe = self._exe(app, "MacOS", "inkstitch")
+        (app / "Resources" / "fonts" / "src").mkdir(parents=True)
+        assert shipped_fonts_dir(str(exe)) == (app / "Resources" / "fonts" / "src").resolve()
+
+    def test_no_fonts_is_none(self, tmp_path):
+        exe = self._exe(tmp_path / "x", "bin", "inkstitch")
+        assert shipped_fonts_dir(str(exe)) is None
+        assert shipped_fonts_dir(None) is None

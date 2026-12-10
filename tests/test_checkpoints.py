@@ -27,6 +27,7 @@ from cli_anything_inkstitch.cli import root
 from cli_anything_inkstitch.errors import UserError
 from cli_anything_inkstitch.project import ProjectFile
 from cli_anything_inkstitch.svg.document import sha256_of
+from engine_fakes import stdout_only
 
 SVG = """<svg xmlns="http://www.w3.org/2000/svg"
      xmlns:inkstitch="http://inkstitch.org/namespace"
@@ -204,7 +205,7 @@ class TestAutoCheckpoint:
                                capture_stdout=False, **kw):
             return etree.tostring(etree.parse(svg_path).getroot())
         monkeypatch.setattr(tools_mod, "require", lambda *a, **k: "/fake")
-        monkeypatch.setattr(tools_mod, "run_extension", fake_run_extension)
+        monkeypatch.setattr(tools_mod, "run_extension_full", stdout_only(fake_run_extension))
         return CliRunner().invoke(root, ["--json", "tools", "auto-run",
                                          "--project", proj_path,
                                          "--ids", "r1,r2"])

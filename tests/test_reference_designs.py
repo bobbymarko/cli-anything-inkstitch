@@ -159,3 +159,46 @@ def test_baseline_was_taken_from_the_current_fixtures():
     for name, digest in manifest["fixtures"].items():
         assert rd.fixture_sha256(name) == digest, f"{name}.svg changed since the baseline"
         assert (BASELINE / name / "stats.json").exists()
+
+
+# P1-22: every engine warning on the reference designs was judged harmless
+# (docs/evidence/P1-22/). A warning outside this set is new and needs the same
+# judgement before it is accepted here.
+ACCEPTED_ENGINE_WARNINGS = {
+    # closed satin rings: plan identical to the rail broken at its first node
+    "cap_logo": {"Rail is a closed path": 1, "Satin has no rungs": 2},
+    "round_patch": {"Rail is a closed path": 1},
+    # rung-less text-to-satin columns: the engine draws in rungs at the paired
+    # nodes (SatinColumn._synthesize_rungs); plan identical to explicit rungs.
+    # Two-rung letters: rails guessed right. Dangling rung of the "6": the
+    # plan is identical with it extended to cross both rails.
+    "small_lettering": {"Satin has no rungs": 14, "Satin has exactly two rungs": 2,
+                        "Rung doesn't intersect rails": 1},
+    "tight_curves": {},
+    "wide_shape": {},
+}
+
+
+@pytest.mark.skipif(discover() is None, reason="Ink/Stitch binary not installed")
+@pytest.mark.parametrize("name", list(rd.DESIGNS))
+def test_engine_warnings_are_the_accepted_set(name, tmp_path):
+    import shutil
+
+    from click.testing import CliRunner
+
+    from cli_anything_inkstitch.cli import root
+
+    svg = tmp_path / f"{name}.svg"
+    shutil.copy(rd.FIXTURES / f"{name}.svg", svg)
+    proj = str(tmp_path / "p.json")
+    r = CliRunner().invoke(root, ["--json", "document", "open", "--project", proj, "--svg", str(svg)])
+    assert r.exit_code == 0, r.output
+    r = CliRunner().invoke(root, ["--json", "export", "file", "--project", proj, "--format", "dst",
+                                  "--out", str(tmp_path / "x.dst")])
+    assert r.exit_code == 0, r.output
+    check = json.loads(r.stdout)["engine_check"]
+    got = {}
+    for issue in check["issues"]:
+        got[issue["name"]] = got.get(issue["name"], 0) + 1
+    assert check["errors"] == 0
+    assert got == ACCEPTED_ENGINE_WARNINGS[name]

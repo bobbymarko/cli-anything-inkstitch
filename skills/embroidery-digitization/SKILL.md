@@ -105,6 +105,30 @@ Auto-fill defaults to angle 0° (horizontal rows). This is rarely the best choic
 
 ## 4. Spacing and density
 
+### Two density numbers — don't mix them up
+
+"Density" is quoted two ways, and they differ by ~10×:
+
+- **Average** = penetrations ÷ stitched area (whole element). Depends mostly on stitch *type and width*, not on whether the design is too dense.
+- **Peak** = penetrations in the busiest 0.5 mm cell (`tools density-map`'s `peak_per_mm2`). Row turns and satin edges concentrate penetrations, so it is always far above the average.
+
+Measured on the reference designs at Ink/Stitch defaults plus their underlay (P1-4, `docs/evidence/P1-4/`). These designs are not over-stitched; they are what normal looks like:
+
+| Element (reference design) | Average /mm² | Peak /mm² (0.5 mm cell) |
+| --- | --- | --- |
+| Tatami fill, 0.25 mm rows, no underlay (37 mm square) | 1.6 | 24 |
+| Tatami fill + underlay (cap_logo disc, round_patch, 14 mm band) | 2.0–2.6 | 24–32 |
+| Small tatami fill, tight curves (six-petal) | 3.4 | 24 |
+| Satin 3–4 mm, 0.4 mm spacing + underlay (borders, snake) | 1.9–2.6 | 16–28 |
+| Satin 14 mm, plain (no split) | 0.6 | 12 |
+| Same band, engine split satin (7 mm) | 1.35 | 32 |
+| Satin lettering 4–6 mm cap height (~1 mm columns) | ~7.6 | 24 |
+
+How to read it:
+- **A satin's average rises as it narrows**: it puts the same penetrations per mm of length at any width, so a 1 mm letter stroke averages ~4× a 4 mm border. High average lettering is normal; it is not a reason to open up spacing.
+- **No `tools density-map` hotspot on any of these designs.** Its thresholds (warn 20, error 35 per mm², warnings only for regions ≥ 1 mm²) sit above single-layer peaks; a hotspot means real stacking (e.g. satin over satin over fill).
+- An old rule of thumb here ("stitch count / area 0.6–1.5, > 2.0 over-stitched") was wrong for Ink/Stitch: every fill above is at Ink/Stitch's own default spacing and measures > 2.0. Don't use it. (These designs haven't been test-sewn yet — P3-7 does; the density-map thresholds come from a sew-out that peaked at 32/mm² and stitched clean.)
+
 ### Row spacing (auto_fill)
 
 - **Default**: `row_spacing_mm = 0.25` (Ink/Stitch's default — dense, nearly opaque coverage with 40wt thread)
@@ -167,7 +191,7 @@ Default underlay stitch length: `3 mm` (longer than the top stitches — underla
 
 When stitches enter and exit the fabric, they pull it together along the stitch line and push it outward perpendicular. Designs come out narrower (in satin) and shorter (in fill) than the SVG describes. Compensation expands the source path to counteract this.
 
-### Starting points by fabric (set as `--pull-compensation-mm` on satins, also affects fill border alignment)
+### Starting points by fabric (set as `--pull-compensation-mm` on satins and tatami fills)
 
 | Fabric                                | Starting pull comp (mm) | Notes                                   |
 | ---                                   | ---                     | ---                                     |
@@ -189,7 +213,20 @@ Even on stable fabric, wider satins need *more* comp because they have more pull
 
 ### Fill stitch and comp
 
-Fills push outward (perpendicular to the row direction) by ~0.1–0.3 mm depending on density and fabric. Inkstitch doesn't have a single "fill pull comp" param — instead, you may need to **inset the fill source path** by hand for high-density fills on stretchy fabric, OR use `expand_mm` (negative value) in fill_stitch params.
+A fill is pulled in **along its rows** (the shape comes out shorter in the stitch direction) and pushed out **across them**, by ~0.1–0.3 mm depending on density and fabric. Ink/Stitch 3.x has two separate tools for this — pick by direction:
+
+| Param (fill) | What it moves (measured on a 30 mm square, Ink/Stitch 3.3) | Use it for |
+| --- | --- | --- |
+| `pull_compensation_mm` | Lengthens **each row at both ends**, along the stitch angle only. Rows at angle 0 → wider, angle 90 → taller; the other direction doesn't grow. `"a b"` sets each end separately. | The pull-in along the rows — same idea as satin pull comp |
+| `pull_compensation_percent` | Same, as a % of each row's length (long rows get more). Adds to `_mm`. | Large fills where pull grows with row length |
+| `expand_mm` | Grows (or, negative, shrinks) the **whole outline on every side** before stitching. | Closing gaps where shapes meet (positive); pulling a fill in from an outline or against push-out (negative) |
+
+Engine facts to know (`lib/elements/fill_stitch.py`, `lib/stitches/tatami_fill.py`):
+- **Tatami fill only** (the default `auto_fill` / `tatami_fill`). Contour, guided, meander and other fills ignore it, and `params set` refuses it on them.
+- **Negative values are clamped to 0** — negative pull comp does nothing. Shrinking is `expand_mm`'s job.
+- Any non-zero value also rebuilds the shape from its rows, which pushes each row end out by about half a row spacing extra (~0.13 mm at 0.25 mm spacing). So `0.2` ends up as ~0.33 mm per end. Allow for it when picking numbers.
+
+Starting point (tune on a sew-out, it is not a rule): use the fabric table above at its **low end** for tatami fills, e.g. 0.1–0.15 mm on twill/cap fronts, since the rebuild already adds ~0.13 mm. Check the sew-out: if fill rows stop short of an outline or neighbour along the stitch direction, raise it; if they overrun across the rows, use a small negative `expand_mm` instead.
 
 ---
 
@@ -279,7 +316,7 @@ engine reads it from the SVG metadata rather than any project setting.
 
 You cannot have all three. Measured on a 55 mm crest:
 
-| collapse | trims | stitched-through links | density |
+| collapse | trims | stitched-through links | density (`density-map` peak) |
 | --- | --- | --- | --- |
 | 3.0 mm (default) | 13 | 46 | 32/mm², no hotspots |
 | 0.6 mm + trims | 40 | 19 (letters that genuinely touch) | 44/mm², 7 cells |
@@ -477,8 +514,11 @@ A: `_mm` is a fixed amount applied to every stitch regardless of width. `_percen
 **Q: Should I convert text to paths?**
 A: Yes, almost always. Inkstitch handles `<text>` poorly (it's a TextTypeWarning in `validate run`). Convert text to paths in Inkscape (Path > Object to Path) before opening with this CLI. Or use Ink/Stitch's lettering extension first.
 
+**Q: Small lettering (a cap front, ~4-7 mm cap height): `font compose` or `tools text-to-satin`?**
+A: Start with an Ink/Stitch font (`font fonts`, then `font compose`). Those fonts were digitized by hand for embroidery, and each carries the scale range it sews well at. 17 of the 140 shipped fonts go down to 6.5 mm or smaller, among them `small_font` (from 3.6 mm), `glacial_tiny` (2.8 mm) and `caffeine_tiny` (4.0 mm). The same text in `small_font` planned 32 of 33 columns cleanly, where DejaVu Sans Bold through `text-to-satin` twisted its "B" (P1-10). Use `text-to-satin` when the customer's font has to be matched. Read its `failed_plans`: a letter listed there could not be planned as clean satin and was sewn as a tatami fill (or as the flawed satin with `--fallback satin`). Bowls and junctions ("B", "Q", "G", "R") and serif fonts fail most at cap sizes. Look at the result before sewing.
+
 **Q: How do I know if my design is "too dense"?**
-A: Use `preview stats --project $PROJ`. Heuristic: stitch count / area in mm² should be roughly 0.6–1.5 for most designs. > 2.0 is over-stitched (will damage fabric); < 0.4 is sparse (will show through).
+A: Don't judge it by one "stitches per mm²" average — see §4 "Two density numbers". Check the spacing params themselves (fills `row_spacing_mm`, satins `zigzag_spacing_mm`, §4), then run `tools density-map` and look at its `hotspots`: a flagged **region** means layers are stacking where they shouldn't. Its `peak_per_mm2` alone is not a problem below ~35 — a single default fill already peaks at 24–32.
 
 **Q: Why are my colors all wrong in the DST preview?**
 A: DST format doesn't store RGB — only color-stop indices. Whatever previewer you're using is assigning arbitrary palette colors. There's nothing to fix in the DST itself; three options:

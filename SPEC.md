@@ -47,7 +47,7 @@ The project JSON is an *index* with undo/redo and session metadata. The actual d
 ### 1.1 File location and naming
 
 - Suffix: **`.inkstitch-cli.json`** (mirrors `.inkscape-cli.json` from the inkscape skill).
-- Always referenced by absolute path (`--project /abs/path/foo.inkstitch-cli.json`).
+- Referenced by path (`--project foo.inkstitch-cli.json` or `/abs/path/foo.inkstitch-cli.json`); a relative path resolves against the working directory.
 - A new project is created via `document open --svg <path> --project <path>` or `document new --project <path>`.
 
 ### 1.2 Top-level shape
@@ -150,9 +150,9 @@ Bounded ring buffer, **max 50 entries**. Older entries dropped FIFO. Each entry 
 - Mandatory on every stateful command: `--project <abs-path>` (alias `-p`).
 - `--json` on every command → machine-readable JSON to stdout.
 - Without `--json` → human-readable text to stdout.
-- Exit codes: `0` success, `1` user error (bad flag, missing element id), `2` SVG/project error (unparseable, sha mismatch), `3` binary invocation error, `4` validation error (when `--strict` is set).
+- Exit codes: `0` success, `1` user error (bad flag, missing element id), `2` SVG/project error (unparseable, sha mismatch), `3` binary invocation error or engine output that fails its content check (`EngineOutputError`), `4` validation error (when `--strict` is set).
 - All error messages go to **stderr**; stdout stays clean for piping.
-- All file paths are **absolute**; relative paths return exit 1 with `error: path must be absolute: <path>`.
+- File paths may be absolute or relative. A relative path (and `~`) resolves against the working directory at the time of the command (`project.require_absolute`, `os.path.abspath` — collapses `..`, does not follow symlinks); an empty path is exit 1 `error: <label>: empty path`. Everything the project stores (`svg_path`, outputs reported in payloads) is absolute, so a project works from any directory. (Before P1-13 relative paths were refused with exit 1.)
 - All commands that mutate write a history entry before returning. `--no-history` suppresses (used internally by `session redo`).
 
 ### 2.2 REPL mode
@@ -263,7 +263,7 @@ When `--stitch-type` is set, the implementation:
 
 **`--<param>` flag naming**: kebab-case maps 1:1 to underscore_case attribute names. `--row-spacing-mm 0.3` ⇒ `inkstitch:row_spacing_mm="0.3"`. Booleans accept `true|false|yes|no|1|0` (lowercase, written as `True`/`False` per inkstitch convention).
 
-**Validation**: every value is checked against the schema (§3) for type, min/max, enum membership. Failures return exit 1 with `error: <param>: <reason>`.
+**Validation**: every value is checked against the schema (§3) for type and enum membership, and against the engine's own clamps (`engine_min` / `engine_max`, mined from the reading property — e.g. `lib/elements/fill_stitch.py FillStitch.row_spacing` clamps to 0.1 mm — by `schema/extract.py _engine_clamps`, cited in `engine_clamp_source`). A value past an engine clamp would be silently stitched as the bound, so it is refused. Failures return exit 1 with `error: <param>: <reason>`. The schema's plain `min` / `max` are hand-picked usual ranges (`schema/bootstrap.py`, reviewed against the digitization skill's starting numbers and measured engine output in P1-21; the reason for each bound sits beside it), not engine limits: a value outside them is written, and the payload carries `range_warnings: [{id, param, value, message}]`. The bootstrap fallback schema (no engine source available) carries the same clamps from the packaged table `schema/engine_clamps.json`, so a binary-only install refuses the same values; its `source` names the release they were mined from (`engine_clamps_from`). Params the bootstrap schema does not list are refused as unknown, so they need no clamp.
 
 **`params get` JSON output**:
 
@@ -310,6 +310,8 @@ tools cleanup               --project <abs>  [--keep-empty-groups]
 
 Each invokes the inkstitch binary with `--extension=<name>` and an `--id=…` for each target. The binary rewrites the SVG; the harness diffs the affected subtree and records a `subtree_replace` history entry.
 
+When the engine has something to say, the payload carries it as `engine_message`: the engine's stderr, joined into one line (`engine_output.engine_message`). An extension that finds nothing to work on calls `inkex.errormsg` and exits 0 with no output, so a `changed: false` payload's `note` quotes that reason (`"no changes — Ink/Stitch says: Please select at least one satin column."`). With no reason given, the note stays `"no changes — selection may not match tool requirements"` (P1-17).
+
 ---
 
 ### 2.9 `validate` group
@@ -331,7 +333,9 @@ validate fix         --project <abs>  [--auto-only]              # apply auto-fi
 }
 ```
 
-`validate static` runs without the binary: checks that every element with a stitch_type has its required params set; flags unknown `inkstitch:*` attribute names; flags param values out of declared range.
+Each issue's `id` names the element it belongs to. The engine reports only a position and the element's `inkscape:label` (`lib/extensions/troubleshoot.py insert_pointer`), so `svg/issue_owner.py` maps the position to element geometry in the engine's px space (ancestor transforms and the viewBox transform). Where several elements qualify (a letter on a fill: the point lies in the fill's area too) it re-runs troubleshoot on each of them alone and keeps the one that reports the same issue there; one extra engine run per tied element. An issue it cannot place has `id: null`, plus `id_candidates` when several elements stayed tied. Checked against per-element runs on every reference design (21/21, `docs/evidence/P1-23/`).
+
+`validate static` runs without the binary: checks that every element with a stitch_type has its required params set; flags unknown `inkstitch:*` attribute names; runs the same per-value checks as `params set` on every stored `inkstitch:*` value — unparseable or past an engine clamp → `error` issue `invalid_param_value`; outside the usual range → `warning` issue `unusual_param_value` (both carry `param` and `value`). The attribute that classified the element (e.g. legacy `fill_method="auto_fill"`, which the engine renames on load in `lib/update.py _update_to_four`) is not judged.
 
 Exit code with `--strict`: 4 if any error, 0 otherwise.
 
@@ -347,7 +351,7 @@ preview generate   --project <abs>  --out <abs.svg>  [--ids <id,id,…>]
 preview stats      --project <abs>  [--ids <id,id,…>]            # JSON: stitch count, jump count, color stops, est. time
 ```
 
-`preview generate` invokes `inkstitch --extension=stitch_plan_preview` and writes the resulting SVG (which contains the `__inkstitch_stitch_plan__` layer). `preview stats` runs the same extension to a temp file, then parses the layer to extract counts and color-change positions; returns:
+`preview generate` invokes `inkstitch --extension=stitch_plan_preview` and writes the resulting SVG (which contains the `__inkstitch_stitch_plan__` layer; output without that layer — what the engine echoes when nothing is stitchable — is refused with `EngineOutputError`, and `preview stats` refuses it too instead of reporting 0 stitches). `preview stats` runs the same extension to a temp file, then parses the layer to extract counts and color-change positions; returns:
 
 ```json
 {
@@ -371,13 +375,15 @@ Estimated time uses a configurable stitches-per-minute constant (default 800) �
 
 ```
 export formats     [--json]                                      # introspect via pyembroidery.supported_formats()
-export file        --project <abs>  --format <fmt>  --out <abs>  [--id <id> …]
-export zip         --project <abs>  --formats <f1,f2,…>  --out <abs.zip>
+export file        --project <abs>  --format <fmt>  --out <abs>  [--id <id> …]  [--no-engine-check]
+export zip         --project <abs>  --formats <f1,f2,…>  --out <abs.zip>  [--no-engine-check]
                                     [--png-realistic] [--svg] [--threadlist]
-                                    [--x-repeats <n>] [--y-spacing-mm <f>]
+                                    [--x-repeats <n>] [--x-spacing-mm <f>] [--y-spacing-mm <f>]
 ```
 
-`export file` invokes `inkstitch --extension=output --format=<fmt>`; `export zip` invokes `inkstitch --extension=zip --format-<fmt>=true …` for each requested format. Both stream the binary's stdout to `--out`.
+`export file` invokes `inkstitch --extension=output --format=<fmt>`; `export zip` invokes `inkstitch --extension=zip --format-<fmt>=true …` for each requested format. Both write the binary's stdout to `--out` **only after checking it** (the engine exits 0 on many failures, see §4.7): `export file` requires non-empty output that decodes with pyembroidery as `<fmt>` and has ≥1 stitch (formats pyembroidery can't read — png, svg, txt — only need to be non-empty) and adds the decoded `stitches` to its payload; `export zip` requires a zip archive holding a file for every requested format and lists them as `files`. A failed check writes nothing and raises `EngineOutputError`. After writing, both run the engine's own validation (`troubleshoot`, over the same `--id` selection; `engine_output.engine_check`) and add `engine_check: {checked, errors, warnings, type_warnings, issues: [{category, name, id, label, x_mm, y_mm}]}` to the payload (`id` as in `validate run`, below). It never blocks or changes the exit code — these are the problems the engine stitches through silently ("Too narrow satin" for a one-rail satin that became a straight run, "Border crosses itself" for a fill that vanished). If troubleshoot itself fails, `engine_check` is `{checked: false, reason}` and the export still succeeds. Without `--json` one `warning:` line goes to stderr when there is something to report. `--no-engine-check` skips the extra engine run (~1 s, plus one per element an issue could not be placed on by geometry alone). `--require-gate` is the blocking alternative.
+
+`export zip --png-realistic` sends the engine's `--format-png-realistic=true` (`lib/extensions/zip.py`), and the archive must hold `<name>_realistic.png`: the realistic thread render. (Before P1-16 it sent `--format-png`, which is pyembroidery's flat line PNG.) Ink/Stitch shells out to Inkscape to rasterize it (`lib/extensions/png_simple.py generate_png`). Without `inkscape` on PATH, the command fails with a `UserError` that says so. `--x-spacing-mm` / `--y-spacing-mm` are the distances between `--x-repeats` copies (engine `--x-spacing`/`--y-spacing`, mm). Both default to the engine's 100.
 
 `--format` accepts whatever `pyembroidery.EmbPattern.supported_formats()` returns as a writer: dst, pes, jef, vp3, exp, u01, pec, xxx, tbf, gcode, csv, json, svg, png, txt.
 
@@ -515,7 +521,7 @@ artifact stop
 | `open` | Open or resume the editor session (spawns the server if needed, opens the browser unless `--no-browser`). A session the user ended from the browser refuses a plain reopen; `--reopen` overrides. |
 | `poll` | Long-poll for the next feedback batch: `{objects, manipulation, text}` items. `--agent-reply` sends a chat reply before waiting. Queued feedback survives server restarts. |
 | `reply` | Send a chat message into the editor without polling |
-| `gate` | Stitchability audit (spec §8 of the design doc): error severity = desynced rung pairing, rail count/self-crossing, satin width outside 0.5–12 mm, twist risk (a rung-less satin whose rails differ in node count; an editor `set_path` that produces one gets square pairing rungs added, rails untouched); warning severity = narrow/wide-but-stitchable, satin >150 mm, fill handle >10 mm off its boundary. Errors should be fixed before handback. `--engine` also runs the real Ink/Stitch binary (under the host-wide render lock `/tmp/inkstitch-render.lock`, result cached per SVG sha256) and judges the stitches it produces: top-layer passes per satin column (error if >1: a visible seam), untrimmed travel moves (warning >=3 mm, error >=15 mm), longest stitch (warning >8 mm), plus stitch/trim totals; `--reference-dst` adds a side-by-side with a machine file. Off by default (a cold run takes tens of seconds); `export file --require-gate` runs it and refuses to export on errors. |
+| `gate` | Stitchability audit (spec §8 of the design doc): error severity = desynced rung pairing, rail count/self-crossing, satin width outside 0.5–12 mm, twist risk (a rung-less satin whose rails differ in node count; an editor `set_path` that produces one gets square pairing rungs added, rails untouched); warning severity = narrow/wide-but-stitchable, satin >150 mm, fill handle >10 mm off its boundary, `fill_method_not_checked` (the fill-method measurement could not render the element; carries the engine's `reason`, P1-18). Errors should be fixed before handback. `--engine` also runs the real Ink/Stitch binary (under the host-wide render lock `/tmp/inkstitch-render.lock`, result cached per SVG sha256) and judges the stitches it produces: top-layer passes per satin column (error if >1: a visible seam), untrimmed travel moves (warning >=3 mm, error >=15 mm), longest stitch (warning >8 mm), plus stitch/trim totals; `--reference-dst` adds a side-by-side with a machine file. Off by default (a cold run takes tens of seconds); `export file --require-gate` runs it and refuses to export on errors. |
 | `end` | End the session as the agent (plain `open` can revive it) |
 | `stop` | Shut down the background server |
 
@@ -540,6 +546,8 @@ The harness ships a `bin/extract-schema` script run at install time. It does, in
 3. Independently, import `inkstitch.lib.elements` and walk the `@param(...)` decorators on `FillStitch`, `SatinColumn`, `Stroke`, etc. (introspect via `inspect.getsource` or by importing the param decorator module and reading its registry). Use this to fill in fields the INX doesn't expose: `unit`, `select_items` (conditional visibility), `sort_index`.
 4. Cross-reference (1)+(3); flag any params present in code but not INX as `gui_hidden=true`.
 5. Write the merged schema to `~/.cache/cli-anything-inkstitch/schema-<inkstitch-version>.json`.
+
+`schema extract --write-clamp-table` also regenerates the packaged `src/cli_anything_inkstitch/schema/engine_clamps.json` (just the mined `engine_min` / `engine_max` / `engine_clamp_source` per stitch type and param) that the bootstrap fallback merges in. `tests/test_clamp_table.py` fails when the shipped table differs from a fresh extraction, so re-run it when moving to a new Ink/Stitch release.
 
 ### 3.3 Cache file shape
 
@@ -753,12 +761,13 @@ For extensions that *modify* the SVG in place (auto-satin, convert-to-satin, tro
 
 | Exception | Exit | When |
 |---|---|---|
-| `UserError` | 1 | Bad flag, unknown id, invalid stitch_type for geometry |
+| `UserError` | 1 | Bad flag, unknown id, invalid stitch_type for geometry. Every id given to `export`, `preview` or an engine `tools` command must exist in the SVG — Ink/Stitch would treat a missing one as no selection and act on the whole document — so all missing ids are named and nothing runs. |
 | `ProjectError` | 2 | Project JSON missing/corrupt, SVG parse fail, sha256 mismatch |
 | `BinaryError` | 3 | inkstitch binary not found, returns non-zero, times out |
+| `EngineOutputError` | 3 | binary exited 0 but its output is missing or wrong: empty machine file, not decodable / 0 stitches, zip missing a requested format, preview without a stitch plan, troubleshoot returned nothing. The message ends with the engine's own stderr text (`Ink/Stitch says: …`) — Ink/Stitch reports these failures with `inkex.errormsg` and still exits 0 (`inkstitch.py`, `lib/extensions/base.py no_elements_error`). Subclass of `BinaryError`. |
 | `ValidationError` | 4 | Only raised under `--strict`; otherwise warnings go to stderr |
 
-All exceptions render as `error: <message>` on stderr; `--json` mode wraps them as `{"error": {"type": "...", "message": "..."}}` on stdout *and* still uses the exit code.
+All exceptions render as `error: <message>` on stderr; `--json` mode wraps them as `{"error": {"type": "...", "message": "..."}}` on stdout *and* still uses the exit code. This includes Click's own usage errors (missing required option, a path that must exist but doesn't, unknown option or command, a value of the wrong type): under `--json` they are `{"error": {"type": "UsageError", "message": "…", "usage": "Usage: …"}}` with exit **1**. Without `--json`, Click's usage text and exit 2 are unchanged (`cli.py GroupedCLI.main`).
 
 ### 4.8 SVG mutation safety
 

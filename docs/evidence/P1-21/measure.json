@@ -1,0 +1,304 @@
+[
+ {
+  "case": "control fill default",
+  "stitches": 1531,
+  "p50_mm": 4.0,
+  "p95_mm": 4.0,
+  "max_mm": 4.0
+ },
+ {
+  "case": "control running default",
+  "stitches": 21,
+  "p50_mm": 2.307,
+  "p95_mm": 2.308,
+  "max_mm": 2.308
+ },
+ {
+  "case": "fill max_stitch_length_mm=0.1",
+  "stitches": 24388,
+  "p50_mm": 0.2,
+  "p95_mm": 0.2,
+  "max_mm": 2.468
+ },
+ {
+  "case": "fill max_stitch_length_mm=0.5",
+  "stitches": 9931,
+  "p50_mm": 0.5,
+  "p95_mm": 0.5,
+  "max_mm": 2.468
+ },
+ {
+  "case": "fill max_stitch_length_mm=1",
+  "stitches": 5131,
+  "p50_mm": 1.0,
+  "p95_mm": 1.0,
+  "max_mm": 2.468
+ },
+ {
+  "case": "fill max_stitch_length_mm=1.5",
+  "stitches": 3571,
+  "p50_mm": 1.5,
+  "p95_mm": 1.5,
+  "max_mm": 2.468
+ },
+ {
+  "case": "fill max_stitch_length_mm=2",
+  "stitches": 2731,
+  "p50_mm": 2.0,
+  "p95_mm": 2.0,
+  "max_mm": 2.468
+ },
+ {
+  "case": "fill max_stitch_length_mm=3",
+  "stitches": 1971,
+  "p50_mm": 3.0,
+  "p95_mm": 3.0,
+  "max_mm": 3.0
+ },
+ {
+  "case": "fill max_stitch_length_mm=5",
+  "stitches": 1291,
+  "p50_mm": 5.0,
+  "p95_mm": 5.0,
+  "max_mm": 5.0
+ },
+ {
+  "case": "fill max_stitch_length_mm=7",
+  "stitches": 1051,
+  "p50_mm": 7.0,
+  "p95_mm": 7.0,
+  "max_mm": 7.0
+ },
+ {
+  "case": "fill max_stitch_length_mm=10",
+  "stitches": 811,
+  "p50_mm": 7.5,
+  "p95_mm": 10.0,
+  "max_mm": 10.0
+ },
+ {
+  "case": "fill row_spacing_mm=0.15",
+  "stitches": 2511,
+  "p50_mm": 4.0,
+  "p95_mm": 4.0,
+  "max_mm": 4.0
+ },
+ {
+  "case": "fill row_spacing_mm=0.2",
+  "stitches": 1902,
+  "p50_mm": 4.0,
+  "p95_mm": 4.0,
+  "max_mm": 4.0
+ },
+ {
+  "case": "fill row_spacing_mm=0.25",
+  "stitches": 1531,
+  "p50_mm": 4.0,
+  "p95_mm": 4.0,
+  "max_mm": 4.0
+ },
+ {
+  "case": "fill row_spacing_mm=0.4",
+  "stitches": 978,
+  "p50_mm": 4.0,
+  "p95_mm": 4.0,
+  "max_mm": 4.0
+ },
+ {
+  "case": "fill row_spacing_mm=0.6",
+  "stitches": 671,
+  "p50_mm": 4.0,
+  "p95_mm": 4.0,
+  "max_mm": 4.0
+ },
+ {
+  "case": "fill row_spacing_mm=1",
+  "stitches": 432,
+  "p50_mm": 4.0,
+  "p95_mm": 4.0,
+  "max_mm": 4.0
+ },
+ {
+  "case": "fill row_spacing_mm=2",
+  "stitches": 243,
+  "p50_mm": 4.0,
+  "p95_mm": 4.0,
+  "max_mm": 4.0
+ },
+ {
+  "case": "fill row_spacing_mm=5",
+  "stitches": 135,
+  "p50_mm": 2.498,
+  "p95_mm": 4.0,
+  "max_mm": 4.0
+ },
+ {
+  "case": "running line running_stitch_length_mm=0.1",
+  "stitches": 158,
+  "p50_mm": 0.199,
+  "p95_mm": 0.2,
+  "max_mm": 0.299
+ },
+ {
+  "case": "running circle r5 running_stitch_length_mm=0.1",
+  "stitches": 165,
+  "p50_mm": 0.2,
+  "p95_mm": 0.201,
+  "max_mm": 0.301,
+  "circle_sag_mm": 0.011
+ },
+ {
+  "case": "running line running_stitch_length_mm=0.5",
+  "stitches": 69,
+  "p50_mm": 0.492,
+  "p95_mm": 0.492,
+  "max_mm": 0.492
+ },
+ {
+  "case": "running circle r5 running_stitch_length_mm=0.5",
+  "stitches": 71,
+  "p50_mm": 0.498,
+  "p95_mm": 0.499,
+  "max_mm": 0.499,
+  "circle_sag_mm": 0.027
+ },
+ {
+  "case": "running line running_stitch_length_mm=1",
+  "stitches": 39,
+  "p50_mm": 0.968,
+  "p95_mm": 0.968,
+  "max_mm": 0.968
+ },
+ {
+  "case": "running circle r5 running_stitch_length_mm=1",
+  "stitches": 40,
+  "p50_mm": 0.979,
+  "p95_mm": 0.981,
+  "max_mm": 0.981,
+  "circle_sag_mm": 0.03
+ },
+ {
+  "case": "running line running_stitch_length_mm=1.5",
+  "stitches": 29,
+  "p50_mm": 1.428,
+  "p95_mm": 1.429,
+  "max_mm": 1.429
+ },
+ {
+  "case": "running circle r5 running_stitch_length_mm=1.5",
+  "stitches": 29,
+  "p50_mm": 1.488,
+  "p95_mm": 1.495,
+  "max_mm": 1.495,
+  "circle_sag_mm": 0.065
+ },
+ {
+  "case": "running line running_stitch_length_mm=2.5",
+  "stitches": 21,
+  "p50_mm": 2.307,
+  "p95_mm": 2.308,
+  "max_mm": 2.308
+ },
+ {
+  "case": "running circle r5 running_stitch_length_mm=2.5",
+  "stitches": 21,
+  "p50_mm": 2.374,
+  "p95_mm": 2.413,
+  "max_mm": 2.415,
+  "circle_sag_mm": 0.158
+ },
+ {
+  "case": "running line running_stitch_length_mm=4",
+  "stitches": 16,
+  "p50_mm": 3.75,
+  "p95_mm": 3.75,
+  "max_mm": 3.75
+ },
+ {
+  "case": "running circle r5 running_stitch_length_mm=4",
+  "stitches": 20,
+  "p50_mm": 2.769,
+  "p95_mm": 2.803,
+  "max_mm": 2.803,
+  "circle_sag_mm": 0.238
+ },
+ {
+  "case": "running line running_stitch_length_mm=6",
+  "stitches": 14,
+  "p50_mm": 0.75,
+  "p95_mm": 5.0,
+  "max_mm": 5.0
+ },
+ {
+  "case": "running circle r5 running_stitch_length_mm=6",
+  "stitches": 20,
+  "p50_mm": 2.769,
+  "p95_mm": 2.803,
+  "max_mm": 2.803,
+  "circle_sag_mm": 0.238
+ },
+ {
+  "case": "running line running_stitch_length_mm=10",
+  "stitches": 12,
+  "p50_mm": 0.75,
+  "p95_mm": 7.5,
+  "max_mm": 7.5
+ },
+ {
+  "case": "running circle r5 running_stitch_length_mm=10",
+  "stitches": 20,
+  "p50_mm": 2.769,
+  "p95_mm": 2.803,
+  "max_mm": 2.803,
+  "circle_sag_mm": 0.238
+ },
+ {
+  "case": "satin 4mm zigzag_spacing_mm=0.1",
+  "stitches": 409,
+  "p50_mm": 2.802,
+  "p95_mm": 4.0,
+  "max_mm": 4.0
+ },
+ {
+  "case": "satin 4mm zigzag_spacing_mm=0.2",
+  "stitches": 209,
+  "p50_mm": 3.406,
+  "p95_mm": 4.0,
+  "max_mm": 4.0
+ },
+ {
+  "case": "satin 4mm zigzag_spacing_mm=0.3",
+  "stitches": 143,
+  "p50_mm": 4.0,
+  "p95_mm": 4.011,
+  "max_mm": 4.011
+ },
+ {
+  "case": "satin 4mm zigzag_spacing_mm=0.4",
+  "stitches": 109,
+  "p50_mm": 4.0,
+  "p95_mm": 4.02,
+  "max_mm": 4.02
+ },
+ {
+  "case": "satin 4mm zigzag_spacing_mm=0.6",
+  "stitches": 77,
+  "p50_mm": 4.0,
+  "p95_mm": 4.045,
+  "max_mm": 4.045
+ },
+ {
+  "case": "satin 4mm zigzag_spacing_mm=1",
+  "stitches": 49,
+  "p50_mm": 4.0,
+  "p95_mm": 4.123,
+  "max_mm": 4.123
+ },
+ {
+  "case": "satin 4mm zigzag_spacing_mm=5",
+  "stitches": 17,
+  "p50_mm": 4.0,
+  "p95_mm": 6.403,
+  "max_mm": 6.403
+ }
+]

@@ -1,0 +1,16 @@
+{
+  "environment": {
+    "inkstitch_version": "3.3.0",
+    "pyembroidery_version": "1.5.1",
+    "cli_version": "0.1.3",
+    "cli_commit": "e740160",
+    "python": "3.13.18"
+  },
+  "fixtures": {
+    "cap_logo": "844f6873efd451d4e9a8d29894712023b6bdcbff1b90584cf76d8c06ad4bdbfb",
+    "small_lettering": "87638e571c4d7854110db57e21cfb5eec17ed6f298de637655a467de15c43e9a",
+    "round_patch": "13238e401c252d33c2780e134018a5c8f062765fb878cf3c175a5fb1c56472af",
+    "wide_shape": "aabc4b4a9acc9453bfd3e3cb30a57999e2cd2c480440c68f1c183d79195ab30c",
+    "tight_curves": "920288280987224d0b1307a99f8515ef544e277590cabd8d0f66602362fefdca"
+  }
+}

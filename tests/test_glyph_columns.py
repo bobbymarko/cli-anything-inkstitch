@@ -317,7 +317,10 @@ class TestScaleGuardIgnoresRungs:
 class TestPlanner:
     def test_E_is_four_columns_with_paired_rails(self):
         from cli_anything_inkstitch.trace.glyph_columns import plan_text
-        (e,) = plan_text(FONT, "E", 20.0)
+        # 30 mm, not 20: DejaVu Sans Bold's E plans its stem column as a fan
+        # across the middle arm at 20 mm, which P1-10's stacked-column check
+        # now fails (test_20mm_E_is_flagged_as_stacked)
+        (e,) = plan_text(FONT, "E", 30.0)
         assert e.ok, e.check
         assert len(e.columns) >= 3        # stem + arms (DejaVu's E: 4)
         for c in e.columns:
@@ -425,7 +428,11 @@ class TestEngineSewsThePlan:
 
         proj = _project(tmp_path)
         r = CliRunner().invoke(root, ["--json", "tools", "text-to-satin", "--project", str(proj),
-                                      "--font", FONT, "--text", "E", "--height-mm", "20"])
+                                      "--font", FONT, "--text", "E", "--height-mm", "20",
+                                      # P1-10 fails this E's plan (stacked columns, see
+                                      # test_20mm_E_is_flagged_as_stacked); keep it satin so the
+                                      # routing under test still runs on the same columns
+                                      "--fallback", "satin"])
         assert r.exit_code == 0, r.output
         assert json.loads(r.output)["routed_letters"] == 1
         # DST is centred on the design, like the plan (0, 0)

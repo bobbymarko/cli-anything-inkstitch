@@ -185,7 +185,7 @@ def _param_meta_for(stitch_type: str, param_names) -> dict[str, dict]:
 
 def _meta_from_spec(spec: dict) -> dict[str, Any]:
     m: dict[str, Any] = {"type": spec.get("type", "string")}
-    for k in ("min", "max", "default", "tooltip", "gui_text", "value_kind",
+    for k in ("min", "max", "engine_min", "engine_max", "default", "tooltip", "gui_text", "value_kind",
               "sort_index", "group"):
         if spec.get(k) is not None:
             m[k] = spec[k]

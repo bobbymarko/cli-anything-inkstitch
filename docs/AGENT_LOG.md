@@ -161,3 +161,443 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
   - Evidence scripts must pass absolute paths to the CLI until P1-13 lands.
 - Follow-up tasks added to ROADMAP: none.
 - Needs Ruky to test on a machine?: optional — only matters if you hand-edit satins in the artifact editor. Drag/insert nodes on one side of a satin column, then check the stitch-plan overlay sews straight across instead of leaning; on fabric, a sewn edited column should look like an unedited one.
+
+### P1-1b — Port upstream #26's regression tests
+- Date / agent: 2026-12-09 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR (open one only when Ruky asks)
+- Status: done (P1-1 is now done too: P1-1a and P1-1b)
+- What changed: `tests/test_satin_simplify.py` only — `KINKED_D` (a routed Lora "H" stem with a 0.1 mm rail kink and the rung auto_satin synthesized on it), `_crossings` helper, `test_rung_at_a_small_kink_still_crosses_both_rails`, `test_simplified_kinked_satin_still_renders` (binary-backed). From upstream 97b4fb1; none of its code.
+- Adapted, not copied verbatim:
+  - #26's `_subpaths` parsed raw M/L numbers; main's `simplify_satin_d` refits rails as beziers (`C`), so the helper now flattens through `artifact/gate.py flatten_path`. Without that the test would read control points as rail points.
+  - #26 imported `_crossings` from `trace/satinize.py`, which main doesn't have; it lives in the test file, so the check is independent of the code under test.
+  - Skipped #26's third test (`test_rails_still_simplified_away_from_rungs`) — not in the task, and main's `test_dense_arc_rails_shed_most_nodes` asserts the same thing.
+- How it was verified:
+  - Both tests pass on main. On main the kinked satin passes through **unchanged** (6 → 6 nodes): the guard that keeps it is `_rung_crossings_kept` (falls back to the original `d` when any rung/rail crossing count changes).
+  - Mutation check: with `_rung_crossings_kept` forced to `True` (pytest plugin from the scratchpad, no source edit), the simplifier drops the kink node and **both tests fail** — the rung crosses a rail 0 times, and the engine returns an empty document (`XMLSyntaxError: Document is empty`), the exact upstream symptom. So the tests catch the bug on our code, not just on upstream's.
+  - Full suite: **1066 passed, 0 failed, 13 skipped, 2 xfailed** (+2).
+  - No stitch output changed (tests only), so no evidence folder or reference render.
+- Lessons / gotchas for future agents:
+  - When porting a test from an older branch, check the function it calls still returns the same shape of output (here: polylines → beziers). A test that parses the wrong format can pass for the wrong reason.
+  - To prove a regression test still bites after the fix moved, mutate the current guard from a throwaway pytest plugin (`PYTHONPATH=<dir> pytest -p <module>`) instead of editing the source.
+- Follow-up tasks added to ROADMAP: none.
+- Needs Ruky to test on a machine?: no — tests only.
+
+### P1-2 — Judge engine calls by output, not exit code
+- Date / agent: 2026-12-09 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` (stacked on P1-1b, not yet merged) / no PR
+- Status: done
+- What changed:
+  - New `engine_output.py`: `check_machine_file` (non-empty, decodes with pyembroidery, ≥1 stitch; write-only png/svg/txt just non-empty), `check_zip` (a file per requested format), `check_plan_svg` (`__inkstitch_stitch_plan__` present), `EngineOutputError` (subclass of `BinaryError`, exit 3) whose message ends with the engine's stderr ("Ink/Stitch says: …").
+  - `binary.py`: `run_extension_full` also returns stderr; `run_extension` unchanged for every existing caller.
+  - `export file` / `export zip` / `preview generate` / `preview stats`: checked before anything is written. `export file` payload gains `stitches` (decoded from the file); `export zip` gains `files`. `validate run`/`fix`: empty troubleshoot output is an error, not "ok".
+  - SPEC (exit codes, §2.11, preview, §4.7 `EngineOutputError`), CLI skill, CLAUDE.md layout updated. `tests/test_raster.py` fakes now return a real plan layer.
+- How it was verified:
+  - Engine source: `inkstitch.py` exits 0 after `errormsg` for `InkstitchException`/XMLSyntaxError; `base.py no_elements_error`; `output.py`/`zip.py`/`stitch_plan_preview.py` effects.
+  - Drove the CLI before and after on a nothing-stitchable SVG and a 37 mm square (table in `docs/evidence/P1-2/README.md`): 0-byte DST, SVG-saved-as-zip, empty zip, plan-less preview, 0-stitch stats all → exit 3 with the engine's reason, no file written; the square unchanged and decodes to 2281 stitches (the P0-1 known answer).
+  - `tests/test_engine_output.py` (19 tests: checks, faked-engine commands, binary-backed differential). On the old code all 10 command-level tests fail.
+  - Reference designs: 26/26 files byte-identical to baseline.
+  - Full suite: **1085 passed, 0 failed, 13 skipped, 2 xfailed** (+19).
+- Behaviour changes to know about: `preview stats` on a design with nothing stitchable now errors (exit 3) instead of returning 0 stitches; `export` no longer writes a file when the check fails. Exit code 3 and the JSON error shape are as before; the new `type` is `EngineOutputError`.
+- Lessons / gotchas for future agents:
+  - When nothing is stitchable, `zip` and `stitch_plan_preview` don't print nothing — inkex echoes **the input SVG**. A non-empty check isn't enough; check for what the result must contain.
+  - Click's test runner mixes stderr into `result.output`; in `--json` error tests read `result.stdout`.
+  - Many tests fake `tools_mod.run_extension` / `commands.*.run_extension` by name. Switching a call site to `run_extension_full` means moving those fakes (done here for preview; why tools was left for P1-17).
+  - My probe script made a `work/` dir in the repo by using `$PWD` after a `cd`; keep probe output under the scratchpad with absolute paths.
+- Follow-up tasks added to ROADMAP: P1-16 (`zip --png-realistic` gives the wrong PNG), P1-17 (tools drop the engine's reason), P1-18 (gate fill-method check skipped silently on engine failure).
+- Needs Ruky to test on a machine?: no — no stitch output changed. You'll just see clearer errors: exporting a design with nothing stitchable now fails with Ink/Stitch's reason instead of producing an empty file.
+
+### P1-3 — Fill pull compensation
+- Date / agent: 2026-12-09 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` (stacked on P1-2, not yet merged) / no PR
+- Status: done
+- What changed:
+  - No CLI code: the mined 3.3 schema already has `pull_compensation_mm` / `_percent` on `auto_fill` (tatami) only, matching the engine's `select_items`; `params set` writes them (two-value `"a b"` kept) and refuses them on contour fill.
+  - `tests/test_differential_params.py::TestFillPullCompensation` (8 binary-backed tests): control is exactly the drawn 30 mm square; rows lengthen along the stitch angle only (0° → width, 90° → height); `"a b"` is per end; negative = identical plan to 0; percent scales with row length; `expand_mm` moves every side; contour fill ignores it.
+  - `skills/embroidery-digitization/SKILL.md` §6: removed "Ink/Stitch has no fill pull comp — use negative `expand_mm`"; added a table of the three params by what they move, the engine facts (tatami only, negatives clamped, the ~0.13 mm rebuild), and a starting point with its reasoning. Fabric-table heading now says satins **and tatami fills**.
+- No negative-`expand_mm` workaround existed in code; the `.rde` converter's positive `FILL_EXPAND_MM` closes gaps, which is the engine's intended use — kept.
+- How it was verified: engine readers `lib/elements/fill_stitch.py` (650–680), `lib/stitches/tatami_fill.py` (`adjust_shape_for_pull_compensation`, `apply_pull_compensation`); measurements + picture in `docs/evidence/P1-3/`; full suite **1093 passed, 0 failed, 13 skipped, 2 xfailed** (+8).
+- Lessons / gotchas for future agents:
+  - **A fresh container uses the bootstrap schema until `schema extract` runs** (it lacks fill pull comp and many params, and every payload carries `schema_warning`). Run `INKSTITCH_SOURCE=$PWD/inkstitch python -m cli_anything_inkstitch schema extract` after setup. Tests are unaffected (they extract into an isolated cache).
+  - Fill pull comp ≠ expand: pull comp moves row ends only (along the stitch direction); expand moves the whole outline. Don't swap one for the other.
+  - Any non-zero fill pull comp adds ~row_spacing/2 per row end by itself (shape rebuild) — `0.01` is not "almost nothing", it's ~0.14 mm.
+- Follow-up tasks added to ROADMAP: none. (The bootstrap schema lacking these params is by design — CLAUDE.md rule 2 forbids hand-extending engine facts.)
+- Needs Ruky to test on a machine?: optional, worth doing when convenient — sew a tatami fill block butted against a satin border on cap twill with `pull_compensation_mm` 0 vs 0.15 and check whether the fill rows reach the border along the stitch direction. That gives the skill's starting number a real measurement.
+
+### P1-4 — Density guidance from measurement
+- Date / agent: 2026-12-09 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` (stacked on P1-3, not yet merged) / no PR
+- Status: done
+- What changed: docs only. `skills/embroidery-digitization/SKILL.md`: new §4 "Two density numbers" (average vs density-map peak, measured table by element type, how to read it); removed the "stitch count / area 0.6–1.5, > 2.0 over-stitched" rule (FAQ now points to spacing params + density-map hotspots); crest table's density column labelled as a density-map peak. `docs/evidence/P1-4/` (script, controls, results, area check picture).
+- How it was verified:
+  - Controls first: 37 mm tatami square area exact (1369 mm²), 1.62/mm² vs P0-1's 1.67; 30 × 4 mm satin 120 mm², 1.33/mm² vs ~1.25 estimated. Per-element renders sum to the baseline plan totals for all five designs.
+  - Results: tatami + underlay 2.0–2.6/mm² average; 3–4 mm satins 1.9–2.6; satin lettering ~7.6 (narrow columns); plain 14 mm satin 0.6. Peaks 24–32 everywhere, including a single-layer default fill; `tools density-map` found zero hotspots on all five.
+  - Looked at the lettering area polygons over the stitches before trusting the 7.6.
+  - No code changed; last full suite (P1-3) 1093 passed.
+- Lessons / gotchas for future agents:
+  - "Density" means two different numbers here — say which. Average depends on stitch type and width; peak depends on cell size (0.5 mm) and is always ~10× the average.
+  - A satin's average rises as it narrows (fixed penetrations per mm of length), so lettering always looks "dense" by average.
+  - The reference designs have not been test-sewn; the skill says so next to the table. The only sew-out evidence for thresholds is the celtic patch (peak 32, clean).
+- Follow-up tasks added to ROADMAP: none.
+- Needs Ruky to test on a machine?: optional — if any reference design gets sewn (P3-7 plans the cap one), note whether any area puckers or cuts; that would put a real limit next to these numbers.
+
+### P1-5 — Trims and color changes through DST / PES / JEF
+- Date / agent: 2026-12-09 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` (stacked on P1-4, not yet merged) / no PR
+- Status: done — no loss found, so nothing to fix; documented and pinned
+- What changed: `tests/test_export_formats.py` (6 binary-backed tests on cap_logo: every planned trim/color change present in DST, PES, JEF at the same sequence point; JEF trims are 3 zero-jumps in the bytes; the default JEF reader's misreport pinned). `docs/evidence/P1-5/` (script, results, README). CLI skill export row: format notes + how to decode JEF. ROADMAP P2-1: JEF reader settings note.
+- How it was verified: all five reference designs exported via the CLI to CSV/DST/PES/JEF and decoded; events matched by stitch index, not coordinates. Raw JEF byte count of `\x80\x02\x00\x00`×3 equals the plan's trim count (3, 16). Full suite **1099 passed, 0 failed, 13 skipped, 2 xfailed** (+6).
+- Lessons / gotchas for future agents:
+  - **Compare machine files by sequence position, not (x, y)**: PES uses its own origin; a coordinate match "lost" every PES event.
+  - **pyembroidery's default JEF reader is wrong for Ink/Stitch files**: it drops the 3-zero-jump trim code and calls every jump > 3 mm a trim (279 phantom trims on wide_shape). Read with `{"trims": True, "trim_at": 3, "trim_distance": None}`.
+  - PES adds a trim before each color change; all formats add one trim at small_lettering's untrimmed NY→EST travel.
+- Follow-up tasks added to ROADMAP: none new (note added to P2-1).
+- Needs Ruky to test on a machine?: **yes, when convenient** — sew `wide_shape` (the 14 mm plain satin) from DST and from JEF on your machine. Long stitches are stored as jump + stitch; if the machine is set to trim on long jumps it may cut the thread mid-satin. Tell us whether it did, and which machine/setting.
+
+### P1-6a — Refuse unknown ids (AUDIT H1)
+- Date / agent: 2026-12-09 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` (stacked on P1-5, not yet merged) / no PR
+- Status: done
+- What changed: `commands/_helpers.py require_ids` (names every missing id, `UserError`, exit 1; empty list still = whole design), called before the engine in `export file`, `preview generate`, `preview stats` and `tools.run_tool_core` (every engine tool: auto-satin, auto-run, convert-to-satin, satin-to-stroke, flip-satin, fill-to-satin…). SPEC §4.7 and the CLI skill note it. `tests/test_unknown_ids.py` (11 tests).
+- Before (probed on wide_shape): `export file --id nope` → whole design (2627 st); `--id wide_fill --id nope` → nope silently dropped; `preview generate/stats` same; **`tools auto-satin --ids nope` re-routed the whole document (`changed: true`)**; other tools "no changes". Engine reason: `lib/extensions/base.py get_nodes` — no selection = every node.
+- Already fine and left alone: `params set --id`, `element *`, `commands attach`, `suggest-rungs`, `shapes-to-satin` refuse; `params set --ids` reports bad ids per element in its payload (documented bulk behavior).
+- How it was verified: probe before/after (all refuse after); tests patch the engine call to fail if reached and check the SVG is byte-identical; differential with the real binary: whole 2627 vs `--id wide_fill` 1473 stitches. On old code 10/11 tests fail. Full suite: 1109 passed + 1 flaky failure, then **1110 passed, 0 failed** on re-run.
+- Lessons / gotchas for future agents:
+  - Any engine call with ids: a missing id isn't an error to Ink/Stitch, it's "no selection" → whole document. For auto_satin/auto_run that means a full re-route.
+  - `git stash push -- <paths>` including an untracked file fails (stashes nothing) — check `git stash list` before assuming old code is checked out.
+- Follow-up tasks added to ROADMAP: P1-19 (flaky `test_dense_and_simplified_rails_stitch_the_same`).
+- Needs Ruky to test on a machine?: no.
+
+### P1-6b — Range-check param values against the engine's clamps (AUDIT H3)
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` (stacked on P1-6a, not yet merged) / no PR
+- Status: done
+- What changed: `schema/extract.py _engine_clamps` mines `engine_min`/`engine_max` (+ `engine_clamp_source` citation) from each reading property's clamp: 36 in v3.3.0. `schema/validate.py`: values past an engine clamp are refused (`params set`, `apply-preset`, artifact edits, param-writing tools); the old hand-picked `min`/`max` now only produce `range_warnings`. `validate static` now checks every stored value (`invalid_param_value` error / `unusual_param_value` warning), skipping the attribute that classified the element (legacy `fill_method="auto_fill"`). Bootstrap ranges that exclude the engine default are dropped (cross_stitch `fill_coverage` 0.1–1.0 refused the engine's default 50) and carried to renamed types (`tatami_fill` had no range at all). SPEC §2.4 validation + §2.9, CLI skill.
+- Before: tatami `row_spacing_mm -1` / `0.05`, negative fill pull comp, `zigzag_angle 120` all written and silently clamped; `validate static` said `ok` on them.
+- How it was verified: `tests/test_param_ranges.py` (28: AST shapes on synthetic source, mined facts from ./inkstitch, CLI refuse/warn, binary differential: row_spacing -1 ≡ 0.1 ≠ 0.4 and fill pull comp -0.5 ≡ 0 ≠ 0.5). `docs/evidence/P1-6b/` (clamp table, engine-behaviour table, before/after probe from a worktree of the old commit). Full suite **1139 passed, 0 failed, 13 skipped, 2 xfailed**. Reference renders byte-identical to baseline (no stitch output change).
+- Lessons / gotchas for future agents:
+  - Engine getters for `*_mm` params return px, so a bare `max(..., 0.01)` is 0.01 **px** (0.0026 mm); `0.1 * PIXELS_PER_MM` is 0.1 mm. Convert per getter (`_getter_scales_to_px`).
+  - Every schema `min`/`max` was hand-written bootstrap carried forward, keyed by pre-3.3.0 type names, so renamed types silently lost them.
+  - Tests isolate the cache dir → bootstrap schema unless a test extracts the real one (`mined_schema` fixture).
+- Follow-up tasks added to ROADMAP: P1-20 (bootstrap fallback has no clamps), P1-21 (review the hand-picked usual ranges).
+- Needs Ruky to test on a machine?: no.
+
+### P1-6c — Engine warnings in the export payload (AUDIT H4)
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` (stacked on P1-6b, not yet merged) / no PR
+- Status: done
+- What changed: `engine_output.engine_check` runs `troubleshoot` over the export's own selection and parses the validation layer; never raises. `export file` / `export zip` add it to the payload as `engine_check` after writing (non-blocking, exit code unchanged); human mode prints one stderr `warning:` line, `--json` stays quiet on stderr; new `--no-engine-check` flag (backward compatible). SPEC §2.11, CLI skill export rows, CLAUDE.md layout.
+- Before: the AUDIT H4 probe (one-rail satin + zero-area fill) exported with exit 0 / 999 stitches and nothing else.
+- How it was verified: `tests/test_export_engine_check.py` (14: parser/failure modes with the engine faked, CLI payload/stderr/opt-out, binary differential: H4 probe → "Too narrow satin" + "Border crosses itself"; `--id good` → 0 issues; zip). `docs/evidence/P1-6c/` probe before/after on the H4 design and all 5 reference designs. Full suite **1153 passed, 0 failed, 13 skipped, 2 xfailed**. Reference renders byte-identical to baseline. Cost ~+1 s per export (cap_logo 2.9 vs 1.9 s).
+- Lessons / gotchas for future agents:
+  - Click's CliRunner mixes stderr into `.output`; any new stderr line on a success path breaks tests that `json.loads(r.output)` — keep `--json` mode stderr-quiet.
+  - Troubleshoot issues carry position + `inkscape:label`, not the element id.
+  - Our own reference designs carry engine warnings nobody saw (small_lettering 20).
+- Follow-up tasks added to ROADMAP: P1-22 (triage reference-design warnings), P1-23 (map engine warnings to element ids).
+- Needs Ruky to test on a machine?: no.
+
+### P1-8 — vtracer 1.0 support
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` (stacked on P1-6c, not yet merged) / no PR
+- Status: done (Ruky chose: port the code, don't pin)
+- What changed: `trace/lineart.py trace_to_svg` uses `vtracer.convert_file(..., Config(clustering="bw", mode="spline"))` when `vtracer.Config` exists, else the 0.6 `convert_image_to_svg_py(colormode="binary")`. Comment in `build_px_document` on 1.0's relative commands / no translate. `pyproject.toml` range unchanged (`vtracer>=0.6`, comment added) — no dependency change. CLI skill row notes both versions work.
+- How it was verified: old code under 1.0 fails the lineart end-to-end test (AttributeError), new code passes under both. `tests/test_lineart.py::TestVtracerVersions` (3, run without vtracer: API choice both ways; 0.6-style translate+absolute and 1.0-style relative/no-transform SVG build the same document). Measured on a richer test image (`docs/evidence/P1-8/`): IoU 0.6 vs 1.0 through our pipeline 0.9990 (11 px of ~10.5k), both ≈0.74 vs ink; measurement controls ink/ink=1.0, ink/3px-shift=0.524. `digitize-lineart` end to end: identical fills/strokes/tops/gate/684 stitches; DSTs differ in 11 records by 0.1 mm. Full suite **1156 passed, 0 failed** under both 0.6.15 and 1.0.0. Reference renders byte-identical.
+- Lessons / gotchas for future agents:
+  - PIL mode "1" images sum as 255 per pixel; mixing that with 0/1 counts gave a nonsense IoU — the ink-vs-ink / shifted-ink controls caught it.
+  - Test a second dependency version side by side with `python -m venv --system-site-packages` + install the other version there; the editable package stays importable.
+- Follow-up tasks added to ROADMAP: P1-24 (digitize-lineart silently drops small text while reporting gate_ok).
+- Needs Ruky to test on a machine?: no — but if you trace your own line art on a new install, vtracer 1.0 is now fine.
+
+### P1-9 — Shipped fonts found on Linux/Windows
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` (stacked on P1-8, not yet merged) / no PR
+- Status: done
+- What changed: `embroidery/lettering.py shipped_fonts_dir` mirrors the engine's reader (`lib/lettering/paths.py` → `lib/utils/paths.py get_bundled_dir`): `<extension>/fonts/src` beside `<extension>/bin` (Linux/Windows), then the macOS `Resources/fonts/src` walk it already had.
+- How it was verified: `font fonts` 0 → 140 (before run from a worktree of the old commit); `font compose --font small_font --text "Ruky Caps"` → 15 elements, 1109 stitches, engine_check 0/0, whole plan rendered and inspected (`docs/evidence/P1-9/`). `TestShippedFontsLayout` (3, no binary: Linux, macOS, none). Full suite **1161 passed, 0 failed, 11 skipped** (2 fewer skips). Reference designs don't use shipped fonts, so not re-rendered.
+- Lessons / gotchas for future agents: for any engine-bundled resource (fonts, tiles, palettes, symbols), resolve it the way `lib/utils/paths.py get_bundled_dir` does — the layout differs per OS.
+- Follow-up tasks added to ROADMAP: none.
+- Needs Ruky to test on a machine?: optional — on your Mac, `font fonts` should still list 140 (the macOS path is unchanged).
+
+### P1-10 — text-to-satin twists "B" / "r" (diagnosed; blocked on Ruky's decision)
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Status: blocked — needs Ruky (unclaimed; no code changed)
+- What was tried: rendered `Br` with routing / curve refit / one-pass each switched off — defect unchanged, so it is not downstream. Compared planned pairs to written paths per column — identical, so the defect is in `plan_text`'s junction cutting: B's upper-bowl column has its inner rail cutting across the letter (overlapping B0, 90° rung fan), the lower bowl splays at the waist, r's arm column runs a rail down inside the stem. The planner's check passes them (`_crossed` sees only consecutive rungs; overlap allowance 48 mm² on B). Built a top-layer self-crossing metric (per column, underlay stripped) and validated it on controls (plain satin 0, split 0, tight snake 4/809; with underlay left on it wrongly scored 1067 — fixed). Compared with Ink/Stitch's shipped `small_font` via `font compose`: 32/33 columns clean.
+- Evidence: `docs/evidence/P1-10/` (README with options, plots, metric scripts).
+- Lessons / gotchas for future agents:
+  - Any stitch-crossing metric must strip underlay first: the top layer always crosses its own underlay.
+  - `plan_text("B")` and `plan_text("Br")` plan different columns for the same B — compare plan vs output from the same call.
+  - Before building lettering, check the 17 shipped fonts that reach ≤ 6.5 mm (`font fonts`: size_mm × scale[0]).
+- Follow-up tasks added to ROADMAP: none yet — depends on Ruky's choice (options 1–3 in the evidence README).
+- Needs Ruky to test on a machine?: no — needs a decision.
+
+### P1-11 — JSON error shape for Click usage errors (AUDIT M4)
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Status: done
+- What changed: `cli.py GroupedCLI.main` — with root `--json`, Click usage errors (missing required option, nonexistent `click.Path`, unknown option/command, bad type) print `{"error": {"type": "UsageError", "message", "usage"}}` on stdout + `error:` on stderr, exit 1. Without `--json`: unchanged (Click text, exit 2). SPEC §4.7, CLI skill error note.
+- How it was verified: repro before (plain text, exit 2) / after; `tests/test_usage_errors_json.py` (9: five usage-error kinds, human mode unchanged, UserError unchanged, success/help/version, `--json` after the command name). Full suite **1170 passed, 0 failed**.
+- Lessons / gotchas for future agents: usage errors are raised during parsing, before `Group.invoke` — an error shim in `invoke` never sees them; override `main`.
+- Follow-up tasks added to ROADMAP: none.
+- Needs Ruky to test on a machine?: no.
+
+### P1-12 — README: Linux needs libwayland-server0 (AUDIT M7)
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Status: done
+- What changed: README "Install (dev)": the Linux note (bundled `libgbm.so.1` links the system `libwayland-server.so.0`, not shipped; `apt-get install libwayland-server0`), the headless v3.3.0 install into the path binary discovery checks, and the optional engine-source checkout + `schema extract`.
+- How it was verified: `ldd` on the bundled libs — only `libgbm.so.1` needs `libwayland-server.so.0` (owned by Debian `libwayland-server0`); other "not found" libs are optional and the engine runs without them, so they are not documented. Discovery path and `schema extract` checked in `binary.py` / `commands/schema_group.py`.
+- Lessons / gotchas for future agents: `ldd` "not found" on a PyInstaller bundle overstates requirements — only document what an engine call was seen to fail without.
+- Follow-up tasks added to ROADMAP: none.
+- Needs Ruky to test on a machine?: no.
+
+### P1-13 — Accept relative paths (AUDIT M5)
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Status: done (approved by Ruky at P0-6)
+- What changed: `project.require_absolute` resolves relative paths and `~` against the working directory (`os.path.abspath`: collapses `..`, doesn't follow symlinks) instead of refusing; empty path → `UserError`. `to_absolute` alias. `ProjectFile.load/load_or_create` and `project_lock` now use the resolved value (they discarded it before); the REPL resolves its project once at start. SPEC §1/§2.1, CLI skill rule 4.
+- How it was verified: probe — `document open --project p.json --svg design.svg` stores an absolute `svg_path`; export from a subdirectory with `../p.json` and the absolute path from `/` both work. `tests/test_relative_paths.py` (10). Full suite **1180 passed, 0 failed**. Backward compatible: every previously valid (absolute) path is unchanged.
+- Lessons / gotchas for future agents: a validate-only helper whose return value callers ignore becomes a bug the moment it starts transforming — check every call site uses the return.
+- Follow-up tasks added to ROADMAP: none.
+- Needs Ruky to test on a machine?: no.
+
+### P1-15 — CI engine-source pin v3.3.0
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Status: done
+- What changed: `.github/workflows/ci.yml` both inkstitch checkouts `ref: v3.2.2` → `v3.3.0`.
+- How it was verified: CI simulated locally (empty HOME/XDG → no binary, fresh caches; engine source at the pinned tag): v3.3.0 → 1106 passed, 0 failed, 85 skipped; v3.2.2 → 3 failed (P1-6b tests of 3.3.0-only facts). Python 3.10–3.12 not run here (3.13 local).
+- Lessons / gotchas for future agents: simulate CI with `HOME=<empty dir>` + fresh `XDG_CACHE_HOME`: hides the user-dir binary and the extracted schema cache in one go.
+- Follow-up tasks added to ROADMAP: none. P1-14 (Ruky enables Actions) is now unblocked — P1-8 and P1-15 are done.
+- Needs Ruky to test on a machine?: no — but P1-14 needs you on GitHub.
+
+### P1-16 — `export zip --png-realistic` sends the engine's realistic flag
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Status: done
+- What changed: `commands/export.py zip`:
+  - `--png-realistic` → `format-png-realistic=true` (cites `lib/extensions/zip.py`); it used to send `format-png`, pyembroidery's flat PNG.
+  - New `--x-spacing-mm`; `--y-spacing-mm` default 0 → 100 (the engine's default).
+  - A missing Inkscape is reported as a named `UserError`.
+  - `engine_output.check_zip` requires `*_realistic.png`.
+- How it was verified:
+  - `tests/test_export_zip_png.py` (9 tests; 7 fail on the old code). This includes a real-engine differential: the x-spacing 30 vs 60 mm repeat widens the DST by 30 mm. A real-engine run with Inkscape checks the archive holds `*_realistic.png`.
+  - Looked at both PNGs (`docs/evidence/P1-16/old_vs_new_png.png`).
+  - Full suite: 1189 passed, 11 skipped. Reference plan CSVs are byte-identical to the baseline.
+- Lessons / gotchas for future agents:
+  - The realistic and simple PNGs shell out to Inkscape (`png_simple.generate_png`). The container has none by default; `apt-get install -y inkscape` (1.2.2) works.
+  - `BinaryError` keeps only the first 500 characters of stderr, so the cause at the end of a traceback is lost.
+- Follow-up tasks added to ROADMAP: P1-25 (`--y-repeats`, `--png-simple`, the DPI options are not exposed).
+- Needs Ruky to test on a machine?: yes, briefly. `export zip --formats dst --png-realistic` on a machine with Inkscape; open the `_realistic.png`.
+
+### P1-14 — GitHub Actions enabled on the fork
+- Date / agent: 2026-12-10 / Ruky (recorded by Claude Code, cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: — / —
+- Status: done (Ruky)
+- What changed: Ruky enabled workflows on the fork's Actions tab. "Allow all actions" was already selected in Settings → Actions → General.
+- How it was verified: not yet. PR #6's merge commit on main had 0 check runs, so Actions was off then. The first PR to main is the proof that it is on now. Agents can't read the Actions API through the session proxy (403), so check the PR's checks list instead.
+- Lessons / gotchas for future agents: "Allow all actions" in Settings is not enough on a fork; the Actions tab has its own enable button.
+- Needs Ruky to test on a machine?: no
+
+### P1-10 — text-to-satin: catch stacked columns, fall back, point to shipped fonts (options 2 + 3)
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Status: done (Ruky chose 2 + 3; option 1 → P1-26)
+- What changed:
+  - `trace/glyph_columns.py`: new `column_shape`, `stacked_columns`, `flag_stacked`, and `STACKED_SHARE_MAX` 0.35 / `STACKED_MIN_OVERLAP_MM2` 0.5, both with measured reasoning. `plan_text` and `_plan_merged` fail a letter with a column stacked on another.
+  - `tools text-to-satin`: adds `stacked_share` and a stderr warning in human mode that names the letter and suggests `font compose`.
+  - Skills: small-lettering guidance (shipped fonts first).
+  - Fixture `small_lettering.svg` rebuilt.
+- How it was verified:
+  - Each "B" column sewn separately with underlay off: the defect is two columns over the bowl.
+  - Survey of 1,116 glyph plans in 10 fonts; 22 of the 23 flagged glyphs inspected by eye, all real defects; misses documented.
+  - `tests/test_stacked_columns.py` (20 tests, with synthetic and font controls, plus an engine differential).
+  - Full suite: 1209 passed.
+  - small_lettering: the "B" is now fill, nothing else moved; the other 4 designs' CSVs are byte-identical.
+- Lessons / gotchas for future agents:
+  - `reference_designs.py render` reads the committed fixture SVGs, so a change to a tool that builds them shows up only after `build <name>`. A rebuilt fixture trips `test_baseline_was_taken_from_the_current_fixtures` (re-baseline in its own commit).
+  - I first committed with `pytest … | tail && git commit`. `tail` exits 0, so a failing suite committed anyway; fixed in the next commit. Check pytest's own exit code.
+  - An existing test asserted a defective plan was OK (DejaVu "E" at 20 mm, stem fanned across the arm). Look at what a test pins before trusting it.
+  - Serif tucks look like stacking by share alone; the area gate separates them.
+  - The planner is not translation-invariant (P1-27).
+- Follow-up tasks added to ROADMAP: P1-26 (option 1 with pass rules), P1-27 (position-dependent planning), P1-28 (duplicate skill row).
+- Needs Ruky to test on a machine?: optional. Run `python tools/reference_designs.py build small_lettering` (or text-to-satin "Brooklyn NY" at 6 mm in DejaVu Sans Bold) and sew it; the "B" is now a tatami fill. Compare against the same text in `small_font` via `font compose`.
+
+### P1-7 — Phase 1 gate: reference designs vs baseline
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4); Ruky approved running it ("Ok")
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Status: done
+- What changed: no code. `docs/evidence/P1-7/`.
+- How it was verified:
+  - The committed fixtures render byte-identical to the baseline (all 5 designs: CSV, DST, plan SVG).
+  - Rebuilt with today's tools, only small_lettering changes: the P1-10 "B" fill, 1529 → 1527 stitches. I looked at the whole design.
+  - Engine warnings: cap_logo 3, round_patch 1, small_lettering 20 (17 rebuilt), others 0.
+- Lessons / gotchas for future agents:
+  - The safety check refuses `rm $var/...`; write `"${var:?}"`.
+  - Byte-identical render files were pruned from the evidence to keep the repo small (each full render is about 2.5 MB).
+- Follow-up tasks added to ROADMAP: P1-29 (Needs Ruky: rebuild fixtures and re-baseline).
+- Needs Ruky to test on a machine?: no
+
+### P1-29 — Rebuild reference fixtures, re-record the baseline
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4); Ruky approved ("Yes")
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Status: done
+- What changed:
+  - `docs/evidence/baseline/` moved to `docs/evidence/baseline-P0-3/`, with a "superseded" note.
+  - Fixtures rebuilt (`reference_designs.py build`): only `small_lettering.svg` changed, its "B" now a fill (P1-10).
+  - Baseline re-recorded (`render --out docs/evidence/baseline`); its README says what changed and where the old one is.
+- How it was verified:
+  - 4 designs' CSVs are byte-identical to the P0-3 baseline.
+  - small_lettering's CSV is byte-identical to the P1-7 gate's rebuilt render.
+  - `test_reference_designs.py` (fixture-hash guard included) and `test_stacked_columns.py` pass.
+- Lessons / gotchas for future agents: compare new work against `docs/evidence/baseline/` (the Phase 1 output). Folders P0-3 to P1-7 refer to `baseline-P0-3/`.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no
+
+### P1-17 — `tools *` passes on the engine's reason
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Status: done
+- What changed:
+  - `commands/tools.py run_tool_core` uses `run_extension_full`. Engine stderr goes into the payload as `engine_message` and into the no-change `note`.
+  - Tests that faked `tools_mod.run_extension` now patch `run_extension_full` through `tests/engine_fakes.py`.
+  - SPEC §2.8 and the CLI skill updated.
+- How it was verified:
+  - The engine run directly shows the errormsg on stderr with exit 0 and empty stdout.
+  - `tests/test_tools_engine_message.py`: 5 tests, a real-engine differential among them; 4 of the 5 fail on the old code.
+  - Full suite: 1214 passed, 11 skipped (pytest's own exit code 0).
+  - Reference renders are byte-identical to the baseline.
+- Lessons / gotchas for future agents:
+  - Run directly, the binary needs `INKSTITCH_OFFLINE_SCRIPT=true`, and a document with no `inkstitch_svg_version` makes it want a display.
+  - A first tool run after `document open` returns the version-upgraded document even when the tool did nothing (P1-30).
+  - `extra_payload`'s truthiness doubles as "pre-processing changed the doc", so don't add report fields to it.
+- Follow-up tasks added to ROADMAP: P1-30.
+- Needs Ruky to test on a machine?: no
+
+### P1-18 — gate fill-method check: "not checked" instead of a silent pass
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Status: done
+- What changed: `artifact/gate.py` `plan_hash` returns a reason on failure. A failed render adds a `fill_method_not_checked` warning (engine stderr or exception text). SPEC gate row and the CLI skill updated.
+- How it was verified:
+  - `tests/test_gate_fill_method_not_checked.py` (6 tests; 4 fail on the old code, 1 runs a non-existent binary unmocked, 1 runs the real engine).
+  - Full suite: 1220 passed.
+- Lessons / gotchas for future agents: `check_ignored_fill_methods` imports `discover`/`run_extension_full` inside the function, so patch them on `cli_anything_inkstitch.binary`.
+- Follow-up tasks added to ROADMAP: P1-31 (no-binary case).
+- Needs Ruky to test on a machine?: no
+
+### P1-19 — flaky `test_dense_and_simplified_rails_stitch_the_same`: not reproduced
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Status: ⚠ blocked: not reproducible; unclaimed
+- What changed: nothing in code.
+- What was tried:
+  - 3 back-to-back full-suite runs: 1220 passed each.
+  - 32 runs of `TestStitchPlanEquivalence` in 4 parallel workers sharing the engine's on-disk stitch-plan cache: 0 failures.
+  - About 10 more full runs during P1-6b … P1-18: all passed.
+  - Measured the margin: dense and simplified both give 60 stitches (ratio 1.0), so failing needs at least 3 stitches of difference, an empty plan or an engine crash.
+  - Read the engine's cache (`lib/utils/cache.py`): one diskcache per user, cleared wholesale when `check()` warns. The key (`lib/elements/element.py get_cache_key`) covers params, parsed path, style and the previous stitch, so it was not shown to be the cause.
+- Lessons / gotchas for future agents: when a test fails once, save its output before re-running; P1-6a didn't, and the cause can't be recovered now. Leading guess: memory pressure in that period (the suite was OOM-killed in the foreground then).
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no
+
+### P1-20 — engine clamps ship with the package
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Status: done
+- What changed:
+  - `schema extract --write-clamp-table` (new, optional flag) writes the mined clamps to `schema/engine_clamps.json`, which is shipped in the wheel. 122 clamps for v3.3.0.
+  - `bootstrap_schema()` merges them into the params it lists (30 of them) and records `source.engine_clamps_from`.
+  - SPEC §2.4/§3.2 and the CLI skill updated.
+- How it was verified:
+  - `tests/test_clamp_table.py` (12 tests): the shipped table equals a fresh extraction; on the bootstrap schema `params set --row-spacing-mm 0.05` is refused (before: written silently); `validate static` flags it.
+  - `pip wheel .` contains the JSON.
+  - Full suite: 1232 passed, 11 skipped, 2 xfailed (pytest exit code 0).
+- Lessons / gotchas for future agents: the bootstrap schema refuses params it doesn't list, so clamps on those (fill pull comp, `zigzag_angle`) were never reachable there. Only the 30 listed ones were the gap. When moving to a new Ink/Stitch release, re-run `schema extract --write-clamp-table` or the staleness test fails.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no
+
+### P1-21 — usual ranges reviewed
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Status: done
+- What changed:
+  - Every hand-picked usual range in `schema/bootstrap.py` now has its reason beside it.
+  - 10 ranges tightened (e.g. fill `max_stitch_length_mm` 0.1–10 → 1.5–7).
+  - `fill_coverage`'s range dropped (wrong unit).
+  - Ripple ranges marked unreviewed.
+  - SPEC and the CLI skill updated.
+- How it was verified:
+  - `docs/evidence/P1-21/measure.py` measured engine output at each value, against known-answer controls.
+  - `tests/test_usual_ranges.py` (24 tests).
+  - No reference design gains a warning.
+  - Full suite: 1256 passed, 11 skipped, 2 xfailed (pytest exit code 0).
+- Lessons / gotchas for future agents: a test SVG declaring `inkstitch_svg_version` 3 gets `max_stitch_length_mm=3` stamped on its fills by the engine (`lib/update.py _update_to_four`), so "default" measures 3 mm, not 4. Declare version 4 in measurement fixtures.
+- Follow-up tasks added to ROADMAP: P1-32 (wrong bootstrap defaults/types; ripple ranges).
+- Needs Ruky to test on a machine?: no, though the bounds are starting points until a sew-out (P3-7) confirms them.
+
+### P1-22 — reference-design engine warnings: all harmless
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Status: done
+- What changed: no builder change. `tests/test_reference_designs.py::test_engine_warnings_are_the_accepted_set` pins the 21 accepted warnings, with each verdict stated next to the set.
+- How it was verified:
+  - Each warned element was rewritten into the form its warning asks for (closed rail broken at the start node, implied rungs drawn in, dangling rung extended) and rendered by the engine. Plans were identical across the whole design: no penetration moves more than 0.001 mm.
+  - Control: sliding a rung 1 px changes the plan.
+  - Two-rung rails checked against the engine's longest-two rule.
+  - Whole-design renders inspected by eye.
+  - Full suite: 1261 passed, 11 skipped, 2 xfailed (pytest exit code 0).
+- Lessons / gotchas for future agents:
+  - An element rendered alone (`stitch_plan_svg(ids=[…])`) can differ from the same element in the design in its opening tie-in, so compare whole designs.
+  - The engine's rung-intersection validation is stricter than shapely on a rung that ends exactly on a rail node, while stitching still uses that rung.
+- Follow-up tasks added to ROADMAP: P1-33 (ring seam tail).
+- Needs Ruky to test on a machine?: no
+
+### P1-23 — engine warnings name their element
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Status: done
+- What changed:
+  - New `svg/issue_owner.py`: troubleshoot position → element geometry in engine px space; ties settled by re-running troubleshoot on each tied element alone.
+  - `validate run` and export `engine_check` issues now carry `id` (or `id: null` + `id_candidates`).
+  - SPEC and the CLI skill updated.
+- How it was verified:
+  - `docs/evidence/P1-23/ground_truth.py`: per-element troubleshoot runs as truth on all 5 reference designs. 21/21 issues traced to the right element; geometry alone 0 wrong, 5 ties, all settled by the engine.
+  - `tests/test_issue_owner.py` (13 tests, including a mm-unit document with a transformed group, with a raw-coordinates control).
+  - Full suite: 1274 passed, 11 skipped, 2 xfailed (pytest exit code 0).
+- Lessons / gotchas for future agents: a fill's area contains every point of a letter on top of it, so geometry alone can't separate them. The engine's own per-element run can. The tie-breaking runs cost about 1–2 s each; the full suite went from ~290 s to ~375 s because export tests now pay for them.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no
+
+### P1-24 — digitize-lineart reports ink it did not stitch
+- Date / agent: 2026-12-10 / Claude Code (cloud sessions; started in 01TBisgpV3oh4rCq2wWo73Z4, finished in a follow-up session)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Status: done
+- What changed:
+  - `trace/lineart.py uncovered_ink`: judges each ink pixel against the strokes (registered onto the medial axis), groups leftovers, reports patches ≥ 1 mm² that reach more than a line width past stitched ink.
+  - `tools digitize-lineart` payload: `uncovered_ink: [{bbox_mm, area_mm2}]` and `coverage_ok`; human-mode stderr warning; overlay paints uncovered ink magenta. `gate_ok` unchanged (report, not block).
+  - CLI skill row updated.
+- How it was verified:
+  - `docs/evidence/P1-24/coverage_controls.py`: the test image is drawn from code, so each shape's pixels are known. base reports only the text, no_text nothing, text_free only the text.
+  - base_2x reports the text and 47.6 mm² of the eye outline. Checked on the exported DST (`preview stitch-sim`): that half of the ellipse really is not sewn (cause: P1-35).
+  - `tests/test_lineart.py`: `TestUncoveredInk` (10 synthetic-raster tests), `TestUncoveredInkOnTheCommand` (real engine, with/without text), and the existing end-to-end test now asserts a clean drawing reports nothing.
+  - Full suite: pytest exit code 0 (1285 passed, 12 skipped, 2 xfailed; every skip is a missing fixture, Inkscape or stitchpilot).
+- Lessons / gotchas for future agents:
+  - The WIP note called base_2x a false positive. It was a true one: look at the sewn file before tuning a detector to stay quiet.
+  - An area threshold in mm can't separate corner nubs from dropped marks: the same nub is 1 mm² at 50 mm and 4 mm² at 100 mm. Reach past stitched ink, relative to line thickness, separates them (nubs ≤ 1x, dropped letters ≥ 3.5x).
+  - `pyproject` sets `addopts = "-q"`, so `pytest -q` prints no pass/fail summary line; check the exit code or pass `-o addopts=""`.
+- Follow-up tasks added to ROADMAP: P1-35 (step-5 alignment deletes real strokes at higher resolution).
+- Needs Ruky to test on a machine?: no
+
+### P1-35 — digitize-lineart step 5 measures, not snaps
+- Date / agent: 2026-12-10 / Claude Code (cloud session, follow-up to P1-24)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Status: done
+- What changed: `lineart.stroke_offset` registers the centerlines onto the ink's distance field; step 5 of `tools digitize-lineart` applies that measured offset instead of matching bboxes. `uncovered_ink` shares the helpers.
+- How it was verified:
+  - Probe (`docs/evidence/P1-35/probe_offset.py`): before step 5 the engine's strokes already sat on the ink's centerline (10.5 px for a 6 px line after an 8 px margin). The measured offset is (0, 0) on all four control images.
+  - base_2x: spurs removed 4 → 0; eye outline unstitched 55.6% → 0.0%; only the text reported. Whole sewn designs inspected (`preview stitch-sim`).
+  - New and extended tests fail on the old step 5 and pass now.
+  - Full suite: 1287 passed, 12 skipped (same environmental skips as P1-24), 2 xfailed (pytest exit code 0).
+- Lessons / gotchas for future agents: "position must be measured" was right, but a bbox is the wrong measurement for centerlines, which sit half a line width inside their ink.
+- Follow-up tasks added to ROADMAP: P1-36 (recovery pass stitches a chord across a thick ring).
+- Needs Ruky to test on a machine?: no

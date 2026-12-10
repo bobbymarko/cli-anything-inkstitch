@@ -1,0 +1,16 @@
+{
+ "controls": {
+  "square_37mm_default_tatami (expect area 1369, average ~1.67 = P0-1's 2281 st)": {
+   "stitches": 2221,
+   "area_mm2": 1369.0,
+   "average_per_mm2": 1.62,
+   "peak_per_mm2_0.5mm_cell": 24.0
+  },
+  "satin_30x4mm_no_underlay (expect area 120, ~150 st, average ~1.25)": {
+   "stitches": 160,
+   "area_mm2": 120.0,
+   "average_per_mm2": 1.33,
+   "peak_per_mm2_0.5mm_cell": 12.0
+  }
+ }
+}

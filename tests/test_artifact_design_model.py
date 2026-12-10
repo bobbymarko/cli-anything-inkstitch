@@ -501,7 +501,8 @@ class TestSetAttrValidation:
         from cli_anything_inkstitch.schema import cache
         canned = {"stitch_types": {"auto_fill": {"params": {
             "angle": {"type": "float"},
-            "row_spacing_mm": {"type": "float", "min": 0.05, "max": 5.0},
+            "row_spacing_mm": {"type": "float", "min": 0.05, "max": 5.0,
+                               "engine_min": 0.1},
             "join_style": {"type": "dropdown",
                            "options": ["Round", "Mitered", "Beveled"]},
         }}}}
@@ -529,10 +530,19 @@ class TestSetAttrValidation:
                                    "name": "join_style", "value": "miter"}])
 
     def test_out_of_range_rejected(self, tmp_path, monkeypatch):
+        # below the engine's clamp (engine_min): the engine would silently
+        # stitch 0.1 mm, so the edit is refused (P1-6b)
         project = self._project_with_schema(tmp_path, monkeypatch)
         with pytest.raises(UserError):
             apply_edits(project, [{"op": "set_attr", "id": "elem_fill",
-                                   "name": "row_spacing_mm", "value": "99"}])
+                                   "name": "row_spacing_mm", "value": "0.05"}])
+
+    def test_unusual_but_legal_value_is_written(self, tmp_path, monkeypatch):
+        # outside the hand-picked usual range (min/max) but legal to the
+        # engine: written, not refused — the range is a starting point
+        project = self._project_with_schema(tmp_path, monkeypatch)
+        apply_edits(project, [{"op": "set_attr", "id": "elem_fill",
+                               "name": "row_spacing_mm", "value": "6"}])
 
     def test_unknown_attr_passes_through(self, tmp_path, monkeypatch):
         project = self._project_with_schema(tmp_path, monkeypatch)

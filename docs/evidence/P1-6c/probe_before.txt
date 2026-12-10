@@ -1,0 +1,7 @@
+H4 probe (all)               exit=0 stitches=999  (no engine_check in payload)
+H4 probe --id good           exit=0 stitches=978  (no engine_check in payload)
+reference cap_logo           exit=0 stitches=4874  (no engine_check in payload)
+reference round_patch        exit=0 stitches=9104  (no engine_check in payload)
+reference small_lettering    exit=0 stitches=1529  (no engine_check in payload)
+reference tight_curves       exit=0 stitches=1668  (no engine_check in payload)
+reference wide_shape         exit=0 stitches=2627  (no engine_check in payload)

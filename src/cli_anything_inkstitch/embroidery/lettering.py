@@ -75,10 +75,24 @@ def _read_maybe_xz(base: Path) -> bytes | None:
 
 
 def shipped_fonts_dir(binary_path: str | None) -> Path | None:
-    """fonts/src inside the installed binary's Resources, if present."""
+    """The fonts the installed Ink/Stitch ships, where the engine itself looks.
+
+    Engine reader: lib/lettering/paths.py (``get_bundled_dir("fonts")`` +
+    ``src``), via lib/utils/paths.py ``get_bundled_dir``: in the frozen
+    binary that is ``_MEIPASS/../fonts/src`` on Linux and Windows (the
+    executable sits in ``<extension>/bin``, so ``<extension>/fonts/src``) and
+    ``_MEIPASS/../Resources/fonts/src`` on macOS. Only the macOS shape used to
+    be checked, so Linux listed 0 of the 140 shipped fonts (P1-9).
+    """
     if not binary_path:
         return None
-    for up in Path(binary_path).parents:
+    exe = Path(binary_path).resolve()
+    # Linux / Windows release layout: <extension>/bin/inkstitch -> <extension>/fonts/src
+    cand = exe.parent.parent / "fonts" / "src"
+    if cand.is_dir():
+        return cand
+    # macOS app bundle: …/Contents/MacOS/inkstitch -> …/Contents/Resources/fonts/src
+    for up in exe.parents:
         cand = up / "Resources" / "fonts" / "src"
         if cand.is_dir():
             return cand

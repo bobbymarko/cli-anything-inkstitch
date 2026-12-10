@@ -44,10 +44,22 @@ def _empty_project() -> dict[str, Any]:
 
 
 def require_absolute(path: str, label: str = "path") -> str:
-    p = Path(path)
-    if not p.is_absolute():
-        raise UserError(f"{label} must be absolute: {path}")
-    return str(p)
+    """The absolute form of a path given on the command line.
+
+    A relative path resolves against the current working directory, and
+    ``~`` expands (P1-13, AUDIT M5; relative paths used to be refused).
+    Normalized with os.path.abspath, which collapses ``..`` without
+    following symlinks, so the same file always gets the same project
+    identity. Callers must use the returned value: everything stored in the
+    project (svg_path, outputs) is absolute, so a project keeps working
+    when it is later used from another directory. The name is kept for
+    backward compatibility."""
+    if path is None or str(path).strip() == "":
+        raise UserError(f"{label}: empty path")
+    return os.path.abspath(os.path.expanduser(str(path)))
+
+
+to_absolute = require_absolute
 
 
 class ProjectFile:
@@ -57,7 +69,7 @@ class ProjectFile:
 
     @classmethod
     def load(cls, path: str) -> "ProjectFile":
-        require_absolute(path, "project")
+        path = require_absolute(path, "project")
         p = Path(path)
         if not p.exists():
             raise ProjectError(f"project not found: {path}")
@@ -73,7 +85,7 @@ class ProjectFile:
 
     @classmethod
     def load_or_create(cls, path: str) -> tuple["ProjectFile", bool]:
-        require_absolute(path, "project")
+        path = require_absolute(path, "project")
         p = Path(path)
         if p.exists():
             return cls.load(path), False
@@ -121,7 +133,7 @@ class ProjectFile:
 @contextmanager
 def project_lock(project_path: str):
     """Hold a file lock on the project for the duration of a command."""
-    require_absolute(project_path, "project")
+    project_path = require_absolute(project_path, "project")
     lock_path = project_path + ".lock"
     lock = FileLock(lock_path, timeout=30)
     with lock:
