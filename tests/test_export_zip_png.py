@@ -90,6 +90,46 @@ class TestArgumentMapping:
         assert (args["x-repeats"], float(args["x-spacing"]), float(args["y-spacing"])) == (
             "3", 42.5, 7.0)
 
+    def test_png_simple_and_dpi_send_the_engine_flags(self, fixture_svg, project_path, tmp_path):
+        # P1-25: lib/extensions/zip.py Zip.__init__ option names
+        r, run = self._zip_cmd(fixture_svg, project_path, tmp_path, "--png-simple",
+                               "--png-simple-line-width-mm", "0.5", "--dpi-simple", "150",
+                               "--dpi-realistic", "72",
+                               archive=_zip("embroidery.dst", "embroidery_simple.png"))
+        assert r.exit_code == 0, r.output
+        args = run.call_args.kwargs["args"]
+        assert args["format-png-simple"] == "true"
+        assert float(args["png-simple-line-width"]) == 0.5
+        assert (args["dpi-simple"], args["dpi-realistic"]) == ("150", "72")
+
+    def test_png_defaults_are_the_engines(self, fixture_svg, project_path, tmp_path):
+        r, run = self._zip_cmd(fixture_svg, project_path, tmp_path, "--png-simple",
+                               archive=_zip("embroidery.dst", "embroidery_simple.png"))
+        assert r.exit_code == 0, r.output
+        args = run.call_args.kwargs["args"]
+        assert float(args["png-simple-line-width"]) == 0.3
+        assert (args["dpi-simple"], args["dpi-realistic"]) == ("300", "300")
+
+    def test_y_repeats_is_passed_through(self, fixture_svg, project_path, tmp_path):
+        r, run = self._zip_cmd(fixture_svg, project_path, tmp_path, "--y-repeats", "2",
+                               archive=_zip("embroidery.dst"))
+        assert r.exit_code == 0, r.output
+        assert run.call_args.kwargs["args"]["y-repeats"] == "2"
+
+    def test_a_missing_simple_render_is_caught(self, fixture_svg, project_path, tmp_path):
+        r, _ = self._zip_cmd(fixture_svg, project_path, tmp_path, "--png-simple",
+                             archive=_zip("embroidery.dst"))
+        assert r.exit_code != 0
+        assert "png-simple" in r.stdout
+
+    def test_missing_inkscape_is_named_for_png_simple(self, fixture_svg, project_path, tmp_path):
+        err = BinaryError("zip", 1, "Traceback ...\ninkex.command.CommandNotFound: "
+                          "Can not find the command: 'inkscape'")
+        r, _ = self._zip_cmd(fixture_svg, project_path, tmp_path, "--png-simple",
+                             side_effect=err)
+        assert r.exit_code != 0
+        assert "Inkscape" in r.stdout and "--png-simple" in r.stdout
+
     def test_missing_inkscape_is_named(self, fixture_svg, project_path, tmp_path):
         err = BinaryError("zip", 1, "Traceback ...\n" + "x" * 800 +
                           "\ninkex.command.CommandNotFound: Can not find the command: 'inkscape'")
@@ -157,3 +197,86 @@ class TestRealEngine:
         assert any(n.endswith("_realistic.png") for n in names), names
         assert not any(n.endswith(".png") and not n.endswith("_realistic.png") for n in names)
         assert p["files"] == names
+
+
+LINE = """<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkstitch="http://inkstitch.org/namespace"
+ width="20mm" height="20mm" viewBox="0 0 75.590551 75.590551">
+ <path id="ln" d="M10,10 L60,60" fill="none" stroke="#00c" stroke-width="1"/>
+</svg>"""
+
+
+def _dst_extent(zpath):
+    import pyembroidery
+    z = zipfile.ZipFile(zpath)
+    pat = pyembroidery.read_dst(io.BytesIO(z.read(next(n for n in z.namelist() if n.endswith(".dst")))))
+    xs = [s[0] for s in pat.stitches if s[2] == pyembroidery.STITCH]
+    ys = [s[1] for s in pat.stitches if s[2] == pyembroidery.STITCH]
+    return (max(xs) - min(xs)) / 10.0, (max(ys) - min(ys)) / 10.0
+
+
+def _png_size(zpath, suffix):
+    from PIL import Image
+    z = zipfile.ZipFile(zpath)
+    return Image.open(io.BytesIO(z.read(next(n for n in z.namelist() if n.endswith(suffix))))).size
+
+
+@pytest.mark.skipif(discover() is None, reason="Ink/Stitch binary not installed")
+class TestRealEngineP1_25:
+    def test_y_repeats_make_y_spacing_take_effect(self, tmp_path):
+        """Differential: two rows at 30 vs 60 mm -- height grows by 30 mm;
+        and one row ignores the spacing (the pre-P1-25 behaviour)."""
+        runner, proj = _project(tmp_path)
+        h = {}
+        for rows, sp in ((2, 30), (2, 60), (1, 30), (1, 60)):
+            out = tmp_path / f"y{rows}_{sp}.zip"
+            _export_zip(runner, proj, out, "--y-repeats", str(rows), "--y-spacing-mm", str(sp))
+            h[rows, sp] = _dst_extent(out)[1]
+        assert h[2, 60] - h[2, 30] == pytest.approx(30, abs=0.5)
+        assert h[1, 60] == pytest.approx(h[1, 30], abs=0.05)
+
+    @pytest.mark.skipif(shutil.which("inkscape") is None,
+                        reason="the PNG renders need Inkscape on PATH")
+    def test_dpi_scales_the_simple_render(self, tmp_path):
+        runner, proj = _project(tmp_path)
+        sizes = {}
+        for dpi in (100, 200):
+            out = tmp_path / f"s{dpi}.zip"
+            p = _export_zip(runner, proj, out, "--png-simple", "--dpi-simple", str(dpi))
+            assert any(n.endswith("_simple.png") for n in p["files"]), p["files"]
+            sizes[dpi] = _png_size(out, "_simple.png")
+        assert sizes[200][0] == pytest.approx(2 * sizes[100][0], abs=2)
+        assert sizes[200][1] == pytest.approx(2 * sizes[100][1], abs=2)
+
+    @pytest.mark.skipif(shutil.which("inkscape") is None,
+                        reason="the PNG renders need Inkscape on PATH")
+    def test_dpi_scales_the_realistic_render(self, tmp_path):
+        runner, proj = _project(tmp_path)
+        sizes = {}
+        for dpi in (100, 200):
+            out = tmp_path / f"r{dpi}.zip"
+            _export_zip(runner, proj, out, "--png-realistic", "--dpi-realistic", str(dpi))
+            sizes[dpi] = _png_size(out, "_realistic.png")
+        assert sizes[200][0] == pytest.approx(2 * sizes[100][0], abs=2)
+
+    @pytest.mark.skipif(shutil.which("inkscape") is None,
+                        reason="the PNG renders need Inkscape on PATH")
+    def test_line_width_changes_the_simple_render(self, tmp_path):
+        """Differential: thicker lines put more ink on the same canvas. A
+        single running stitch, so the lines don't merge (a fill saturates)."""
+        from PIL import Image
+        svg, proj = tmp_path / "line.svg", str(tmp_path / "line.json")
+        svg.write_text(LINE)
+        runner = CliRunner()
+        _open(runner, str(svg), proj)
+        ink = {}
+        for lw in (0.1, 0.8):
+            out = tmp_path / f"lw{lw}.zip"
+            _export_zip(runner, proj, out, "--png-simple", "--png-simple-line-width-mm", str(lw),
+                        "--dpi-simple", "150")
+            z = zipfile.ZipFile(out)
+            img = Image.open(io.BytesIO(z.read(next(n for n in z.namelist()
+                                                    if n.endswith("_simple.png"))))).convert("RGBA")
+            img.save(tmp_path / f"lw{lw}.png")
+            # opaque white canvas: count thread-coloured pixels
+            ink[lw] = sum(1 for px in img.get_flattened_data() if min(px[:3]) < 200)
+        assert ink[0.8] > 1.5 * ink[0.1], ink
