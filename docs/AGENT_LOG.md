@@ -280,3 +280,17 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
   - Tests isolate the cache dir → bootstrap schema unless a test extracts the real one (`mined_schema` fixture).
 - Follow-up tasks added to ROADMAP: P1-20 (bootstrap fallback has no clamps), P1-21 (review the hand-picked usual ranges).
 - Needs Ruky to test on a machine?: no.
+
+### P1-6c — Engine warnings in the export payload (AUDIT H4)
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` (stacked on P1-6b, not yet merged) / no PR
+- Status: done
+- What changed: `engine_output.engine_check` runs `troubleshoot` over the export's own selection and parses the validation layer; never raises. `export file` / `export zip` add it to the payload as `engine_check` after writing (non-blocking, exit code unchanged); human mode prints one stderr `warning:` line, `--json` stays quiet on stderr; new `--no-engine-check` flag (backward compatible). SPEC §2.11, CLI skill export rows, CLAUDE.md layout.
+- Before: the AUDIT H4 probe (one-rail satin + zero-area fill) exported with exit 0 / 999 stitches and nothing else.
+- How it was verified: `tests/test_export_engine_check.py` (14: parser/failure modes with the engine faked, CLI payload/stderr/opt-out, binary differential: H4 probe → "Too narrow satin" + "Border crosses itself"; `--id good` → 0 issues; zip). `docs/evidence/P1-6c/` probe before/after on the H4 design and all 5 reference designs. Full suite **1153 passed, 0 failed, 13 skipped, 2 xfailed**. Reference renders byte-identical to baseline. Cost ~+1 s per export (cap_logo 2.9 vs 1.9 s).
+- Lessons / gotchas for future agents:
+  - Click's CliRunner mixes stderr into `.output`; any new stderr line on a success path breaks tests that `json.loads(r.output)` — keep `--json` mode stderr-quiet.
+  - Troubleshoot issues carry position + `inkscape:label`, not the element id.
+  - Our own reference designs carry engine warnings nobody saw (small_lettering 20).
+- Follow-up tasks added to ROADMAP: P1-22 (triage reference-design warnings), P1-23 (map engine warnings to element ids).
+- Needs Ruky to test on a machine?: no.
