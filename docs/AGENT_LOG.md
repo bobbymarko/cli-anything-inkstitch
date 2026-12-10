@@ -1065,3 +1065,4 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: a raster can't say which shape is in front; largest-first put the sun over the mountain and its row ends beaded over the slope. Joint overlap and mitre options don't change a failing M plan: the outline check runs before the join tidy.
 - Follow-up tasks added to ROADMAP: none. Open: M junctions (one M fails the outline check at 3.2 % outside and sews as fill; the other is satin but bulky at the top-left join). Planner junction work, P1-26 area.
 - Needs Ruky to test on a machine?: a test stitch-out of out/summit.dst on a cap when convenient (with P3-7).
+- Auto-digitizer notes (Ruky asked): every change this design needed is written as a rule in skills/embroidery-digitization/SKILL.md §16 "Raster logo → cap file".

@@ -72,6 +72,8 @@ The first version sewed everything as tatami at one angle. After review:
   the outline check (3.2 % outside) and sews as a fill. This needs work
   in the satin planner's junction handling (P1-26).
 
+All of these, written as rules for a future auto-digitizer: skills/embroidery-digitization/SKILL.md §16.
+
 ## Control: the same logo as vectors
 
 The first version of the source, converted text-to-path and run through
