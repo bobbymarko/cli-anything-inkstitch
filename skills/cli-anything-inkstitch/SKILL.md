@@ -309,7 +309,9 @@ below 0.1, negative fill `pull_compensation_mm`, `repeats` 0, `zigzag_angle`
 past ±89…). The bounds are mined from the reading code and cited
 (`schema get-stitch-type` shows `engine_min` / `engine_max` /
 `engine_clamp_source`). These clamps ship with the package, so they apply
-even without the engine source (bootstrap schema). A value outside the usual `min`/`max` is legal: it is
+even without the engine source (bootstrap schema). The usual `min`/`max` follow the digitization skill's starting
+numbers (e.g. fill `max_stitch_length_mm` 1.5–7, `row_spacing_mm` 0.2–0.6,
+satin `zigzag_spacing_mm` 0.3–0.6). A value outside them is legal: it is
 written and `range_warnings` says so — treat that as "double-check", not
 "wrong".
 

@@ -21,6 +21,13 @@ from pathlib import Path
 #   geometry_requirements: list of strings describing what the SVG element needs
 #   params: dict of param_name -> {type, default, min, max, unit, gui_text, description, enum?}
 
+# Usual ranges ("min"/"max" below) — reviewed in P1-21, evidence in
+# docs/evidence/P1-21/ (measure.py: engine stitch output at each value).
+# They are NOT engine limits (those are the mined engine_min/engine_max, which
+# refuse): a value outside one is written with a range_warning meaning
+# "double-check this". Every bound is a tunable starting point with its
+# reason beside it; "skill" = skills/embroidery-digitization/SKILL.md.
+
 _FLOAT = "float"
 _BOOL = "boolean"
 _INT = "int"
@@ -36,13 +43,23 @@ STITCH_TYPES: dict[str, dict] = {
                                        "gui_text": "Angle of lines of stitches"},
             "expand_mm":             {"type": _FLOAT, "default": 0.0,   "unit": "mm",
                                        "gui_text": "Expand"},
-            "max_stitch_length_mm":  {"type": _FLOAT, "default": 3.0,   "unit": "mm", "min": 0.1, "max": 10.0,
+            # 1.5–7.0: on a 30 mm square the engine default (4 mm) sews 1531
+            # stitches; 1.5 mm sews 3571 (2.3x), 1 mm 5131, 0.1 mm 24388 (16x,
+            # all needle holes). Above ~7 mm a stitch is a loose float that
+            # snags (the skill's satin "ropes" from 8 mm for the same reason).
+            "max_stitch_length_mm":  {"type": _FLOAT, "default": 3.0,   "unit": "mm", "min": 1.5, "max": 7.0,
                                        "gui_text": "Maximum fill stitch length"},
-            "row_spacing_mm":        {"type": _FLOAT, "default": 0.25,  "unit": "mm", "min": 0.05, "max": 5.0,
+            # 0.2–0.6: the skill's span from heavy coverage (0.20–0.25) to
+            # light/show-through (0.4–0.6). Measured: 0.15 mm sews 1.6x the
+            # stitches of 0.25; past 0.6 the fabric shows between rows.
+            "row_spacing_mm":        {"type": _FLOAT, "default": 0.25,  "unit": "mm", "min": 0.2, "max": 0.6,
                                        "gui_text": "Spacing between rows"},
             "running_stitch_length_mm": {"type": _FLOAT, "default": 1.5, "unit": "mm",
                                        "gui_text": "Running stitch length"},
-            "staggers":              {"type": _INT,   "default": 4,     "min": 1, "max": 20,
+            # 3–8: skill — default 4, raise to 5–8 for dense fabric; 2–3
+            # "almost never useful" (visible slots). 3 is kept usual so only
+            # the clearly slotting 1–2 and past-advice >8 warn.
+            "staggers":              {"type": _INT,   "default": 4,     "min": 3, "max": 8,
                                        "gui_text": "Stagger rows this many times before repeating"},
             "fill_underlay":         {"type": _BOOL,  "default": False, "gui_text": "Fill underlay"},
             "fill_underlay_angle":   {"type": _STR,   "default": "",    "gui_text": "Fill underlay angle (comma-separated for multiple)"},
@@ -63,18 +80,29 @@ STITCH_TYPES: dict[str, dict] = {
             "max_stitch_length_mm":  {"type": _FLOAT, "default": 3.0, "unit": "mm"},
             "row_spacing_mm":        {"type": _FLOAT, "default": 0.25, "unit": "mm"},
             "end_row_spacing_mm":    {"type": _FLOAT, "default": 0.25, "unit": "mm"},
-            "staggers":              {"type": _INT,   "default": 4, "min": 1, "max": 20},
+            "staggers":              {"type": _INT,   "default": 4, "min": 3, "max": 8},  # as auto_fill
         },
     },
     "running_stitch": {
         "defining_attribute": None,
         "geometry_requirements": ["stroke"],
         "params": {
-            "running_stitch_length_mm": {"type": _FLOAT, "default": 1.5, "unit": "mm", "min": 0.1, "max": 10.0,
+            # 0.8–5.0: the skill beans small lettering at ~0.9 mm, so 0.8 is
+            # the shortest deliberate use; at 0.5 mm a 30 mm line sews 3.3x
+            # the stitches of 2.5 and the engine floors stitches near 0.2 mm.
+            # Long values only lengthen straight runs — on a 5 mm-radius curve
+            # the engine's tolerance holds stitches to 2.8 mm whatever is set
+            # — and a single thread over 5 mm lies loose on the fabric.
+            "running_stitch_length_mm": {"type": _FLOAT, "default": 1.5, "unit": "mm", "min": 0.8, "max": 5.0,
                                           "gui_text": "Running stitch length"},
-            "repeats":               {"type": _INT,   "default": 1, "min": 1, "max": 20,
+            # 1–4: every repeat sews back into the same needle holes; past 4
+            # passes the stacked thread is better done as bean/satin. No
+            # sew-out behind the 4 yet.
+            "repeats":               {"type": _INT,   "default": 1, "min": 1, "max": 4,
                                        "gui_text": "Times to run down and back"},
-            "bean_stitch_repeats":   {"type": _INT,   "default": 0, "min": 0, "max": 20},
+            # 0–2: 1 = the skill's "3-pass" bean, 2 = 5 threads per hole;
+            # 3+ puts 7+ threads through each hole.
+            "bean_stitch_repeats":   {"type": _INT,   "default": 0, "min": 0, "max": 2},
             "ties":                  {"type": _BOOL,  "default": True},
         },
     },
@@ -84,8 +112,8 @@ STITCH_TYPES: dict[str, dict] = {
         "params": {
             "stroke_method":         {"type": _STR,   "default": "bean_stitch"},
             "running_stitch_length_mm": {"type": _FLOAT, "default": 1.5, "unit": "mm"},
-            "bean_stitch_repeats":   {"type": _INT,   "default": 1, "min": 1, "max": 20},
-            "repeats":               {"type": _INT,   "default": 1, "min": 1, "max": 20},
+            "bean_stitch_repeats":   {"type": _INT,   "default": 1, "min": 1, "max": 2},  # as running_stitch
+            "repeats":               {"type": _INT,   "default": 1, "min": 1, "max": 4},  # as running_stitch
         },
     },
     "zigzag_stitch": {
@@ -94,9 +122,12 @@ STITCH_TYPES: dict[str, dict] = {
         "params": {
             "stroke_method":         {"type": _STR,   "default": "zigzag_stitch"},
             "satin_column":          {"type": _BOOL,  "default": False},
-            "zigzag_spacing_mm":     {"type": _FLOAT, "default": 0.4, "unit": "mm", "min": 0.1, "max": 5.0},
+            # 0.3–5.0: below 0.3 thread builds up (skill, satin spacing). A
+            # stroke zigzag is often a deliberately open decorative line, so
+            # the satin "gaps above 0.6" rule does not apply; 5 is unreviewed.
+            "zigzag_spacing_mm":     {"type": _FLOAT, "default": 0.4, "unit": "mm", "min": 0.3, "max": 5.0},
             "running_stitch_length_mm": {"type": _FLOAT, "default": 1.5, "unit": "mm"},
-            "repeats":               {"type": _INT,   "default": 1, "min": 1, "max": 20},
+            "repeats":               {"type": _INT,   "default": 1, "min": 1, "max": 4},  # as running_stitch
         },
     },
     "ripple_stitch": {
@@ -104,6 +135,8 @@ STITCH_TYPES: dict[str, dict] = {
         "geometry_requirements": ["stroke"],
         "params": {
             "stroke_method":         {"type": _STR,   "default": "ripple_stitch"},
+            # UNREVIEWED (P1-21): the skill gives no ripple numbers and none
+            # were measured. These four are loose sanity bounds only.
             "line_count":            {"type": _INT,   "default": 10, "min": 1, "max": 200},
             "exponent":              {"type": _FLOAT, "default": 1.0, "min": 0.1, "max": 10.0},
             "skip_start":            {"type": _INT,   "default": 0, "min": 0, "max": 100},
@@ -122,9 +155,16 @@ STITCH_TYPES: dict[str, dict] = {
         "geometry_requirements": ["stroke", "two_rails_with_rungs"],
         "params": {
             "satin_column":          {"type": _BOOL,  "default": True},
-            "pull_compensation_mm":  {"type": _FLOAT, "default": 0.0, "unit": "mm", "min": -10.0, "max": 10.0,
+            # 0–1.0: skill fabric table runs 0 (leather) to 0.6 (fleece;
+            # towel "0.5+"), plus 0.1–0.2 for 5–10 mm satins. Negative is
+            # legal on satin (narrows the column) but no skill starting point
+            # asks for it, so it warns.
+            "pull_compensation_mm":  {"type": _FLOAT, "default": 0.0, "unit": "mm", "min": 0.0, "max": 1.0,
                                        "gui_text": "Pull compensation"},
-            "zigzag_spacing_mm":     {"type": _FLOAT, "default": 0.4, "unit": "mm", "min": 0.1, "max": 5.0,
+            # 0.3–0.6: skill — below 0.3 thread builds up at the edges and
+            # can damage fabric, above 0.6 visible gaps. Measured on a 4 mm x
+            # 20 mm column: 0.4 sews 109 stitches, 0.2 sews 209, 0.1 sews 409.
+            "zigzag_spacing_mm":     {"type": _FLOAT, "default": 0.4, "unit": "mm", "min": 0.3, "max": 0.6,
                                        "gui_text": "Zig-zag spacing (peak-to-peak)"},
             "center_walk_underlay":  {"type": _BOOL,  "default": False},
             "center_walk_underlay_stitch_length_mm": {"type": _FLOAT, "default": 1.5, "unit": "mm"},
@@ -212,7 +252,10 @@ STITCH_TYPES: dict[str, dict] = {
         "params": {
             "fill_method":           {"type": _STR,   "default": "cross_stitch"},
             "pattern_size_mm":       {"type": _FLOAT, "default": 2.0, "unit": "mm"},
-            "fill_coverage":         {"type": _FLOAT, "default": 1.0, "min": 0.1, "max": 1.0},
+            # no usual range (P1-21): the old 0.1–1.0 was in the wrong unit —
+            # the engine reads an int percent, default 50
+            # (lib/elements/fill_stitch.py FillStitch.fill_coverage).
+            "fill_coverage":         {"type": _FLOAT, "default": 1.0},
             "max_cross_stitch_length_mm": {"type": _FLOAT, "default": 4.0, "unit": "mm"},
         },
     },

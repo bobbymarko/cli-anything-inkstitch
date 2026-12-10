@@ -515,3 +515,22 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: the bootstrap schema refuses params it doesn't list, so clamps on those (fill pull comp, `zigzag_angle`) were never reachable there. Only the 30 listed ones were the gap. When moving to a new Ink/Stitch release, re-run `schema extract --write-clamp-table` or the staleness test fails.
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: no
+
+### P1-21 — usual ranges reviewed
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Status: done
+- What changed:
+  - Every hand-picked usual range in `schema/bootstrap.py` now has its reason beside it.
+  - 10 ranges tightened (e.g. fill `max_stitch_length_mm` 0.1–10 → 1.5–7).
+  - `fill_coverage`'s range dropped (wrong unit).
+  - Ripple ranges marked unreviewed.
+  - SPEC and the CLI skill updated.
+- How it was verified:
+  - `docs/evidence/P1-21/measure.py` measured engine output at each value, against known-answer controls.
+  - `tests/test_usual_ranges.py` (24 tests).
+  - No reference design gains a warning.
+  - Full suite: 1256 passed, 11 skipped, 2 xfailed (pytest exit code 0).
+- Lessons / gotchas for future agents: a test SVG declaring `inkstitch_svg_version` 3 gets `max_stitch_length_mm=3` stamped on its fills by the engine (`lib/update.py _update_to_four`), so "default" measures 3 mm, not 4. Declare version 4 in measurement fixtures.
+- Follow-up tasks added to ROADMAP: P1-32 (wrong bootstrap defaults/types; ripple ranges).
+- Needs Ruky to test on a machine?: no, though the bounds are starting points until a sew-out (P3-7) confirms them.
