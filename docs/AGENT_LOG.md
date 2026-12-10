@@ -421,3 +421,18 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
   - The planner is not translation-invariant (P1-27).
 - Follow-up tasks added to ROADMAP: P1-26 (option 1 with pass rules), P1-27 (position-dependent planning), P1-28 (duplicate skill row).
 - Needs Ruky to test on a machine?: optional. Run `python tools/reference_designs.py build small_lettering` (or text-to-satin "Brooklyn NY" at 6 mm in DejaVu Sans Bold) and sew it; the "B" is now a tatami fill. Compare against the same text in `small_font` via `font compose`.
+
+### P1-7 — Phase 1 gate: reference designs vs baseline
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4); Ruky approved running it ("Ok")
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Status: done
+- What changed: no code. `docs/evidence/P1-7/`.
+- How it was verified:
+  - The committed fixtures render byte-identical to the baseline (all 5 designs: CSV, DST, plan SVG).
+  - Rebuilt with today's tools, only small_lettering changes: the P1-10 "B" fill, 1529 → 1527 stitches. I looked at the whole design.
+  - Engine warnings: cap_logo 3, round_patch 1, small_lettering 20 (17 rebuilt), others 0.
+- Lessons / gotchas for future agents:
+  - The safety check refuses `rm $var/...`; write `"${var:?}"`.
+  - Byte-identical render files were pruned from the evidence to keep the repo small (each full render is about 2.5 MB).
+- Follow-up tasks added to ROADMAP: P1-29 (Needs Ruky: rebuild fixtures and re-baseline).
+- Needs Ruky to test on a machine?: no
