@@ -1157,6 +1157,20 @@
         "type": "boolean",
         "value_kind": "boolean"
       },
+      "short_stitch_distance_mm": {
+        "default": 0.25,
+        "gui_text": "Short stitch distance",
+        "type": "float",
+        "unit": "mm",
+        "value_kind": "float"
+      },
+      "short_stitch_inset": {
+        "default": 15.0,
+        "gui_text": "Short stitch inset",
+        "type": "float",
+        "unit": "%",
+        "value_kind": "multi_float"
+      },
       "split_method": {
         "default": "default",
         "enum": [

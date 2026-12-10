@@ -626,6 +626,98 @@ def auto_split(ctx, project_path, ids_csv, max_mm, method, staggers, jitter, ove
     emit(ctx, payload)
 
 
+@params.command("auto-short-stitch")
+@click.option("--project", "project_path", type=click.Path(), default=None)
+@click.option("--ids", "ids_csv", default=None,
+              help="Comma-separated satin ids (default: every satin column).")
+@click.option("--overwrite", is_flag=True,
+              help="Also change a satin that sets short_stitch_inset already.")
+@click.option("--dry-run", is_flag=True, help="Measure and report without writing.")
+@click.pass_context
+def auto_short_stitch(ctx, project_path, ids_csv, overwrite, dry_run):
+    """Fix crowded penetrations on the inside of tight satin curves (P4-5).
+
+    Plans each satin alone with the engine and measures how close its stitch
+    ends land along each rail. Where any land closer than 0.2 mm, the
+    engine's one-level short-stitch inset (default "15") is not enough, and
+    the satin gets a second level: "15 30", or "25 50" if that still leaves
+    some (lib/elements/satin_column.py short_stitch_inset, applied by
+    inset_short_stitches_sawtooth). Satins the default already handles are
+    left alone. Rules and measurements: embroidery/short_stitch.py. Split
+    satins are not measured (their split points break the rail sequence).
+    One history entry.
+    """
+    from concurrent.futures import ThreadPoolExecutor
+
+    from cli_anything_inkstitch.artifact.design_model import engine_snapshot
+    from cli_anything_inkstitch.artifact.gate import split_length_mm
+    from cli_anything_inkstitch.commands._helpers import get_project_path
+    from cli_anything_inkstitch.embroidery import short_stitch as ss
+
+    schema = load_schema()
+    st = schema["stitch_types"]["satin_column"]
+    candidates = [validate_param(st, "short_stitch_inset", v)
+                  for v in (ss.TWO_LEVEL_INSET, ss.STRONG_INSET)]
+
+    satins, scale, wanted = _satins(ctx, project_path, ids_csv)
+    plan, skipped, todo = [], [], []
+    for sid in wanted:
+        obj = satins.get(sid)
+        if obj is None:
+            skipped.append({"id": sid, "reason": "not a satin column"})
+            continue
+        measured = _satin_widths(obj, scale)
+        if measured is None:
+            skipped.append({"id": sid, "reason": "needs two rails"})
+            continue
+        if split_length_mm(obj):
+            skipped.append({"id": sid, "reason": "split satin (not measured)"})
+            continue
+        old = (obj.get("params") or {}).get("short_stitch_inset")
+        entry = {"id": sid, "old": old}
+        # a top-layer stitch spans the column, less at most one 50 % inset
+        todo.append((entry, 0.4 * measured[1][0]))
+        plan.append(entry)
+
+    def run(job):
+        entry, min_mm = job
+        before = ss.measure_element(binary, path, entry["id"], scale, min_mm, None)
+        entry["before"] = before
+        if not before["crowded"] or (entry["old"] not in (None, "") and not overwrite):
+            return
+        best = None
+        for value in candidates:
+            after = ss.measure_element(binary, path, entry["id"], scale, min_mm, value)
+            if best is None or after["crowded"] < best[1]["crowded"]:
+                best = (value, after)
+            if not after["crowded"]:
+                break
+        if best[1]["crowded"] < before["crowded"]:
+            entry["new"], entry["after"] = best
+            if best[1]["crowded"]:
+                entry["still_crowded"] = True
+
+    with engine_snapshot(get_project_path(ctx, project_path)) as (binary, path):
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            list(pool.map(run, todo))
+
+    for e in plan:
+        if e["before"]["crowded"] and "new" not in e:
+            e["skipped"] = ("sets short_stitch_inset already (pass --overwrite)"
+                            if e["old"] not in (None, "") and not overwrite
+                            else "no inset tried clears it")
+    changes = {e["id"]: {"short_stitch_inset": e["new"]} for e in plan if "new" in e}
+    for e in plan:
+        e["changed"] = e["id"] in changes
+    if not dry_run and changes:
+        _write_params(ctx, project_path, changes, "params auto-short-stitch")
+    payload = {"dry_run": dry_run, "crowded_below_mm": ss.CROWDED_MM,
+               "changed": len(changes), "elements": plan, "skipped": skipped}
+    if (w := schema_warning(schema)):
+        payload["schema_warning"] = w
+    emit(ctx, payload)
+
+
 def _satins(ctx, project_path, ids_csv):
     """(satin objects by id, mm per user unit, ids asked for) from the design."""
     from cli_anything_inkstitch.artifact.design_model import read_design

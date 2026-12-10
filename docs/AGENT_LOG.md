@@ -957,3 +957,13 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: the engine exits 0 with empty stdout; judge it by output (`engine_output.py`), never by exit code.
 - Follow-up tasks added to ROADMAP: none (P1-19 stays open)
 - Needs Ruky to test on a machine?: no
+
+### P4-5 — short stitches on tight curves
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #17
+- Status: done
+- What changed: new `params auto-short-stitch` (commands/params.py, rules in embroidery/short_stitch.py). It plans each satin alone with the engine (underlay off), measures the spacing of stitch ends along each rail, and where any are under 0.2 mm writes the engine's second inset level, `short_stitch_inset` "15 30" (then "25 50"). The bootstrap schema gained `short_stitch_inset` and `short_stitch_distance_mm` (engine_params.json regenerated) (shapes-to-satin's twill/knit/fleece presets write the same two params).
+- How it was verified: tests/test_short_stitch.py (known-answer gaps, engine control column, tight ring 16 → 0 while a 5 mm ring is left, full-plan differential). Whole-design before/after on cap_logo (26 → 0) and small_lettering (31 → 0) in docs/evidence/P4-5/.
+- Lessons / gotchas for future agents: the half-stitch lock's out-and-back looks like two crowded zigzag ends (gap exactly 0); exclude retraces before counting.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: optional (a small-numeral sew-out would show it)
