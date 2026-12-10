@@ -306,3 +306,13 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
   - Test a second dependency version side by side with `python -m venv --system-site-packages` + install the other version there; the editable package stays importable.
 - Follow-up tasks added to ROADMAP: P1-24 (digitize-lineart silently drops small text while reporting gate_ok).
 - Needs Ruky to test on a machine?: no — but if you trace your own line art on a new install, vtracer 1.0 is now fine.
+
+### P1-9 — Shipped fonts found on Linux/Windows
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` (stacked on P1-8, not yet merged) / no PR
+- Status: done
+- What changed: `embroidery/lettering.py shipped_fonts_dir` mirrors the engine's reader (`lib/lettering/paths.py` → `lib/utils/paths.py get_bundled_dir`): `<extension>/fonts/src` beside `<extension>/bin` (Linux/Windows), then the macOS `Resources/fonts/src` walk it already had.
+- How it was verified: `font fonts` 0 → 140 (before run from a worktree of the old commit); `font compose --font small_font --text "Ruky Caps"` → 15 elements, 1109 stitches, engine_check 0/0, whole plan rendered and inspected (`docs/evidence/P1-9/`). `TestShippedFontsLayout` (3, no binary: Linux, macOS, none). Full suite **1161 passed, 0 failed, 11 skipped** (2 fewer skips). Reference designs don't use shipped fonts, so not re-rendered.
+- Lessons / gotchas for future agents: for any engine-bundled resource (fonts, tiles, palettes, symbols), resolve it the way `lib/utils/paths.py get_bundled_dir` does — the layout differs per OS.
+- Follow-up tasks added to ROADMAP: none.
+- Needs Ruky to test on a machine?: optional — on your Mac, `font fonts` should still list 140 (the macOS path is unchanged).
