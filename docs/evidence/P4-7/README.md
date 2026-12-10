@@ -25,8 +25,8 @@ Reading it:
 - **cap_logo**: the short-stitch insets move stitch ends on the insides of
   the P and S without changing any count, so the DST numbers are
   identical. The crowding itself is in docs/evidence/P4-5/.
-- **small_lettering**: wider spacing on its 0.8 to 1.5 mm columns is the
-  86-stitch drop. The 3 `rail_self_cross` errors were there before. They
+- **small_lettering**: wider spacing on its 0.8 to 1.5 mm columns accounts for most of the
+  86-stitch drop (the B's guided fill changes its count too). The 3 `rail_self_cross` errors were there before. They
   belong to P1-26a (whether ring-seam crossings count as defects), still
   open for Ruky. The B's guided fill lays no thread across its counters
   (checked: 0 stitches cross either counter, with copy or parallel offset).
