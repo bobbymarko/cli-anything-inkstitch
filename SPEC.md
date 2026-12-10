@@ -478,6 +478,7 @@ font import         --name <name>  --source-dir <abs>  --output-dir <abs>
 font set-baseline   --font-dir <abs>  --char <char>  --shift-mm <f>
 font add-glyph      --font-dir <abs>  --char <char>  --file <abs>
 font remove-glyph   --font-dir <abs>  --char <char>
+font batch         --font <name|dir>  --names <txt|csv>  [--column <c>]  (--max-width-mm <f>|--max-height-mm <f>)  --out-dir <dir>  [--formats dst,...]  [--align ...]  [--trim ...]   # one fitted file per name (P6-1)
 font set-advance    --font-dir <abs>  --char <char>  --advance <f>
 font set-field      --font-dir <abs>  --field <name>  --value <str>
 font info           --font-dir <abs>  [--json]

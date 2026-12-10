@@ -102,6 +102,89 @@ def font_fonts(ctx):
     emit(ctx, {"fonts": fonts, "count": len(fonts)})
 
 
+@font.command("batch")
+@click.option("--font", "font_ref", required=True,
+              help="Shipped Ink/Stitch font: its directory name (see `font fonts`) or its name.")
+@click.option("--names", "names_path", required=True, type=click.Path(exists=True, dir_okay=False),
+              help="One name per line (.txt), or a .csv with a header row.")
+@click.option("--column", default=None, help="CSV column holding the names (default: the first).")
+@click.option("--max-width-mm", type=float, default=None, help="Widest a name may sew.")
+@click.option("--max-height-mm", type=float, default=None, help="Tallest a name may sew.")
+@click.option("--out-dir", required=True, type=click.Path(file_okay=False),
+              help="Where the files go: NNN-<name>.<format>.")
+@click.option("--formats", default="dst", show_default=True,
+              help="Comma list of machine formats (any the engine writes) and/or svg.")
+@click.option("--align", type=click.Choice(["left", "center", "right", "block", "letterspacing"]),
+              default="center", show_default=True, help="Line alignment (multi-word names).")
+@click.option("--trim", type=click.Choice(["off", "line", "word", "glyph"]), default="off",
+              show_default=True, help="Trim after every line, word or letter.")
+@click.pass_context
+def font_batch(ctx, font_ref, names_path, column, max_width_mm, max_height_mm, out_dir,
+               formats, align, trim):
+    """One file per name from a list, each fitted to a size box (P6-1).
+
+    Ink/Stitch's own Batch Lettering renders the names
+    (lib/extensions/batch_lettering.py); it takes one scale for the whole
+    batch, so each name is first measured, then rendered at the largest
+    whole-percent scale whose sewn size fits the box, inside the font's
+    min/max scale. A name that fits only below the font's minimum is sewn at
+    the minimum and reported (`fits: false`).
+    """
+    from cli_anything_inkstitch.binary import require
+    from cli_anything_inkstitch.embroidery import batch as bl
+    from cli_anything_inkstitch.embroidery.lettering import list_fonts, resolve_font
+
+    if max_width_mm is None and max_height_mm is None:
+        raise UserError("give --max-width-mm and/or --max-height-mm")
+    if any(v is not None and v <= 0 for v in (max_width_mm, max_height_mm)):
+        raise UserError("--max-width-mm / --max-height-mm must be > 0")
+    binary = require(ctx.obj.get("binary_override"))
+    try:
+        fdir = resolve_font(font_ref, binary)
+    except FileNotFoundError:
+        match = [f for f in list_fonts(binary) if f["name"] == font_ref and f["source"] == "shipped"]
+        if not match:
+            raise UserError(f"unknown font {font_ref!r} (see `font fonts`)") from None
+        fdir = resolve_font(match[0]["font"], binary)
+    meta = bl.font_meta(fdir)
+    try:
+        names = bl.read_names(names_path, column)
+    except ValueError as exc:
+        raise UserError(str(exc)) from exc
+    if not names:
+        raise UserError(f"no names in {names_path}")
+    fmts = [f.strip().lower().lstrip(".") for f in formats.split(",") if f.strip()]
+    if not fmts:
+        raise UserError("--formats is empty")
+    try:
+        rows = bl.batch(binary, names, meta, max_w=max_width_mm, max_h=max_height_mm,
+                        formats=fmts, align=align, trim=trim)
+    except ValueError as exc:
+        raise UserError(str(exc)) from exc
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    files_out, warnings = [], []
+    for n, row in enumerate(rows, start=1):
+        written = []
+        for ext, data in sorted(row.pop("files").items()):
+            path = out / f"{n:03d}-{bl.slug(row['name'])}.{ext}"
+            path.write_bytes(data)
+            written.append(str(path))
+        row["files"] = written
+        files_out.append(row)
+        if row.get("warning"):
+            warnings.append(f"{row['name']}: {row['warning']}")
+    payload = {"font": meta["name"], "font_dir": meta["dir"],
+               "scale_range_pct": [bl.clamp_pct(0, meta), bl.clamp_pct(10 ** 6, meta)],
+               "max_width_mm": max_width_mm, "max_height_mm": max_height_mm,
+               "names": files_out, "all_fit": all(r["fits"] for r in files_out),
+               "warnings": warnings}
+
+    lines = [f"{r['name']}: {r['scale_pct']} %, {r['width_mm']:.1f} x {r['height_mm']:.1f} mm, "
+             f"{r['stitches']} st{'' if r['fits'] else '  (DOES NOT FIT)'}" for r in files_out]
+    emit(ctx, payload, human="\n".join(lines + [f"warning: {w}" for w in warnings]))
+
+
 @font.command("compose")
 @click.option("--project", "project_path", type=click.Path(), default=None)
 @click.option("--font", "font_ref", required=True,

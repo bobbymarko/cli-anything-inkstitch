@@ -113,7 +113,7 @@ Status key: `[ ]` open · `[~]` in progress · `[x]` done · `⚠` blocked
 
 ## Phase 6 — Personalization & customization
 
-- [ ] **P6-1** Batch lettering: one file per name from a CSV/text list, auto-fit to max width/height. *Needs: P5-4*
+- [x] **P6-1** Batch lettering: one file per name from a CSV/text list, auto-fit to max width/height. *Needs: P5-4* — done 2026-12-10 (PR pending): `font batch` drives the engine's Batch Lettering per name at its own fitted scale (measure, then render, then check the decoded size); names that only fit below the font's min_scale are reported, not shrunk; docs/evidence/P6-1
 - [ ] **P6-2** Font range warnings with better-fitting font suggestions. *Needs: P6-1*
 - [ ] **P6-3** Brand profiles (colors, fonts, defaults). *Needs: P5-4*
 - [ ] **P6-4** Named styles/templates (reusable parameter sets). *Needs: P6-3*

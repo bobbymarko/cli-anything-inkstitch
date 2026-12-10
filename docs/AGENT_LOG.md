@@ -1077,3 +1077,13 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: a cap test stitch-out of out/summit.dst when convenient
 
+### P6-1 — batch lettering fitted per name
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Status: done
+- What changed: new `font batch` (commands/font.py) and embroidery/batch.py. Ink/Stitch's Batch Lettering extension does the lettering (args and output naming read from lib/extensions/batch_lettering.py); it applies one scale to every name and clamps it to the font's range, so we measure every name at one scale (decoded DST extents), render each at the largest whole-percent scale that fits the box (names sharing a scale share a call), re-decode, and step down 1 % while over (pull compensation is physical mm, so size is only nearly proportional). Names that only fit below min_scale are sewn at the minimum and flagged.
+- How it was verified: tests/test_batch_lettering.py (9): name files (txt, csv column, BOM, blanks), fit logic on a fake engine with a fixed 0.4 mm term (height-bound vs width-bound, a step down, below-minimum report, shared calls), and an engine differential: the engine's single 100 % scale sews ALEXANDER over a 100 mm box (control), fitted it and BO both fit and the files on disk measure what the payload says. docs/evidence/P6-1: five names in a 100 × 20 mm box, all fit (BO 79 % height-bound, ALEXANDER 53 %), sheet.png drawn to one mm scale and looked at.
+- Lessons / gotchas for future agents: the engine stitches everything in the SVG it is given, so batch runs on a blank document; empty texts are skipped but still take an index in the output names, so drop blanks before the call.
+- Follow-up tasks added to ROADMAP: none (P6-2 adds better-fitting font suggestions for the names that don't fit)
+- Needs Ruky to test on a machine?: no
+
