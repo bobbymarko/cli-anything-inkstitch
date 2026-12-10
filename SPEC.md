@@ -306,7 +306,9 @@ tools convert-satin-to-stroke --project <abs>  --ids <id,id,…>
 tools flip-satin            --project <abs>  --id <svg-id>
 tools auto-run              --project <abs>  --ids <id,id,…>     # auto-route running stitches
 tools break-apart           --project <abs>  --id <svg-id>       # for compound paths
-tools cleanup               --project <abs>  [--keep-empty-groups]
+tools cleanup               --project <abs>  [--fill-threshold-mm2 5] [--stroke-threshold-mm 1.35] [--satin-threshold-mm 1.35]
+                            [--keep-fills] [--keep-strokes] [--keep-satins] [--keep-empty-groups] [--dry-run]
+                            # engine Cleanup (lib/extensions/cleanup.py); payload `removed` / dry-run `would_remove` (ids)
 ```
 
 Each invokes the inkstitch binary with `--extension=<name>` and an `--id=…` for each target. The binary rewrites the SVG; the harness diffs the affected subtree and records a `subtree_replace` history entry.

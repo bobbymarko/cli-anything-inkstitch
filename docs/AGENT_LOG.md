@@ -732,3 +732,13 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: the gate's satin width check calls wide_shape's split satin (14 mm column, 7 mm split stitches) unstitchable. Lint drops width_max/width_wide when the satin sets `max_stitch_length_mm` and lets the plan judge stitch length.
 - Follow-up tasks added to ROADMAP: P2-8 (the same false width_max in the editor gate).
 - Needs Ruky to test on a machine?: no
+
+### P2-4 — tools cleanup options and dry run
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Status: done
+- What changed: `tools cleanup` maps every option of the engine's Cleanup (`lib/extensions/cleanup.py Cleanup.__init__`: thresholds, which kinds to remove, empty groups). `--dry-run` runs the same removal on a scratch copy and returns `would_remove` ids: the engine's own dry run only prints text to stderr, which is translated and fragile to parse. Real runs report `removed` and stay one undo step.
+- How it was verified: a document with one removable object of each kind next to a keeper of the same kind. The dry run lists exactly the 4 removable ids and leaves the file byte-identical; the real run removes exactly those and undo brings them back; the keep flags and thresholds change the list as the engine's code says.
+- Lessons / gotchas for future agents: the old `--keep-empty-groups` in SPEC was never implemented. The command took no options at all.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no
