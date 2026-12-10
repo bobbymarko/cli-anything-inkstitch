@@ -703,7 +703,7 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Follow-up tasks added to ROADMAP: none
 ### P1-26 — junction search for failed satin letters
 - Date / agent: 2026-12-10 / Claude Code (cloud session, P1-26 thread)
-- Branch / PR: `claude/project-thread-p8at56` / PR pending
+- Branch / PR: `claude/project-thread-p8at56` / PR #14
 - Status: partly done (rules 1, 3, 4 met; rule 2 not met literally; rule 5 shows the "B" waist still tangles)
 - What changed:
   - `planner/autostrokes.py letter_strokes(choices=, options_out=)`: a junction can be cut another way: a named pair of ends runs through, or none does (a corner). With neither argument the planner is unchanged.
