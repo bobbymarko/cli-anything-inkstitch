@@ -528,9 +528,7 @@ def auto_spacing(ctx, project_path, ids_csv, thread_weight, percent, overwrite, 
                "changed": len(changes), "elements": plan, "skipped": skipped})
 
 
-# P4-2: Wilcom's Auto Split help: "Use a length of 7.00 mm to preserve the
-# satin effect" (EmbroideryStudio, "Split satin stitches").
-AUTO_SPLIT_MAX_MM = 7.0
+from cli_anything_inkstitch.embroidery.spacing import AUTO_SPLIT_MAX_MM  # noqa: E402  (P4-2)
 
 
 @params.command("auto-split")

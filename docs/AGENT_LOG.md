@@ -874,3 +874,13 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: random phase belongs to the "default" split method (`select_items`), not a method of its own. Adding a param to the bootstrap changes what text-to-satin writes on machines without a mined schema: `_lettering_satin_params` sets `max_stitch_length_mm` on wide columns, and an unknown name used to drop all of a column's params. The full suite then failed `test_routed_E_keeps_every_move_on_the_letter`, which had only passed because of that gap (the mined schema gives the same 7 counter-crossing stitches).
 - Follow-up tasks added to ROADMAP: P1-38 (routed E crosses its counter; bootstrap lacks `trim_after`); the test is `xfail(strict=True)` until then.
 - Needs Ruky to test on a machine?: yes, a wide split satin (staggered vs random) is worth one sample.
+
+### P4-3 — satin, split satin or fill for wide shapes
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Status: done
+- What changed: `embroidery/wide_shapes.py advise / satin_advice`; `element describe` adds `width_advice` (choice, reason, next command, widths) to every satin column. The thresholds are the tool's existing ones: the gate's 0.5 mm `width_min` and 12 mm `width_max`, the 1 mm narrow warning, and the 7 mm split length (now `spacing.AUTO_SPLIT_MAX_MM`, shared by auto-split). A column whose widest point is at least twice its narrowest goes to fill (the skill's "width varies a lot → fill"; the factor 2 is a reading, not a measurement). The skill gets the table.
+- How it was verified: tests/test_wide_shapes.py (each branch; describe on one and all elements). Reference designs: wide_shape's two 14 mm satins → split_satin (the already-split one only needs auto-spacing); small_lettering's 31 columns and cap_logo's 8 → satin.
+- Lessons / gotchas for future agents: there is no engine satin-to-fill tool (`lib/extensions` has fill_to_satin only), so the fill advice says to redraw.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no (advice only)

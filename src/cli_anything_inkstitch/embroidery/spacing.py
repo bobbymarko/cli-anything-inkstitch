@@ -40,6 +40,11 @@ WIDE_SHARE = 0.9             # Wilcom: close wide columns to about 85-90 %; its 
 # normal-thread (A) value of +0.01
 THREAD_OFFSET_MM = {40: 0.0, 30: 0.02, 60: -0.04, 100: -0.07}
 
+# P4-2: Wilcom's Auto Split help: "Use a length of 7.00 mm to preserve the
+# satin effect" (EmbroideryStudio, "Split satin stitches"). Used by
+# `params auto-split` and embroidery/wide_shapes.py.
+AUTO_SPLIT_MAX_MM = 7.0
+
 MIN_MM = 0.3                 # skill section 4: below 0.3 thread builds up at the edges
 MAX_MM = 0.6                 # skill section 4: above 0.6 it no longer reads as satin
 

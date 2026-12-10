@@ -127,6 +127,17 @@ def describe(ctx, project_path, svg_id, neighbors):
 
         doc_context = proj.session.get("context") or {}
 
+        # P4-3: satin, split satin or fill, from each satin's widths
+        from cli_anything_inkstitch.artifact.gate import mm_per_unit
+        from cli_anything_inkstitch.embroidery.wide_shapes import satin_advice
+        mm_uu = mm_per_unit(root.get("width"), root.get("viewBox"))
+
+        def _advice(e):
+            if classify(e) != "satin_column":
+                return {}
+            a = satin_advice(e, mm_uu)
+            return {"width_advice": a} if a else {}
+
         if svg_id is not None:
             target = next(((e, bb) for e, bb in all_elems if e.get("id") == svg_id), None)
             if target is None:
@@ -137,6 +148,7 @@ def describe(ctx, project_path, svg_id, neighbors):
                 d_w_px, d_h_px, d_area_px,
             )
             description.update(geom_meta.get(svg_id, {}))
+            description.update(_advice(target[0]))
             if doc_context:
                 description["document_context"] = doc_context
             emit(ctx, description)
@@ -150,6 +162,7 @@ def describe(ctx, project_path, svg_id, neighbors):
                 d_w_px, d_h_px, d_area_px,
             )
             desc.update(geom_meta.get(e.get("id"), {}))
+            desc.update(_advice(e))
             out.append(desc)
         payload = {
             "design_bbox_px": list(d_bbox),

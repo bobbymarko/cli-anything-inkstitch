@@ -77,6 +77,20 @@ This is the most common digitization decision and where beginners go wrong most.
   - Convert to fill stitch
 - **> 10 mm**: don't satin. Always convert to fill (or split into multiple narrower satins along the centerline).
 
+### Satin, split satin or fill: the rule `element describe` applies (P4-3)
+
+`element describe` puts this on every satin column as `width_advice` (embroidery/wide_shapes.py):
+
+| Column (interior widths) | Choice | Next |
+|---|---|---|
+| widest under 0.5 mm | running or bean stitch line | the gate's `width_min` error |
+| up to 7 mm (under 1 mm: widen with pull comp) | satin | `params auto-spacing` |
+| over 7 mm, even width | split satin (or fill) | `params auto-split`, then `auto-spacing` |
+| over 7 mm, widest at least twice the narrowest | fill | redraw as a filled shape; no engine satin-to-fill tool |
+| already split at 7 mm or less, even width | split satin | `params auto-spacing` |
+
+Over 12 mm an unsplit satin is the gate's `width_max` error: machines cut the stitch. The "twice the narrowest" cut is our reading of the line below, not a measurement.
+
 ### Filled shape vs satin column for elongated elements
 
 Elongated regions (logos, monograms, organic shapes) sit in a gray zone. A heuristic:
