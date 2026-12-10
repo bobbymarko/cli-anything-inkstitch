@@ -1,0 +1,278 @@
+{
+  "font": "Barstitch Bold",
+  "font_dir": "/root/.config/inkscape/extensions/inkstitch/fonts/src/barstitch_bold",
+  "scale_range_pct": [
+    50,
+    130
+  ],
+  "max_width_mm": 50.0,
+  "max_height_mm": 20.0,
+  "names": [
+    {
+      "name": "BO",
+      "scale_pct": 79,
+      "fits": true,
+      "width_mm": 31.0,
+      "height_mm": 20.0,
+      "stitches": 783,
+      "files": [
+        "/tmp/p62out/001-BO.dst"
+      ]
+    },
+    {
+      "name": "Jo Ann",
+      "scale_pct": 50,
+      "fits": false,
+      "width_mm": 51.0,
+      "height_mm": 12.4,
+      "stitches": 935,
+      "warning": "fits only at 49 %, below the font's minimum 50 %: sewn at the minimum, 51.0 \u00d7 12.4 mm",
+      "suggestions": [
+        {
+          "font": "excalibur_KOR",
+          "name": "Excalibur KOR",
+          "keywords": [
+            "latin",
+            "sans_serif",
+            "satin"
+          ],
+          "est_scale_pct": 79,
+          "est_width_mm": 46.7,
+          "est_height_mm": 14.4,
+          "style_match": 1.0,
+          "verified": {
+            "scale_pct": 89,
+            "width_mm": 49.8,
+            "height_mm": 16.0,
+            "stitches": 1174,
+            "fits": true
+          }
+        },
+        {
+          "font": "dinomouse72",
+          "name": "DinoMouse72",
+          "keywords": [
+            "latin",
+            "sans_serif",
+            "satin"
+          ],
+          "est_scale_pct": 60,
+          "est_width_mm": 46.8,
+          "est_height_mm": 10.8,
+          "style_match": 1.0
+        },
+        {
+          "font": "tt_directors",
+          "name": "TT Directors",
+          "keywords": [
+            "display",
+            "latin",
+            "sans_serif",
+            "satin"
+          ],
+          "est_scale_pct": 105,
+          "est_width_mm": 46.7,
+          "est_height_mm": 19.6,
+          "style_match": 0.75
+        }
+      ],
+      "files": [
+        "/tmp/p62out/002-Jo_Ann.dst"
+      ]
+    },
+    {
+      "name": "McKenzie",
+      "scale_pct": 50,
+      "fits": false,
+      "width_mm": 69.2,
+      "height_mm": 13.0,
+      "stitches": 1530,
+      "warning": "fits only at 36 %, below the font's minimum 50 %: sewn at the minimum, 69.2 \u00d7 13.0 mm",
+      "suggestions": [
+        {
+          "font": "excalibur_KOR",
+          "name": "Excalibur KOR",
+          "keywords": [
+            "latin",
+            "sans_serif",
+            "satin"
+          ],
+          "est_scale_pct": 60,
+          "est_width_mm": 46.7,
+          "est_height_mm": 10.9,
+          "style_match": 1.0,
+          "verified": {
+            "scale_pct": 65,
+            "width_mm": 49.8,
+            "height_mm": 11.8,
+            "stitches": 1430,
+            "fits": true
+          }
+        },
+        {
+          "font": "tt_directors",
+          "name": "TT Directors",
+          "keywords": [
+            "display",
+            "latin",
+            "sans_serif",
+            "satin"
+          ],
+          "est_scale_pct": 72,
+          "est_width_mm": 46.7,
+          "est_height_mm": 13.3,
+          "style_match": 0.75
+        },
+        {
+          "font": "bluenesia_satin",
+          "name": "Bluenesia Satin",
+          "keywords": [
+            "display",
+            "latin",
+            "sans_serif",
+            "satin"
+          ],
+          "est_scale_pct": 52,
+          "est_width_mm": 46.7,
+          "est_height_mm": 12.5,
+          "style_match": 0.75
+        }
+      ],
+      "files": [
+        "/tmp/p62out/003-McKenzie.dst"
+      ]
+    },
+    {
+      "name": "ALEXANDER",
+      "scale_pct": 50,
+      "fits": false,
+      "width_mm": 93.6,
+      "height_mm": 13.2,
+      "stitches": 2112,
+      "warning": "fits only at 26 %, below the font's minimum 50 %: sewn at the minimum, 93.6 \u00d7 13.2 mm",
+      "suggestions": [
+        {
+          "font": "tt_directors",
+          "name": "TT Directors",
+          "keywords": [
+            "display",
+            "latin",
+            "sans_serif",
+            "satin"
+          ],
+          "est_scale_pct": 63,
+          "est_width_mm": 46.7,
+          "est_height_mm": 11.7,
+          "style_match": 0.75,
+          "verified": {
+            "scale_pct": 68,
+            "width_mm": 49.8,
+            "height_mm": 12.6,
+            "stitches": 1531,
+            "fits": true
+          }
+        },
+        {
+          "font": "bluenesia_satin",
+          "name": "Bluenesia Satin",
+          "keywords": [
+            "display",
+            "latin",
+            "sans_serif",
+            "satin"
+          ],
+          "est_scale_pct": 48,
+          "est_width_mm": 46.8,
+          "est_height_mm": 11.6,
+          "style_match": 0.75
+        },
+        {
+          "font": "excalibur_small",
+          "name": "Excalibur small",
+          "keywords": [
+            "latin",
+            "sans_serif",
+            "satin",
+            "tiny"
+          ],
+          "est_scale_pct": 47,
+          "est_width_mm": 46.8,
+          "est_height_mm": 8.5,
+          "style_match": 0.75
+        }
+      ],
+      "files": [
+        "/tmp/p62out/004-ALEXANDER.dst"
+      ]
+    },
+    {
+      "name": "Christopher",
+      "scale_pct": 50,
+      "fits": false,
+      "width_mm": 87.4,
+      "height_mm": 15.6,
+      "stitches": 1861,
+      "warning": "fits only at 28 %, below the font's minimum 50 %: sewn at the minimum, 87.4 \u00d7 15.6 mm",
+      "suggestions": [
+        {
+          "font": "excalibur_KOR",
+          "name": "Excalibur KOR",
+          "keywords": [
+            "latin",
+            "sans_serif",
+            "satin"
+          ],
+          "est_scale_pct": 50,
+          "est_width_mm": 46.7,
+          "est_height_mm": 9.2,
+          "style_match": 1.0,
+          "verified": {
+            "scale_pct": 54,
+            "width_mm": 49.8,
+            "height_mm": 11.2,
+            "stitches": 1459,
+            "fits": true
+          }
+        },
+        {
+          "font": "bluenesia_satin",
+          "name": "Bluenesia Satin",
+          "keywords": [
+            "display",
+            "latin",
+            "sans_serif",
+            "satin"
+          ],
+          "est_scale_pct": 40,
+          "est_width_mm": 46.7,
+          "est_height_mm": 9.6,
+          "style_match": 0.75
+        },
+        {
+          "font": "tt_directors",
+          "name": "TT Directors",
+          "keywords": [
+            "display",
+            "latin",
+            "sans_serif",
+            "satin"
+          ],
+          "est_scale_pct": 51,
+          "est_width_mm": 46.7,
+          "est_height_mm": 9.6,
+          "style_match": 0.75
+        }
+      ],
+      "files": [
+        "/tmp/p62out/005-Christopher.dst"
+      ]
+    }
+  ],
+  "all_fit": false,
+  "warnings": [
+    "Jo Ann: fits only at 49 %, below the font's minimum 50 %: sewn at the minimum, 51.0 \u00d7 12.4 mm",
+    "McKenzie: fits only at 36 %, below the font's minimum 50 %: sewn at the minimum, 69.2 \u00d7 13.0 mm",
+    "ALEXANDER: fits only at 26 %, below the font's minimum 50 %: sewn at the minimum, 93.6 \u00d7 13.2 mm",
+    "Christopher: fits only at 28 %, below the font's minimum 50 %: sewn at the minimum, 87.4 \u00d7 15.6 mm"
+  ]
+}

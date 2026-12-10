@@ -118,9 +118,12 @@ def font_fonts(ctx):
               default="center", show_default=True, help="Line alignment (multi-word names).")
 @click.option("--trim", type=click.Choice(["off", "line", "word", "glyph"]), default="off",
               show_default=True, help="Trim after every line, word or letter.")
+@click.option("--suggest", type=click.IntRange(0, 10), default=3, show_default=True,
+              help="For each name that doesn't fit: this many shipped fonts that would, in "
+                   "their own scale range (the first one measured by the engine); 0 = off.")
 @click.pass_context
 def font_batch(ctx, font_ref, names_path, column, max_width_mm, max_height_mm, out_dir,
-               formats, align, trim):
+               formats, align, trim, suggest):
     """One file per name from a list, each fitted to a size box (P6-1).
 
     Ink/Stitch's own Batch Lettering renders the names
@@ -156,11 +159,39 @@ def font_batch(ctx, font_ref, names_path, column, max_width_mm, max_height_mm, o
     fmts = [f.strip().lower().lstrip(".") for f in formats.split(",") if f.strip()]
     if not fmts:
         raise UserError("--formats is empty")
+    from cli_anything_inkstitch.embroidery import font_fit as ff
+    fonts = ff.catalog(binary)
+    like = ff.load_meta(fdir)
     try:
         rows = bl.batch(binary, names, meta, max_w=max_width_mm, max_h=max_height_mm,
                         formats=fmts, align=align, trim=trim)
     except ValueError as exc:
         raise UserError(str(exc)) from exc
+    for row in rows:
+        miss = ff.missing_glyphs(like, row["name"]) if like else []
+        if miss:
+            row["missing_glyphs"] = miss
+            row["fits"] = False
+            row["warning"] = ((row.get("warning", "") + "; ") if row.get("warning") else "") + (
+                f"the font has no {''.join(miss)!r}: the engine sews its default glyph in its place")
+    # P6-2: for names that don't fit, suggest fonts that reach the box inside their own range,
+    # and measure the best one for real (an estimate only ranks them).
+    if suggest and like is not None:
+        verify: dict[str, list[int]] = {}
+        for i, row in enumerate(rows):
+            if row["fits"]:
+                continue
+            sug = ff.suggest(fonts, row["name"], max_width_mm, max_height_mm, like=like, count=suggest)
+            row["suggestions"] = sug
+            if sug:
+                verify.setdefault(sug[0]["font"], []).append(i)
+        for fid, idx in verify.items():
+            smeta = bl.font_meta(resolve_font(fid, binary))
+            got = bl.batch(binary, [rows[i]["name"] for i in idx], smeta, max_w=max_width_mm,
+                           max_h=max_height_mm, formats=["dst"], align=align, trim=trim)
+            for i, g in zip(idx, got):
+                rows[i]["suggestions"][0]["verified"] = {
+                    k: g[k] for k in ("scale_pct", "width_mm", "height_mm", "stitches", "fits")}
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     files_out, warnings = [], []
@@ -180,9 +211,69 @@ def font_batch(ctx, font_ref, names_path, column, max_width_mm, max_height_mm, o
                "names": files_out, "all_fit": all(r["fits"] for r in files_out),
                "warnings": warnings}
 
-    lines = [f"{r['name']}: {r['scale_pct']} %, {r['width_mm']:.1f} x {r['height_mm']:.1f} mm, "
-             f"{r['stitches']} st{'' if r['fits'] else '  (DOES NOT FIT)'}" for r in files_out]
+    lines = []
+    for r in files_out:
+        lines.append(f"{r['name']}: {r['scale_pct']} %, {r['width_mm']:.1f} x {r['height_mm']:.1f}"
+                     f" mm, {r['stitches']} st{'' if r['fits'] else '  (DOES NOT FIT)'}")
+        if r.get("suggestions"):
+            s = r["suggestions"][0]
+            v = s.get("verified") or {}
+            lines.append(f"  try {s['font']} ({s['name']}): about {s['est_scale_pct']} %"
+                         + (f", measured {v['width_mm']:.1f} x {v['height_mm']:.1f} mm"
+                            f"{'' if v.get('fits') else ' (still over)'}" if v else ""))
     emit(ctx, payload, human="\n".join(lines + [f"warning: {w}" for w in warnings]))
+
+
+@font.command("suggest")
+@click.option("--text", required=True, help="The text (one line).")
+@click.option("--max-width-mm", type=float, default=None)
+@click.option("--max-height-mm", type=float, default=None)
+@click.option("--like", "like_ref", default=None,
+              help="A shipped font whose style the suggestions should match (and whose own "
+                   "range is checked first).")
+@click.option("--count", type=click.IntRange(1, 50), default=5, show_default=True)
+@click.pass_context
+def font_suggest(ctx, text, max_width_mm, max_height_mm, like_ref, count):
+    """Shipped fonts that sew TEXT inside a box within their scale range (P6-2).
+
+    Estimated from font.json (advances, kerning, letter case, size); see
+    embroidery/font_fit.py. `font batch` measures the best suggestion with the
+    engine; this command is the quick look.
+    """
+    from cli_anything_inkstitch.binary import require
+    from cli_anything_inkstitch.embroidery import font_fit as ff
+    from cli_anything_inkstitch.embroidery.lettering import resolve_font
+
+    if max_width_mm is None and max_height_mm is None:
+        raise UserError("give --max-width-mm and/or --max-height-mm")
+    binary = require(ctx.obj.get("binary_override"))
+    fonts = ff.catalog(binary)
+    like = None
+    payload = {"text": text, "max_width_mm": max_width_mm, "max_height_mm": max_height_mm}
+    if like_ref:
+        try:
+            like = ff.load_meta(resolve_font(like_ref, binary))
+        except FileNotFoundError:
+            like = next((m for m in fonts if m.get("name") == like_ref), None)
+        if like is None:
+            raise UserError(f"unknown font {like_ref!r}")
+        c = ff.check(like, text, max_width_mm, max_height_mm)
+        w, h = ff.estimate_mm(like, text, c["scale"])
+        payload["like"] = {"font": like["_id"], "name": like.get("name"),
+                           "range_pct": [round(float(like["min_scale"]) * 100),
+                                         round(float(like["max_scale"]) * 100)],
+                           **c, "est_width_mm": round(w, 1), "est_height_mm": round(h, 1)}
+    payload["suggestions"] = ff.suggest(fonts, text, max_width_mm, max_height_mm, like=like,
+                                        count=count)
+    lines = []
+    if like is not None:
+        lk = payload["like"]
+        lines.append(f"{lk['font']}: needs {lk['needed_scale'] * 100:.0f} %, range "
+                     f"{lk['range_pct'][0]}-{lk['range_pct'][1]} % ({lk['limited_by']})"
+                     + (f"; missing {''.join(lk['missing'])}" if lk["missing"] else ""))
+    lines += [f"{s['font']} ({s['name']}): about {s['est_scale_pct']} %, "
+              f"{s['est_width_mm']} x {s['est_height_mm']} mm" for s in payload["suggestions"]]
+    emit(ctx, payload, human="\n".join(lines) or "no font fits")
 
 
 @font.command("compose")

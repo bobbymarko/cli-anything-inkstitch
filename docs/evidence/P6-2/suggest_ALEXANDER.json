@@ -1,0 +1,91 @@
+{
+  "text": "ALEXANDER",
+  "max_width_mm": 50.0,
+  "max_height_mm": 20.0,
+  "like": {
+    "font": "barstitch_bold",
+    "name": "Barstitch Bold",
+    "range_pct": [
+      50,
+      130
+    ],
+    "needed_scale": 0.267,
+    "scale": 0.5,
+    "limited_by": "font_min",
+    "missing": [],
+    "est_width_mm": 93.8,
+    "est_height_mm": 11.5
+  },
+  "suggestions": [
+    {
+      "font": "tt_directors",
+      "name": "TT Directors",
+      "keywords": [
+        "display",
+        "latin",
+        "sans_serif",
+        "satin"
+      ],
+      "est_scale_pct": 63,
+      "est_width_mm": 46.7,
+      "est_height_mm": 11.7,
+      "style_match": 0.75
+    },
+    {
+      "font": "bluenesia_satin",
+      "name": "Bluenesia Satin",
+      "keywords": [
+        "display",
+        "latin",
+        "sans_serif",
+        "satin"
+      ],
+      "est_scale_pct": 48,
+      "est_width_mm": 46.8,
+      "est_height_mm": 11.6,
+      "style_match": 0.75
+    },
+    {
+      "font": "excalibur_small",
+      "name": "Excalibur small",
+      "keywords": [
+        "latin",
+        "sans_serif",
+        "satin",
+        "tiny"
+      ],
+      "est_scale_pct": 47,
+      "est_width_mm": 46.8,
+      "est_height_mm": 8.5,
+      "style_match": 0.75
+    },
+    {
+      "font": "caffeine_tiny",
+      "name": "Caffeine tiny",
+      "keywords": [
+        "latin",
+        "sans_serif",
+        "satin",
+        "tiny"
+      ],
+      "est_scale_pct": 42,
+      "est_width_mm": 46.8,
+      "est_height_mm": 6.9,
+      "style_match": 0.75
+    },
+    {
+      "font": "roaring_twenties_KOR_small",
+      "name": "Roaring Twenties KOR Small",
+      "keywords": [
+        "latin",
+        "sans_serif",
+        "satin",
+        "tiny"
+      ],
+      "est_scale_pct": 37,
+      "est_width_mm": 46.7,
+      "est_height_mm": 5.9,
+      "style_match": 0.75
+    }
+  ]
+}

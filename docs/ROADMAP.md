@@ -114,7 +114,7 @@ Status key: `[ ]` open · `[~]` in progress · `[x]` done · `⚠` blocked
 ## Phase 6 — Personalization & customization
 
 - [x] **P6-1** Batch lettering: one file per name from a CSV/text list, auto-fit to max width/height. *Needs: P5-4* — done 2026-12-10 (PR pending): `font batch` drives the engine's Batch Lettering per name at its own fitted scale (measure, then render, then check the decoded size); names that only fit below the font's min_scale are reported, not shrunk; docs/evidence/P6-1
-- [ ] **P6-2** Font range warnings with better-fitting font suggestions. *Needs: P6-1*
+- [x] **P6-2** Font range warnings with better-fitting font suggestions. *Needs: P6-1* — done 2026-12-10 (PR pending): `font batch` flags names below the font's min_scale and characters the font lacks, and for each name that doesn't fit suggests shipped fonts that reach the box inside their own range (style keywords first), rendering and measuring the top one; `font suggest` is the quick estimate. embroidery/font_fit.py; docs/evidence/P6-2
 - [ ] **P6-3** Brand profiles (colors, fonts, defaults). *Needs: P5-4*
 - [ ] **P6-4** Named styles/templates (reusable parameter sets). *Needs: P6-3*
 - [ ] **P6-5** Colorways: multiple thread schemes per design, export each. *Needs: P6-3*

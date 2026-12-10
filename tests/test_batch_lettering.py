@@ -125,6 +125,28 @@ class TestEngine:
         got = bl.extents_mm((out / "002-ALEXANDER.dst").read_bytes(), "dst")
         assert got["width_mm"] == by["ALEXANDER"]["width_mm"]
 
+    def test_suggests_a_font_that_fits_when_the_name_cannot(self, tmp_path):
+        """P6-2 differential: in a 50 mm box ALEXANDER would need ~27 % of
+        Barstitch Bold (range 50-130 %), so it sews over the box at the font's
+        minimum; the suggested font, measured by the engine, sews inside it.
+        A character the font lacks is flagged (the engine sews its default
+        glyph silently)."""
+        names = tmp_path / "names.txt"
+        names.write_text("ALEXANDER\nBO~\n", encoding="utf-8")
+        res = CliRunner().invoke(root, ["--json", "font", "batch", "--font", "barstitch_bold",
+                                        "--names", str(names), "--max-width-mm", "50",
+                                        "--max-height-mm", "20", "--out-dir",
+                                        str(tmp_path / "out"), "--suggest", "2"])
+        assert res.exit_code == 0, res.output
+        by = {r["name"]: r for r in json.loads(res.output)["names"]}
+        alex = by["ALEXANDER"]
+        assert not alex["fits"] and alex["width_mm"] > 50 and alex["scale_pct"] == 50   # control
+        top = alex["suggestions"][0]
+        assert top["font"] != "barstitch_bold"
+        assert top["verified"]["fits"] and top["verified"]["width_mm"] <= 50.05
+        bo = by["BO~"]
+        assert bo["missing_glyphs"] == ["~"] and not bo["fits"]
+
 
 def bl_font_dir(binary):
     from cli_anything_inkstitch.embroidery.lettering import resolve_font

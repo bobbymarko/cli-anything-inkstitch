@@ -1,0 +1,17 @@
+BO: 79 %, 31.0 x 20.0 mm, 783 st
+Jo Ann: 50 %, 51.0 x 12.4 mm, 935 st  (DOES NOT FIT)
+  try excalibur_KOR (Excalibur KOR): about 79 %, measured 49.8 x 16.0 mm
+McKenzie: 50 %, 69.2 x 13.0 mm, 1530 st  (DOES NOT FIT)
+  try excalibur_KOR (Excalibur KOR): about 60 %, measured 49.8 x 11.8 mm
+ALEXANDER: 50 %, 93.6 x 13.2 mm, 2112 st  (DOES NOT FIT)
+  try tt_directors (TT Directors): about 63 %, measured 49.8 x 12.6 mm
+Christopher: 50 %, 87.4 x 15.6 mm, 1861 st  (DOES NOT FIT)
+  try excalibur_KOR (Excalibur KOR): about 50 %, measured 49.8 x 11.2 mm
+warning: Jo Ann: fits only at 49 %, below the font's minimum 50 %: sewn at the 
+minimum, 51.0 × 12.4 mm
+warning: McKenzie: fits only at 36 %, below the font's minimum 50 %: sewn at the
+minimum, 69.2 × 13.0 mm
+warning: ALEXANDER: fits only at 26 %, below the font's minimum 50 %: sewn at 
+the minimum, 93.6 × 13.2 mm
+warning: Christopher: fits only at 28 %, below the font's minimum 50 %: sewn at 
+the minimum, 87.4 × 15.6 mm

@@ -1,0 +1,842 @@
+[
+ {
+  "font": "bluenesia_satin",
+  "name": "BO",
+  "engine_mm": 25.8,
+  "estimate_mm": 27.1,
+  "diff_mm": 1.3,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "bluenesia_satin",
+  "name": "Jo Ann",
+  "engine_mm": 68.2,
+  "estimate_mm": 69.8,
+  "diff_mm": 1.6,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "bluenesia_satin",
+  "name": "McKenzie",
+  "engine_mm": 88.8,
+  "estimate_mm": 89.7,
+  "diff_mm": 0.9,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "bluenesia_satin",
+  "name": "ALEXANDER",
+  "engine_mm": 95.6,
+  "estimate_mm": 96.8,
+  "diff_mm": 1.2,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "bluenesia_satin",
+  "name": "Christopher",
+  "engine_mm": 115.6,
+  "estimate_mm": 116.6,
+  "diff_mm": 1.0,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "dinomouse72",
+  "name": "BO",
+  "engine_mm": 29.6,
+  "estimate_mm": 30.4,
+  "diff_mm": 0.8,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "dinomouse72",
+  "name": "Jo Ann",
+  "engine_mm": 77.0,
+  "estimate_mm": 77.8,
+  "diff_mm": 0.8,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "dinomouse72",
+  "name": "McKenzie",
+  "engine_mm": 104.6,
+  "estimate_mm": 106.6,
+  "diff_mm": 2.0,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "dinomouse72",
+  "name": "ALEXANDER",
+  "engine_mm": 132.4,
+  "estimate_mm": 127.0,
+  "diff_mm": -5.4,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "dinomouse72",
+  "name": "Christopher",
+  "engine_mm": 134.4,
+  "estimate_mm": 136.3,
+  "diff_mm": 1.9,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "eloquent",
+  "name": "BO",
+  "engine_mm": 34.0,
+  "estimate_mm": 34.0,
+  "diff_mm": 0.0,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "eloquent",
+  "name": "Jo Ann",
+  "engine_mm": 74.0,
+  "estimate_mm": 74.0,
+  "diff_mm": 0.0,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "eloquent",
+  "name": "McKenzie",
+  "engine_mm": 112.4,
+  "estimate_mm": 112.5,
+  "diff_mm": 0.1,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "eloquent",
+  "name": "ALEXANDER",
+  "engine_mm": 174.0,
+  "estimate_mm": 174.0,
+  "diff_mm": 0.0,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "eloquent",
+  "name": "Christopher",
+  "engine_mm": 108.0,
+  "estimate_mm": 108.0,
+  "diff_mm": 0.0,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "eloquent_small",
+  "name": "BO",
+  "engine_mm": 34.0,
+  "estimate_mm": 34.0,
+  "diff_mm": 0.0,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "eloquent_small",
+  "name": "Jo Ann",
+  "engine_mm": 74.0,
+  "estimate_mm": 74.0,
+  "diff_mm": 0.0,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "eloquent_small",
+  "name": "McKenzie",
+  "engine_mm": 112.4,
+  "estimate_mm": 112.5,
+  "diff_mm": 0.1,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "eloquent_small",
+  "name": "ALEXANDER",
+  "engine_mm": 174.0,
+  "estimate_mm": 174.0,
+  "diff_mm": 0.0,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "eloquent_small",
+  "name": "Christopher",
+  "engine_mm": 108.0,
+  "estimate_mm": 108.0,
+  "diff_mm": 0.0,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "fold_inkstitch",
+  "name": "BO",
+  "engine_mm": 84.4,
+  "estimate_mm": 95.2,
+  "diff_mm": 10.8,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "fold_inkstitch",
+  "name": "Jo Ann",
+  "engine_mm": 255.8,
+  "estimate_mm": 271.5,
+  "diff_mm": 15.7,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "fold_inkstitch",
+  "name": "McKenzie",
+  "engine_mm": 378.2,
+  "estimate_mm": 388.7,
+  "diff_mm": 10.5,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "fold_inkstitch",
+  "name": "ALEXANDER",
+  "engine_mm": 422.0,
+  "estimate_mm": 432.1,
+  "diff_mm": 10.1,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "fold_inkstitch",
+  "name": "Christopher",
+  "engine_mm": 487.0,
+  "estimate_mm": 497.4,
+  "diff_mm": 10.4,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "handkerchief",
+  "name": "BO",
+  "engine_mm": 98.0,
+  "estimate_mm": 104.0,
+  "diff_mm": 6.0,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "handkerchief",
+  "name": "Jo Ann",
+  "engine_mm": 272.4,
+  "estimate_mm": 276.5,
+  "diff_mm": 4.1,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "handkerchief",
+  "name": "McKenzie",
+  "engine_mm": 406.2,
+  "estimate_mm": 412.2,
+  "diff_mm": 6.0,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "handkerchief",
+  "name": "ALEXANDER",
+  "engine_mm": 470.4,
+  "estimate_mm": 476.5,
+  "diff_mm": 6.1,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "handkerchief",
+  "name": "Christopher",
+  "engine_mm": 570.2,
+  "estimate_mm": 576.3,
+  "diff_mm": 6.1,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "magic_crosses",
+  "name": "BO",
+  "engine_mm": 113.2,
+  "estimate_mm": 126.5,
+  "diff_mm": 13.3,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "magic_crosses",
+  "name": "Jo Ann",
+  "engine_mm": 367.8,
+  "estimate_mm": 381.0,
+  "diff_mm": 13.2,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "magic_crosses",
+  "name": "McKenzie",
+  "engine_mm": 493.0,
+  "estimate_mm": 505.9,
+  "diff_mm": 12.9,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "magic_crosses",
+  "name": "ALEXANDER",
+  "engine_mm": 589.6,
+  "estimate_mm": 602.7,
+  "diff_mm": 13.1,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "magic_crosses",
+  "name": "Christopher",
+  "engine_mm": 678.2,
+  "estimate_mm": 691.4,
+  "diff_mm": 13.2,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "medium_font",
+  "name": "BO",
+  "engine_mm": 31.0,
+  "estimate_mm": 35.4,
+  "diff_mm": 4.4,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "medium_font",
+  "name": "Jo Ann",
+  "engine_mm": 83.0,
+  "estimate_mm": 93.6,
+  "diff_mm": 10.6,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "medium_font",
+  "name": "McKenzie",
+  "engine_mm": 113.8,
+  "estimate_mm": 118.3,
+  "diff_mm": 4.5,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "medium_font",
+  "name": "ALEXANDER",
+  "engine_mm": 149.0,
+  "estimate_mm": 148.2,
+  "diff_mm": -0.8,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "medium_font",
+  "name": "Christopher",
+  "engine_mm": 152.4,
+  "estimate_mm": 157.0,
+  "diff_mm": 4.6,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "priscilla",
+  "name": "BO",
+  "engine_mm": 104.0,
+  "estimate_mm": 113.8,
+  "diff_mm": 9.8,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "priscilla",
+  "name": "Jo Ann",
+  "engine_mm": 291.8,
+  "estimate_mm": 301.6,
+  "diff_mm": 9.8,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "priscilla",
+  "name": "McKenzie",
+  "engine_mm": 445.4,
+  "estimate_mm": 456.1,
+  "diff_mm": 10.7,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "priscilla",
+  "name": "ALEXANDER",
+  "engine_mm": 505.0,
+  "estimate_mm": 514.9,
+  "diff_mm": 9.9,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "priscilla",
+  "name": "Christopher",
+  "engine_mm": 597.2,
+  "estimate_mm": 607.0,
+  "diff_mm": 9.8,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "small_font",
+  "name": "BO",
+  "engine_mm": 10.6,
+  "estimate_mm": 11.7,
+  "diff_mm": 1.1,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "small_font",
+  "name": "Jo Ann",
+  "engine_mm": 28.0,
+  "estimate_mm": 30.9,
+  "diff_mm": 2.9,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "small_font",
+  "name": "McKenzie",
+  "engine_mm": 37.8,
+  "estimate_mm": 39.0,
+  "diff_mm": 1.2,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "small_font",
+  "name": "ALEXANDER",
+  "engine_mm": 49.4,
+  "estimate_mm": 50.7,
+  "diff_mm": 1.3,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "small_font",
+  "name": "Christopher",
+  "engine_mm": 50.8,
+  "estimate_mm": 52.2,
+  "diff_mm": 1.4,
+  "advance_source": "svg_or_table"
+ },
+ {
+  "font": "abecedaire",
+  "name": "BO",
+  "engine_mm": 26.0,
+  "estimate_mm": 28.0,
+  "diff_mm": 2.0,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "abecedaire",
+  "name": "Jo Ann",
+  "engine_mm": 72.0,
+  "estimate_mm": 74.0,
+  "diff_mm": 2.0,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "abecedaire",
+  "name": "McKenzie",
+  "engine_mm": 96.0,
+  "estimate_mm": 98.0,
+  "diff_mm": 2.0,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "abecedaire",
+  "name": "ALEXANDER",
+  "engine_mm": 136.0,
+  "estimate_mm": 138.0,
+  "diff_mm": 2.0,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "abecedaire",
+  "name": "Christopher",
+  "engine_mm": 120.0,
+  "estimate_mm": 122.0,
+  "diff_mm": 2.0,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "animaux",
+  "name": "BO",
+  "engine_mm": 151.4,
+  "estimate_mm": 161.4,
+  "diff_mm": 10.0,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "animaux",
+  "name": "Jo Ann",
+  "engine_mm": 414.2,
+  "estimate_mm": 418.0,
+  "diff_mm": 3.8,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "animaux",
+  "name": "McKenzie",
+  "engine_mm": 603.8,
+  "estimate_mm": 620.4,
+  "diff_mm": 16.6,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "animaux",
+  "name": "ALEXANDER",
+  "engine_mm": 688.4,
+  "estimate_mm": 693.2,
+  "diff_mm": 4.8,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "animaux",
+  "name": "Christopher",
+  "engine_mm": 808.2,
+  "estimate_mm": 818.9,
+  "diff_mm": 10.7,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "barstitch_crosses",
+  "name": "BO",
+  "engine_mm": 152.6,
+  "estimate_mm": 164.0,
+  "diff_mm": 11.4,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "barstitch_crosses",
+  "name": "Jo Ann",
+  "engine_mm": 379.2,
+  "estimate_mm": 389.5,
+  "diff_mm": 10.3,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "barstitch_crosses",
+  "name": "McKenzie",
+  "engine_mm": 542.4,
+  "estimate_mm": 554.6,
+  "diff_mm": 12.2,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "barstitch_crosses",
+  "name": "ALEXANDER",
+  "engine_mm": 731.6,
+  "estimate_mm": 740.8,
+  "diff_mm": 9.2,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "barstitch_crosses",
+  "name": "Christopher",
+  "engine_mm": 691.0,
+  "estimate_mm": 695.6,
+  "diff_mm": 4.6,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "califragilistic",
+  "name": "BO",
+  "engine_mm": 129.8,
+  "estimate_mm": 140.2,
+  "diff_mm": 10.4,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "califragilistic",
+  "name": "Jo Ann",
+  "engine_mm": 314.4,
+  "estimate_mm": 295.8,
+  "diff_mm": -18.6,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "califragilistic",
+  "name": "McKenzie",
+  "engine_mm": 447.4,
+  "estimate_mm": 456.7,
+  "diff_mm": 9.3,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "califragilistic",
+  "name": "ALEXANDER",
+  "engine_mm": 596.8,
+  "estimate_mm": 603.8,
+  "diff_mm": 7.0,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "califragilistic",
+  "name": "Christopher",
+  "engine_mm": 552.4,
+  "estimate_mm": 559.9,
+  "diff_mm": 7.5,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "colorful",
+  "name": "BO",
+  "engine_mm": 49.2,
+  "estimate_mm": 50.8,
+  "diff_mm": 1.6,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "colorful",
+  "name": "Jo Ann",
+  "engine_mm": 140.0,
+  "estimate_mm": 139.2,
+  "diff_mm": -0.8,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "colorful",
+  "name": "McKenzie",
+  "engine_mm": 171.6,
+  "estimate_mm": 172.8,
+  "diff_mm": 1.2,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "colorful",
+  "name": "ALEXANDER",
+  "engine_mm": 220.4,
+  "estimate_mm": 220.9,
+  "diff_mm": 0.5,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "colorful",
+  "name": "Christopher",
+  "engine_mm": 228.4,
+  "estimate_mm": 228.6,
+  "diff_mm": 0.2,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "flowery_crosses",
+  "name": "BO",
+  "engine_mm": 261.6,
+  "estimate_mm": 275.2,
+  "diff_mm": 13.6,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "flowery_crosses",
+  "name": "Jo Ann",
+  "engine_mm": 749.8,
+  "estimate_mm": 767.3,
+  "diff_mm": 17.5,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "flowery_crosses",
+  "name": "McKenzie",
+  "engine_mm": 1089.0,
+  "estimate_mm": 1100.7,
+  "diff_mm": 11.7,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "flowery_crosses",
+  "name": "ALEXANDER",
+  "engine_mm": 1230.6,
+  "estimate_mm": 1238.2,
+  "diff_mm": 7.6,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "flowery_crosses",
+  "name": "Christopher",
+  "engine_mm": 1521.8,
+  "estimate_mm": 1529.3,
+  "diff_mm": 7.5,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "jersey_15",
+  "name": "BO",
+  "engine_mm": 66.0,
+  "estimate_mm": 72.0,
+  "diff_mm": 6.0,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "jersey_15",
+  "name": "Jo Ann",
+  "engine_mm": 194.4,
+  "estimate_mm": 203.5,
+  "diff_mm": 9.1,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "jersey_15",
+  "name": "McKenzie",
+  "engine_mm": 270.0,
+  "estimate_mm": 276.0,
+  "diff_mm": 6.0,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "jersey_15",
+  "name": "ALEXANDER",
+  "engine_mm": 309.0,
+  "estimate_mm": 315.0,
+  "diff_mm": 6.0,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "jersey_15",
+  "name": "Christopher",
+  "engine_mm": 354.0,
+  "estimate_mm": 357.0,
+  "diff_mm": 3.0,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "mai_en_fleur",
+  "name": "BO",
+  "engine_mm": 187.4,
+  "estimate_mm": 197.1,
+  "diff_mm": 9.7,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "mai_en_fleur",
+  "name": "Jo Ann",
+  "engine_mm": 437.8,
+  "estimate_mm": 442.6,
+  "diff_mm": 4.8,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "mai_en_fleur",
+  "name": "McKenzie",
+  "engine_mm": 623.4,
+  "estimate_mm": 630.5,
+  "diff_mm": 7.1,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "mai_en_fleur",
+  "name": "ALEXANDER",
+  "engine_mm": 845.6,
+  "estimate_mm": 848.8,
+  "diff_mm": 3.2,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "mai_en_fleur",
+  "name": "Christopher",
+  "engine_mm": 790.8,
+  "estimate_mm": 797.2,
+  "diff_mm": 6.4,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "nautical",
+  "name": "BO",
+  "engine_mm": 70.4,
+  "estimate_mm": 76.7,
+  "diff_mm": 6.3,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "nautical",
+  "name": "Jo Ann",
+  "engine_mm": 198.6,
+  "estimate_mm": 205.1,
+  "diff_mm": 6.5,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "nautical",
+  "name": "McKenzie",
+  "engine_mm": 300.6,
+  "estimate_mm": 306.9,
+  "diff_mm": 6.3,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "nautical",
+  "name": "ALEXANDER",
+  "engine_mm": 339.0,
+  "estimate_mm": 345.3,
+  "diff_mm": 6.3,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "nautical",
+  "name": "Christopher",
+  "engine_mm": 415.6,
+  "estimate_mm": 422.0,
+  "diff_mm": 6.4,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "paquerette",
+  "name": "BO",
+  "engine_mm": 38.8,
+  "estimate_mm": 41.0,
+  "diff_mm": 2.2,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "paquerette",
+  "name": "Jo Ann",
+  "engine_mm": 96.0,
+  "estimate_mm": 97.1,
+  "diff_mm": 1.1,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "paquerette",
+  "name": "McKenzie",
+  "engine_mm": 131.2,
+  "estimate_mm": 132.6,
+  "diff_mm": 1.4,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "paquerette",
+  "name": "ALEXANDER",
+  "engine_mm": 177.8,
+  "estimate_mm": 179.1,
+  "diff_mm": 1.3,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "paquerette",
+  "name": "Christopher",
+  "engine_mm": 162.4,
+  "estimate_mm": 163.2,
+  "diff_mm": 0.8,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "stebor_AGS",
+  "name": "BO",
+  "engine_mm": 34.4,
+  "estimate_mm": 35.7,
+  "diff_mm": 1.3,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "stebor_AGS",
+  "name": "Jo Ann",
+  "engine_mm": 75.6,
+  "estimate_mm": 70.9,
+  "diff_mm": -4.7,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "stebor_AGS",
+  "name": "McKenzie",
+  "engine_mm": 99.4,
+  "estimate_mm": 99.2,
+  "diff_mm": -0.2,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "stebor_AGS",
+  "name": "ALEXANDER",
+  "engine_mm": 140.2,
+  "estimate_mm": 139.2,
+  "diff_mm": -1.0,
+  "advance_source": "horiz_adv_x_default"
+ },
+ {
+  "font": "stebor_AGS",
+  "name": "Christopher",
+  "engine_mm": 116.8,
+  "estimate_mm": 116.7,
+  "diff_mm": -0.1,
+  "advance_source": "horiz_adv_x_default"
+ }
+]
