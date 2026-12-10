@@ -613,3 +613,24 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: run plain `pytest` (as CI does), not only `python -m pytest`, which adds the working directory to `sys.path` and hides bad imports. A test that hashes files breaks on Windows checkouts unless `.gitattributes` keeps them byte-exact.
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: no
+
+### P1-28, P1-25, P1-36, P1-27 — Phase 1 batch (roadmap thread)
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Status: done
+- What changed:
+  - P1-28: duplicate `text-to-satin` row removed from the CLI skill.
+  - P1-25: `export zip` gains `--y-repeats`, `--png-simple`, `--png-simple-line-width-mm`, `--dpi-realistic`, `--dpi-simple` (names and defaults from `lib/extensions/zip.py Zip.__init__`); `check_zip` requires `*_simple.png` when asked. SPEC and skill updated.
+  - P1-36: the recovery pass skips ink components thicker than its 9 px band (`RECOVER_MAX_HALF_PX`), so a thick ring is no longer "recovered" as a chord.
+  - P1-27: `plan_text` plans each glyph in its own font frame and moves the result into place.
+  - `tests/test_flat_joints.py` had a second `from tests.` import (only reached with the engine installed).
+- How it was verified:
+  - P1-25: real-engine differentials (`TestRealEngineP1_25`): y spacing moves the second row only with 2 rows; doubling DPI doubles the PNG; thicker line width puts more thread on the canvas (also checked by eye). Inkscape was installed in the container for this (`apt-get install inkscape`).
+  - P1-36: controls unchanged at 1x; base_2x recovers only the tick; whole sewn design checked (`docs/evidence/P1-36/`).
+  - P1-27: B plans identically at five positions; small_lettering letters keep pass/fail (`docs/evidence/P1-27/`).
+  - New tests fail on the old code.
+- Lessons / gotchas for future agents:
+  - With Inkscape installed, tests that skipped before (realistic render) run too.
+  - The lettering planner is numerically sensitive to translation. Plan in a fixed frame and move the result, or the same glyph can plan differently.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no
