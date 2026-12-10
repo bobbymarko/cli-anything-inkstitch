@@ -643,29 +643,46 @@ def auto_run(ctx, project_path, ids_csv, trim, preserve_order, break_up,
 @click.option("--project", "project_path", type=click.Path(), default=None)
 @click.option("--ids", "ids_csv", required=True,
               help="Fill element ids to generate rung guides for.")
-@click.option("--spacing", type=float, default=30.0, show_default=True,
-              help="Max arc length between rungs on straights (doc units; "
-                   "30px ≈ 8mm in a px document).")
+@click.option("--spacing-mm", type=float, default=None,
+              help="Max length between rungs on straights, in mm (default 7.9 mm, "
+                   "the old 30 px).")
+@click.option("--spacing", type=float, default=None,
+              help="The same in document units (kept for old scripts; it meant px "
+                   "only in a px document). Prefer --spacing-mm.")
 @click.option("--turn-deg", type=float, default=20.0, show_default=True,
               help="Cumulative bend that forces an extra rung (curves get "
                    "dense clusters, straights stay sparse).")
+@click.option("--preview", "preview_path", type=click.Path(), default=None,
+              help="Write a PNG of each fill with its proposed rungs, for approval "
+                   "before fill-to-satin (P4-4).")
 @click.pass_context
-def suggest_rungs_cmd(ctx, project_path, ids_csv, spacing, turn_deg):
+def suggest_rungs_cmd(ctx, project_path, ids_csv, spacing_mm, spacing, turn_deg, preview_path):
     """Append red rung GUIDE strokes for review — does not convert.
 
     Placement imitates the hand-authored rungs that made the celtic patch
     work (skills/embroidery-digitization/SKILL.md §15): perpendicular to
     the medial axis, one per straight stretch, clusters through turns.
-    Review/edit them in the artifact editor, then run
-    `tools fill-to-satin --ids <fill,rung_ids...>`.
+    Lengths are in mm whatever the document's units (P4-4; they were
+    document units, so a mm-unit document got 3.78x sparser rungs and a
+    3.78x coarser skeleton). Review/edit them in the artifact editor (or
+    look at --preview), then run `tools fill-to-satin --ids <fill,rung_ids...>`.
     """
-    from cli_anything_inkstitch.trace.rungs import RUNG_COLOR, suggest_rungs
+    from cli_anything_inkstitch.artifact.design_model import _uu_per_mm
+    from cli_anything_inkstitch.trace.rungs import (RUNG_COLOR, SUGGEST_MIN_SPACING_MM,
+                                                    SUGGEST_RESOLUTION_PER_MM,
+                                                    SUGGEST_SPACING_MM, render_rungs_preview,
+                                                    suggest_rungs)
+    if spacing is not None and spacing_mm is not None:
+        raise UserError("pass --spacing-mm or --spacing, not both")
     ids = [s.strip() for s in ids_csv.split(",") if s.strip()]
     with open_project(ctx, project_path, mutate=True) as (proj, tree):
         root = tree.getroot()
+        uu = _uu_per_mm(root)           # user units per mm (svg/units.py contract)
+        spacing_uu = spacing if spacing is not None else (spacing_mm or SUGGEST_SPACING_MM) * uu
         by_id = {e.get("id"): e for e in root.iter() if e.get("id")}
         before_xml = etree.tostring(root).decode("utf-8")
         payload_fills = []
+        previews = []
         n = sum(1 for e in root.iter()
                 if (e.get("id") or "").startswith("rung_"))
         for fid in ids:
@@ -673,7 +690,9 @@ def suggest_rungs_cmd(ctx, project_path, ids_csv, spacing, turn_deg):
             if elem is None:
                 raise UserError(f"no element with id={fid!r}")
             segs = suggest_rungs(elem.get("d") or "",
-                                 spacing=spacing, turn_deg=turn_deg)
+                                 spacing=spacing_uu, turn_deg=turn_deg,
+                                 min_spacing=SUGGEST_MIN_SPACING_MM * uu,
+                                 resolution=SUGGEST_RESOLUTION_PER_MM / uu)
             if not segs:
                 payload_fills.append({"id": fid, "rungs": [],
                                       "note": "no medial axis found"})
@@ -687,16 +706,22 @@ def suggest_rungs_cmd(ctx, project_path, ids_csv, spacing, turn_deg):
                 p.set("d", f"M{x1:.3f},{y1:.3f} L{x2:.3f},{y2:.3f}")
                 p.set("stroke", RUNG_COLOR)
                 p.set("fill", "none")
-                p.set("stroke-width", "0.5")
+                p.set("stroke-width", f"{0.13 * uu:.3f}")   # ~0.5 px: a hairline at any unit
                 rung_ids.append(rid)
             payload_fills.append({"id": fid, "rungs": rung_ids})
+            previews.append((elem.get("d") or "", segs))
         push(proj.history, make_entry(
             command=f"tools suggest-rungs --ids {ids_csv}",
             patch=document_replace(
                 before_xml, etree.tostring(root).decode("utf-8"))))
-        emit(ctx, {"fills": payload_fills,
+        payload = {"fills": payload_fills,
+                   "spacing_mm": round(spacing_uu / uu, 2),
                    "note": "review the red guides (edit/delete in the "
-                           "editor), then: tools fill-to-satin"})
+                           "editor), then: tools fill-to-satin"}
+        if preview_path:
+            render_rungs_preview(previews, preview_path, uu_per_mm=uu)
+            payload["preview"] = preview_path
+        emit(ctx, payload)
 
 
 @tools.command("fill-to-satin")

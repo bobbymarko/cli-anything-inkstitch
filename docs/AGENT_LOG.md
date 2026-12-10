@@ -879,3 +879,53 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: run a skill's example commands as written before shipping it. The first real run found a bug that every unit test had missed.
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: yes, P3-7 is the cap sew-out gate
+
+### P4-1 — satin spacing from column width
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #15
+- Status: done (started before the P3-7 sew-out; Ruky asked to continue)
+- What changed: `params auto-spacing [--ids] [--thread-weight] [--percent] [--overwrite] [--dry-run]` and `embroidery/spacing.py`. The engine reads one `zigzag_spacing_mm` per satin (`lib/elements/satin_column.py SatinColumn.zigzag_spacing`), so the command picks one per element from its median nearest-rail width (a split satin by its split length, as the gate does since P2-8): under 1.5 mm 0.45, 1.5–7 mm left unset (engine 0.4), 7 mm and over 0.36. Thread offsets from Wilcom's thickness table, `--percent` like Wilcom's Auto Spacing. Spacings the element already sets are kept unless `--overwrite`. One history entry. Also: `validate lint` no longer reports the engine's half-stitch lock as a `stitch_short` run (`lint._half_stitch_lock`, reading `lib/stitch_plan/lock_stitch.py half_stitch` and `get_direction_and_length`).
+- Sources: Hatch help "Satin outlines" (very narrow columns need less density); Wilcom EmbroideryStudio help "Apply satin stitch with auto spacing" (narrow ~110–115 %, wide ~85–90 %, 4 mm at 0.4 mm) and "Satin auto-spacing" (thread offsets). Neither publishes its width table, so the bands are starting points.
+- How it was verified: tests/test_auto_spacing.py: the rule; dry run; standard columns stay unset; undo; explicit spacings kept; split satins; engine differential measuring the rail penetration pitch, first on hand-set 0.4/0.6 mm (known answers), then 0.4 → 0.45 (narrow) and 0.4 → 0.36 (wide). On the reference designs (docs/evidence/P4-1/, whole designs): small_lettering 31 narrow columns, 1527 → 1432 stitches, same trims and longest thread; wide_shape 2627 → 2706; the rest unchanged. Lint before/after: the same findings once the lock fix was in.
+- Lessons / gotchas for future agents: a half-stitch lock's step is half the last stitch, clamped to 0.5–1.5 mm, so a 0.5–0.6 mm last stitch makes four steps under 0.3 mm. Any change that shortens the last stitch of an element can make a "short run" appear. DST `longest_stitch_mm` moves when a long stitch is cut into pieces at other places; compare the engine plan for stitch length.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: yes. The bands are starting points; the narrow lettering of small_lettering is the case to sew.
+
+### P3-7 — software check of the cap reference design (sew-out still open)
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #15
+- Status: software part done; the gate itself (Ruky's sew-out) is open
+- What happened: Ruky asked "Test it for me". Ran the cap skill's workflow on cap_logo and then everything that judges output: lint clean, DST and PES decode (3 trims, 2 colour changes, longest stitch 3.62 mm, 50.4 × 50.4 mm against 53.3 mm), density peak 32/mm² with no hotspots or low cells, engine troubleshoot 3 warnings (closed rail, two letters without rungs). `artifact gate --engine` failed: `satin_multi_pass` on `logo_border`, the ring sewn in two top passes (two seams). `end_at_nearest_point=False` fixes it (one pass, 5539 → 5489 stitches) but the bootstrap schema refused that param, so it could not be set on a fresh machine. Added `start/end_at_nearest_point` to the bootstrap (table regenerated) and a gate step to the cap skill. Test: tests/test_ring_passes.py.
+- Lessons / gotchas for future agents: lint does not run the engine pass check; the P3-6 workflow run reported "lint clean" while the gate would have failed. Run `artifact gate --engine` before calling a design ready. A fix the gate suggests has to be settable on the bootstrap schema.
+- Needs Ruky to test on a machine?: yes, this is P3-7.
+
+### P4-2 — auto split for wide satins
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #15
+- Status: done
+- What changed: `params auto-split [--ids] [--max-mm 7] [--method staggered|random|simple] [--staggers] [--jitter] [--overwrite] [--dry-run]`. Ink/Stitch already splits satins, so the command only picks the columns (widest interior width over the limit) and writes the engine's settings: `max_stitch_length_mm`, `split_method`, `split_staggers`, `random_split_phase`, `random_split_jitter_percent` (readers in `lib/elements/satin_column.py`), plus `zigzag_underlay_max_stitch_length_mm` when zigzag underlay is on (`SatinColumn.zigzag_underlay_max_stitch_length`). These params were added to the bootstrap schema and engine_params.json regenerated (split_method's options mined: default/simple/staggered). `auto-spacing` and `auto-split` share `_satins`, `_satin_widths`, `_write_params` in commands/params.py.
+- Sources: Wilcom EmbroideryStudio "Split satin stitches" ("Use a length of 7.00 mm to preserve the satin effect"); Ink/Stitch satin column docs (staggering avoids a "valley effect").
+- How it was verified: tests/test_auto_spacing.py TestAutoSplitCommand and TestEngineSplits (known-answer control, plan capped at 7 mm including underlay, simple vs staggered split positions). wide_shape before/after (docs/evidence/P4-2/): lint and gate errors cleared, longest thread 14.09 → 7.09 mm.
+- Lessons / gotchas for future agents: random phase belongs to the "default" split method (`select_items`), not a method of its own. Adding a param to the bootstrap changes what text-to-satin writes on machines without a mined schema: `_lettering_satin_params` sets `max_stitch_length_mm` on wide columns, and an unknown name used to drop all of a column's params. The full suite then failed `test_routed_E_keeps_every_move_on_the_letter`, which had only passed because of that gap (the mined schema gives the same 7 counter-crossing stitches).
+- Follow-up tasks added to ROADMAP: P1-38 (bootstrap lacks `trim_after`). The routed-E test was `xfail(strict=True)` for a while; after merging main with P1-26's E re-plan (PR #14) it passes and the marker is removed.
+- Needs Ruky to test on a machine?: yes, a wide split satin (staggered vs random) is worth one sample.
+
+### P4-3 — satin, split satin or fill for wide shapes
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #15
+- Status: done
+- What changed: `embroidery/wide_shapes.py advise / satin_advice`; `element describe` adds `width_advice` (choice, reason, next command, widths) to every satin column. The thresholds are the tool's existing ones: the gate's 0.5 mm `width_min` and 12 mm `width_max`, the 1 mm narrow warning, and the 7 mm split length (now `spacing.AUTO_SPLIT_MAX_MM`, shared by auto-split). A column whose widest point is at least twice its narrowest goes to fill (the skill's "width varies a lot → fill"; the factor 2 is a reading, not a measurement). The skill gets the table.
+- How it was verified: tests/test_wide_shapes.py (each branch; describe on one and all elements). Reference designs: wide_shape's two 14 mm satins → split_satin (the already-split one only needs auto-spacing); small_lettering's 31 columns and cap_logo's 8 → satin.
+- Lessons / gotchas for future agents: there is no engine satin-to-fill tool (`lib/extensions` has fill_to_satin only), so the fill advice says to redraw.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no (advice only)
+
+### P4-4 — rung suggestions with a preview (in progress)
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #15
+- Status: in progress
+- What changed: `tools suggest-rungs` already placed rungs perpendicular to the medial axis. It now takes `--spacing-mm` and `--preview PNG` (`trace/rungs.py render_rungs_preview`), works in mm in any document unit, measures the bend from the last rung, trims branch ends that run into corners (`TAPER_TRIM`), and drops rungs more than 25° off square to the outline or crossing an earlier rung.
+- How it was verified: tests/test_suggest_rungs.py (new: px vs mm document give the same density, the preview draws the whole fill and its rungs; the old "curve more than twice the bar" check is replaced, since that count came from pixel jitter). The previews of wide_fill are in docs/evidence/P4-4/.
+- Lessons / gotchas for future agents: summing |Δangle| over skeleton pixels measures jitter, not bend.
+- Follow-up tasks added to ROADMAP: none (the open part stays on P4-4)
+- Needs Ruky to test on a machine?: not yet

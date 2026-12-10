@@ -71,10 +71,25 @@ This is the most common digitization decision and where beginners go wrong most.
 - **< 1 mm**: too narrow to satin reliably. Inkstitch will warn ("Too narrow satin"). Use running stitch or convert to a stroke.
 - **1–3 mm**: classic narrow satin, very forgiving.
 - **3–8 mm**: standard satin width. Default zigzag spacing (0.4 mm) usually works.
+- **Over 7 mm**: `params auto-split` splits the stitches at 7 mm (Wilcom: keeps the satin look), staggered so the splits do not line up, and the zigzag underlay with them. A split satin sews like a narrower one; machines cut stitches over ~12 mm, so split before that at the latest.
 - **8–10 mm**: getting wide. Satin tends to "rope" (snag, pull, look loose). Either:
   - Add a contour underlay to anchor the rails, OR
   - Convert to fill stitch
 - **> 10 mm**: don't satin. Always convert to fill (or split into multiple narrower satins along the centerline).
+
+### Satin, split satin or fill: the rule `element describe` applies (P4-3)
+
+`element describe` puts this on every satin column as `width_advice` (embroidery/wide_shapes.py):
+
+| Column (interior widths) | Choice | Next |
+|---|---|---|
+| widest under 0.5 mm | running or bean stitch line | the gate's `width_min` error |
+| up to 7 mm (under 1 mm: widen with pull comp) | satin | `params auto-spacing` |
+| over 7 mm, even width | split satin (or fill) | `params auto-split`, then `auto-spacing` |
+| over 7 mm, widest at least twice the narrowest | fill | redraw as a filled shape; no engine satin-to-fill tool |
+| already split at 7 mm or less, even width | split satin | `params auto-spacing` |
+
+Over 12 mm an unsplit satin is the gate's `width_max` error: machines cut the stitch. The "twice the narrowest" cut is our reading of the line below, not a measurement.
 
 ### Filled shape vs satin column for elongated elements
 
@@ -125,7 +140,7 @@ Measured on the reference designs at Ink/Stitch defaults plus their underlay (P1
 | Satin lettering 4–6 mm cap height (~1 mm columns) | ~7.6 | 24 |
 
 How to read it:
-- **A satin's average rises as it narrows**: it puts the same penetrations per mm of length at any width, so a 1 mm letter stroke averages ~4× a 4 mm border. High average lettering is normal; it is not a reason to open up spacing.
+- **A satin's average rises as it narrows**: it puts the same penetrations per mm of length at any width, so a 1 mm letter stroke averages ~4× a 4 mm border. High average lettering is normal; the average alone is not a reason to open up spacing (the width rule under "Zigzag spacing" is, and it opens narrow columns only modestly).
 - **No `tools density-map` hotspot on any of these designs.** Its thresholds (warn 20, error 35 per mm², warnings only for regions ≥ 1 mm²) sit above single-layer peaks; a hotspot means real stacking (e.g. satin over satin over fill).
 - An old rule of thumb here ("stitch count / area 0.6–1.5, > 2.0 over-stitched") was wrong for Ink/Stitch: every fill above is at Ink/Stitch's own default spacing and measures > 2.0. Don't use it. (These designs haven't been test-sewn yet — P3-7 does; the density-map thresholds come from a sew-out that peaked at 32/mm² and stitched clean.)
 
@@ -152,6 +167,7 @@ Stitch stagger is the offset pattern across rows that prevents needle penetratio
 - **Lighter / more thread-savings**: 0.5 mm
 - Below 0.3 mm: thread builds up at edges; can damage fabric or break needles
 - Above 0.6 mm: visible gaps; doesn't read as satin
+- **By width** (`params auto-spacing`, P4-1): narrow columns open, wide ones close. Hatch: "where it is very narrow, stitches need to be less dense because too many needle penetrations can damage the fabric"; Wilcom: open narrow columns to ~110–115 %, close wide ones to ~85–90 %. Starting points: under 1.5 mm 0.45 mm, 1.5–7 mm 0.4 mm, 7 mm and over 0.36 mm; 30 wt +0.02, 60 wt −0.04. Ink/Stitch takes one spacing per satin, so a column that runs from narrow to wide gets its median's value (split it to give each part its own). Not yet sew-tested.
 
 ---
 

@@ -454,6 +454,226 @@ def list_presets(ctx):
                "builtin_directory": str(BUILTIN_PRESET_DIR)})
 
 
+@params.command("auto-spacing")
+@click.option("--project", "project_path", type=click.Path(), default=None)
+@click.option("--ids", "ids_csv", default=None,
+              help="Comma-separated satin ids (default: every satin column).")
+@click.option("--thread-weight", type=click.Choice(["30", "40", "60", "100"]), default="40",
+              show_default=True, help="Thread weight; heavier thread opens the spacing.")
+@click.option("--percent", type=click.FloatRange(50, 200), default=100.0, show_default=True,
+              help="Scale every result (over 100 opens, under 100 closes).")
+@click.option("--overwrite", is_flag=True,
+              help="Also replace a zigzag_spacing_mm the element already sets.")
+@click.option("--dry-run", is_flag=True, help="Report the spacings without writing them.")
+@click.pass_context
+def auto_spacing(ctx, project_path, ids_csv, thread_weight, percent, overwrite, dry_run):
+    """Set each satin's zigzag spacing from its column width (P4-1).
+
+    Narrow columns open (fewer penetrations in a thin strip of fabric), wide
+    ones close (long stitches cover less), standard widths keep the engine's
+    0.4 mm. One value per element: the engine reads a single spacing per
+    satin (satin_column.py SatinColumn.zigzag_spacing). Rules and sources:
+    embroidery/spacing.py. One history entry; undo reverts all of it.
+    """
+    from cli_anything_inkstitch.artifact.gate import split_length_mm
+    from cli_anything_inkstitch.embroidery import spacing as sp
+
+    satins, scale, wanted = _satins(ctx, project_path, ids_csv)
+    plan, skipped = [], []
+    for sid in wanted:
+        obj = satins.get(sid)
+        if obj is None:
+            skipped.append({"id": sid, "reason": "not a satin column"})
+            continue
+        measured = _satin_widths(obj, scale)
+        if measured is None:
+            skipped.append({"id": sid, "reason": "needs two rails"})
+            continue
+        w, inner = measured
+        old = (obj.get("params") or {}).get("zigzag_spacing_mm")
+        # a split satin's stitches are no longer than its split length
+        # (gate.split_length_mm, satin_column.py max_stitch_length_px): judge
+        # how wide it sews, as check_satin does since P2-8
+        split = split_length_mm(obj)
+        sewn = min(w, split) if split else w
+        new = sp.spacing_for(sewn, thread_weight=int(thread_weight), percent=percent)
+        entry = {"id": sid, "width_mm": round(w, 2),
+                 "width_range_mm": [round(inner[0], 2), round(inner[-1], 2)],
+                 "band": sp.band(sewn), "old": old, "new": f"{new:g}"}
+        if split:
+            entry["split_mm"] = split
+        if not split and sp.band(inner[0]) != sp.band(inner[-1]):
+            # one value per element: a column that crosses bands gets its
+            # median's; splitting it is the way to give each part its own
+            entry["crosses_bands"] = sorted({sp.band(inner[0]), sp.band(inner[-1])})
+        if old not in (None, "") and not overwrite:
+            entry["skipped"] = "sets zigzag_spacing_mm already (pass --overwrite)"
+        plan.append(entry)
+
+    def _same(old, new):
+        # unset reads as the engine default (satin_column.py zigzag_spacing);
+        # writing 0.4 there would change nothing the engine sews
+        try:
+            return float(old if old not in (None, "") else sp.ENGINE_DEFAULT_MM) == float(new)
+        except ValueError:
+            return False
+    changes = [e for e in plan if "skipped" not in e and not _same(e["old"], e["new"])]
+    for e in plan:
+        e["changed"] = e in changes
+    if not dry_run and changes:
+        _write_params(ctx, project_path,
+                      {e["id"]: {"zigzag_spacing_mm": e["new"]} for e in changes},
+                      f"params auto-spacing --thread-weight {thread_weight} --percent {percent:g}")
+    emit(ctx, {"dry_run": dry_run, "thread_weight": int(thread_weight), "percent": percent,
+               "changed": len(changes), "elements": plan, "skipped": skipped})
+
+
+from cli_anything_inkstitch.embroidery.spacing import AUTO_SPLIT_MAX_MM  # noqa: E402  (P4-2)
+
+
+@params.command("auto-split")
+@click.option("--project", "project_path", type=click.Path(), default=None)
+@click.option("--ids", "ids_csv", default=None,
+              help="Comma-separated satin ids (default: every satin column).")
+@click.option("--max-mm", type=click.FloatRange(1.0, 12.0), default=AUTO_SPLIT_MAX_MM,
+              show_default=True,
+              help="Split stitches longer than this (Wilcom: 7 mm keeps the satin look).")
+@click.option("--method", type=click.Choice(["staggered", "random", "simple"]),
+              default="staggered", show_default=True,
+              help="staggered: splits shift row to row so they never line up into a "
+                   "valley; random: random phase per row; simple: centred splits.")
+@click.option("--staggers", type=float, default=None,
+              help="staggered: rows before the pattern repeats (engine default 4; "
+                   "fractions show fewer diagonals).")
+@click.option("--jitter", type=click.FloatRange(0, 100), default=None,
+              help="random: split length jitter, ± percent (engine default 0).")
+@click.option("--overwrite", is_flag=True,
+              help="Also re-split a satin that sets max_stitch_length_mm already.")
+@click.option("--dry-run", is_flag=True, help="Report without writing.")
+@click.pass_context
+def auto_split(ctx, project_path, ids_csv, max_mm, method, staggers, jitter, overwrite,
+               dry_run):
+    """Split the stitches of satins wider than --max-mm (P4-2).
+
+    Writes the engine's own split settings, read in lib/elements/satin_column.py:
+    max_stitch_length_mm (SatinColumn.max_stitch_length_px: unset or 0 = no
+    split), split_method (default | simple | staggered), random_split_phase and
+    random_split_jitter_percent (method default), split_staggers (method
+    staggered). Run auto-spacing after it: a split satin's spacing follows the
+    length it sews. One history entry.
+    """
+    from cli_anything_inkstitch.artifact.gate import split_length_mm
+    if staggers is not None and method != "staggered":
+        raise UserError("--staggers applies to --method staggered")
+    if jitter is not None and method != "random":
+        raise UserError("--jitter applies to --method random")
+    values = {"max_stitch_length_mm": f"{max_mm:g}"}
+    if method == "staggered":
+        values["split_method"] = "staggered"
+        if staggers is not None:
+            values["split_staggers"] = f"{staggers:g}"
+    elif method == "random":
+        # random phase is a setting of the "default" split method
+        # (select_items=[('split_method', 'default')])
+        values.update(split_method="default", random_split_phase="True")
+        if jitter is not None:
+            values["random_split_jitter_percent"] = f"{jitter:g}"
+    else:
+        values["split_method"] = "simple"
+
+    schema = load_schema()
+    st = schema["stitch_types"]["satin_column"]
+    values = {k: validate_param(st, k, v) for k, v in values.items()}
+
+    satins, scale, wanted = _satins(ctx, project_path, ids_csv)
+    plan, skipped = [], []
+    for sid in wanted:
+        obj = satins.get(sid)
+        if obj is None:
+            skipped.append({"id": sid, "reason": "not a satin column"})
+            continue
+        measured = _satin_widths(obj, scale)
+        if measured is None:
+            skipped.append({"id": sid, "reason": "needs two rails"})
+            continue
+        w, inner = measured
+        widest = inner[-1]
+        old = split_length_mm(obj)
+        entry = {"id": sid, "width_mm": round(w, 2), "widest_mm": round(widest, 2),
+                 "old_split_mm": old}
+        if widest <= max_mm:
+            entry["split"] = False
+        elif old is not None and not overwrite:
+            entry["split"] = False
+            entry["skipped"] = "splits already (pass --overwrite)"
+        else:
+            entry["split"] = True
+            entry["set"] = dict(values)
+            if str((obj.get("params") or {}).get("zigzag_underlay", "")).lower() == "true":
+                # the zigzag underlay spans the column too (less its insets):
+                # SatinColumn.zigzag_underlay_max_stitch_length splits it
+                entry["set"]["zigzag_underlay_max_stitch_length_mm"] = values["max_stitch_length_mm"]
+        plan.append(entry)
+
+    changes = {e["id"]: e["set"] for e in plan if e["split"]}
+    if not dry_run and changes:
+        _write_params(ctx, project_path, changes,
+                      f"params auto-split --max-mm {max_mm:g} --method {method}")
+    payload = {"dry_run": dry_run, "max_mm": max_mm, "method": method,
+               "split": len(changes), "elements": plan, "skipped": skipped}
+    if (w := schema_warning(schema)):
+        payload["schema_warning"] = w
+    emit(ctx, payload)
+
+
+def _satins(ctx, project_path, ids_csv):
+    """(satin objects by id, mm per user unit, ids asked for) from the design."""
+    from cli_anything_inkstitch.artifact.design_model import read_design
+    from cli_anything_inkstitch.artifact.gate import mm_per_unit
+    from cli_anything_inkstitch.commands._helpers import get_project_path
+    design = read_design(get_project_path(ctx, project_path))
+    scale = mm_per_unit(design.get("width"), design.get("viewBox"))
+    satins = {o["id"]: o for o in design["objects"] if o["kind"] == "satin"}
+    wanted = ([s.strip() for s in ids_csv.split(",") if s.strip()] if ids_csv
+              else list(satins))
+    return satins, scale, wanted
+
+
+def _satin_widths(obj, scale):
+    """(median width, sorted interior widths) in mm, or None without two rails.
+
+    Nearest-rail distance, as artifact/gate.py check_satin measures width. The
+    ends of an open column taper to ~0, so the range is judged on the interior.
+    """
+    from cli_anything_inkstitch.artifact.gate import flatten_path, point_to_poly_dist, sample_poly
+    flat = [flatten_path(r) for r in obj.get("rails") or []]
+    if len(flat) != 2 or any(len(f) < 2 for f in flat):
+        return None
+    widths = sorted(point_to_poly_dist(p, flat[1]) * scale for p in sample_poly(flat[0], 24))
+    inner = sorted(widths[1:-1]) if len(widths) > 4 else widths
+    return widths[len(widths) // 2], inner
+
+
+def _write_params(ctx, project_path, by_id: dict, command: str) -> None:
+    """Write {id: {param: value}} as ONE history entry (undo reverts all)."""
+    with open_project(ctx, project_path, mutate=True) as (proj, tree):
+        patches = []
+        for sid, values in by_id.items():
+            elem = require_id(tree, sid)
+            before, after = {}, {}
+            for name, value in values.items():
+                key = qname(name)
+                if elem.get(key) == value:
+                    continue
+                before[key], after[key] = elem.get(key), value
+                elem.set(key, value)
+            if after:
+                patches.append(attr_diff(xpath_for_id(sid), before, after))
+                proj.elements.setdefault(sid, {})["set_params"] = set_params_on(elem)
+        if patches:
+            record(proj.history, command, multi_patch(patches))
+
+
 # ---- helpers ----
 
 def _preset_dir() -> Path:
