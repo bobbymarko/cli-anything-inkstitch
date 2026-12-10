@@ -675,7 +675,7 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 
 ### P1-33 — ring seam tie-in tail (checked: not a defect)
 - Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
-- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #12
 - Status: done (no code change)
 - What changed: `tests/test_ring_seam.py` (guard: the cap_logo and round_patch rings keep every needle drop, locks included, between their rails); evidence in `docs/evidence/P1-33/`.
 - How it was verified: radius of every ring needle drop in the engine's plan against the rail radii known by construction (control: max and min radius equal the outer and inner rail to 0.02 mm). Zoomed plan render around the seam.
@@ -685,7 +685,7 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 
 ### P1-34 — faster warning attribution
 - Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
-- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #12
 - Status: done
 - What changed: `svg/issue_owner.py attribute` narrows geometric ties before any confirming troubleshoot run: (a) drops candidates whose engine classes cannot raise the message, using `schema/engine_warnings.json`, mined from `lib/elements/*.py` by `extract_warning_owners` and written by `schema extract --write-clamp-table`; (b) prefers an element whose outline carries the point over one whose area contains it. `narrow=False` keeps the P1-23 behaviour, which the P1-23 evidence script now uses.
 - How it was verified: `docs/evidence/P1-34/attribution.py` against the per-element known answer: 0 wrong and 0 unresolved of 21, with confirming runs down from 8 to 2. Unit tests cover both directions: a satin message drops the fill under it, and a fill-only message at the same point drops the satin. The shipped table is pinned to a fresh extraction.
@@ -695,7 +695,7 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 
 ### P1-37 — bean_stitch wrote a stroke_method the engine does not know
 - Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
-- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #12
 - Status: done
 - What changed: `--stitch-type bean_stitch` writes `bean_stitch_repeats="1"` (bootstrap and extractor map) instead of `stroke_method="bean_stitch"`, and keeps a non-zero repeat count the element already has. `classify` calls a running stroke (no stroke_method, `running_stitch`, or the old `bean_stitch`) with any non-zero repeats a bean stitch, otherwise a running stitch. Switching type strips the old `stroke_method="bean_stitch"`. The bootstrap bean type also gained `ties`, like running_stitch, since a beaned running stitch now classifies as bean. SPEC updated.
 - How it was verified: plan differential: `--stitch-type bean_stitch` equals the engine's own `bean_stitch_repeats="1"` plan and differs from the running stitch; the old `stroke_method="bean_stitch"` alone sews exactly the running stitch. New tests fail on the old code.
