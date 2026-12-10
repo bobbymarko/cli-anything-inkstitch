@@ -1,0 +1,57 @@
+{
+ "after": {
+  "bounding_box": {
+   "height_mm": 50.0,
+   "max_x_mm": 25.0,
+   "max_y_mm": 25.0,
+   "min_x_mm": -25.0,
+   "min_y_mm": -25.0,
+   "width_mm": 50.0
+  },
+  "color_changes": 2,
+  "format": "dst",
+  "jumps": 7,
+  "longest_jump_mm": 11.18,
+  "longest_stitch_mm": 3.31,
+  "longest_thread_mm": 3.31,
+  "stitches": 4874,
+  "stops": 0,
+  "threads": 0,
+  "trims": 3
+ },
+ "before": {
+  "bounding_box": {
+   "height_mm": 50.0,
+   "max_x_mm": 25.0,
+   "max_y_mm": 25.0,
+   "min_x_mm": -25.0,
+   "min_y_mm": -25.0,
+   "width_mm": 50.0
+  },
+  "color_changes": 2,
+  "format": "dst",
+  "jumps": 7,
+  "longest_jump_mm": 11.18,
+  "longest_stitch_mm": 3.31,
+  "longest_thread_mm": 3.31,
+  "stitches": 4874,
+  "stops": 0,
+  "threads": 0,
+  "trims": 3
+ },
+ "difference": {
+  "color_changes": 0,
+  "jumps": 0,
+  "longest_jump_mm": 0.0,
+  "longest_stitch_mm": 0.0,
+  "longest_thread_mm": 0.0,
+  "stitches": 0,
+  "stops": 0,
+  "trims": 0
+ },
+ "format": "dst",
+ "inputs": {
+  "after": "/tmp/tmpkhkrcngw/cap_logo_after.dst",
+  "before": "/tmp/tmpkhkrcngw/cap_logo_before.dst"
+ }
+}

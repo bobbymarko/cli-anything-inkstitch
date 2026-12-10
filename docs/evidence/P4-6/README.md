@@ -59,13 +59,16 @@ along x reads ~0 (tests/test_guide_fill.py).
 
 | shape | as is | guide-fill |
 |---|---|---|
-| wide_shape `wide_fill` (≈40° bend) | 78° / 86° | 1.6° / 17° |
+| wide_shape `wide_fill` (≈40° bend), `copy` | 78° / 86° | 2.2° / 27° |
+| wide_shape `wide_fill`, `parallel_offset` | | 1.6° / 17° |
 | 140° arc band, `parallel_offset` | 34° / 67° | 2.2° / 19° |
 | 140° arc band, `copy` | | 5.0° / 22° |
 
 `copy` shifts the guide sideways, so on a strong bend its rows bunch up at
-the band's ends (`arc_band_strategies.png`); `parallel_offset` is the
-default. The first guide stopped one half-width short of each end, and the
+the band's ends (`arc_band_strategies.png`); `parallel_offset` is more even
+there, but on wide_shape it laid a density hotspot (36 stitches/mm², `preview
+density` error) into the fill's acute corner where copy lays none (P4-7). So
+`copy`, the engine's own default, is the default. The first guide stopped one half-width short of each end, and the
 engine ran its last segment on straight, across the band's ends (p90 54°);
 running the guide on to the ends fixed that.
 

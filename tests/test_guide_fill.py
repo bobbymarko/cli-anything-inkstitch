@@ -105,7 +105,7 @@ class TestCommand:
         # the engine's marker (lib/marker.py has_marker), written by its own tool
         assert "marker-start:url(#inkstitch-guide-line-marker" in guide.get("style")
         assert band.get(INK + "fill_method") == "guided_fill"
-        assert band.get(INK + "guided_fill_strategy") == "1"      # dropdown index: Parallel Offset
+        assert band.get(INK + "guided_fill_strategy") == "0"      # dropdown index: Copy
         assert _by_id(svg, "other").getparent().get("id") == "art"
 
     def test_skips_a_stroke_and_an_existing_guide(self, tmp_path):
@@ -151,7 +151,7 @@ class TestAgainstTheEngine:
         assert r.exit_code == 0, r.output
         after = _row_angles(svg, guide)
         # one row angle across a 140 deg arc: off the band's line by up to ~70 deg
-        # (measured p90 67); with the guide, median 2.2 and p90 19 (the band's
-        # ends, where the offset rows meet the radial cuts)
+        # (measured p90 67); with the guide (copy), median 5.0 and p90 22: the
+        # band's ends, where the shifted copies meet the radial cuts
         assert _p(before, 0.9) > 45
         assert _p(after, 0.5) < 10 and _p(after, 0.9) < 30

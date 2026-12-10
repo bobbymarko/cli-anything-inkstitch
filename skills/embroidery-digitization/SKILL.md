@@ -119,7 +119,7 @@ Auto-fill defaults to angle 0° (horizontal rows). This is rarely the best choic
 
 ### Curved shapes: guided fill (P4-6)
 
-One angle can't follow a bending band (a banner, an arc of text background, a swoosh): its rows end up along the band at one end and across it at the other. `tools guide-fill --ids <fill>` puts a guide line down the shape's centre line and switches the fill to the engine's guided fill, so every row follows the band. On a 140° arc band the rows went from 34° median (67° at the worst 10 %) off the band's line to 2° (19°). The default `--strategy parallel_offset` keeps the rows parallel round the bend; `copy` bunches them up at the band's ends. Use it for "visual flow" (heuristic 1) on shapes with one main direction; a shape with several arms only gets its longest one as the guide.
+One angle can't follow a bending band (a banner, an arc of text background, a swoosh): its rows end up along the band at one end and across it at the other. `tools guide-fill --ids <fill>` puts a guide line down the shape's centre line and switches the fill to the engine's guided fill, so every row follows the band. On a 140° arc band the rows went from 34° median (67° at the worst 10 %) off the band's line to 5° (22°). The default `--strategy copy` (the engine's) bunches rows a little at the ends of a strong bend; `parallel_offset` is more even there (2°, 19°) but on wide_shape it piled 36 stitches/mm² into an acute corner, so check `preview density` if you pick it. Use it for "visual flow" (heuristic 1) on shapes with one main direction; a shape with several arms only gets its longest one as the guide.
 
 ---
 
