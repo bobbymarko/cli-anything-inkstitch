@@ -290,3 +290,64 @@ class TestUnitsAndPreview:
         assert red > 100 and grey > 1000
         # whole band: 32 mm across (2 x 56 px outer radius) + 2 x 2 mm margin, at 12 px/mm
         assert abs(img.width - (112 * 25.4 / 96 + 4) * 12) < 30
+
+
+class TestFatShapes:
+    """P4-4: on a band about as wide as a third of its length (wide_shape's
+    wide_fill, 14 x 40 mm), the skeleton runs into the end corners. The first
+    preview showed 45 rungs there, crossing each other and lying along the
+    corners; a usable set crosses the band square, apart, once each."""
+
+    @staticmethod
+    def _band():
+        from pathlib import Path
+        f = Path(__file__).parent / "fixtures" / "reference" / "wide_shape.svg"
+        return next(e for e in etree.parse(str(f)).getroot().iter()
+                    if e.get("id") == "wide_fill").get("d")
+
+    def test_rungs_cross_square_and_apart(self):
+        # the code before this change left two rungs meeting on one edge here
+        from cli_anything_inkstitch.trace.rungs import (RUNG_EDGE_SKEW_MAX_DEG, _edge_hits,
+                                                        _flatten_subpaths, _segments_cross,
+                                                        _worst_edge_skew_deg)
+        band = self._band()
+        rings = _flatten_subpaths(band)
+        rungs = suggest_rungs(band)
+        assert 3 <= len(rungs) <= 8, len(rungs)
+        for i, r in enumerate(rungs):
+            assert _worst_edge_skew_deg(r, rings) <= RUNG_EDGE_SKEW_MAX_DEG
+            assert len(_edge_hits(r, rings)) == 2          # in and out, no corner graze
+            for k in rungs[:i]:
+                assert not _segments_cross(r, k)
+                assert min(math.dist(h, q) for h in _edge_hits(r, rings)
+                           for q in _edge_hits(k, rings)) >= 4.0   # px: min_spacing
+
+    @pytest.mark.skipif(discover() is None, reason="Ink/Stitch binary not installed")
+    def test_engine_converts_the_band_with_them(self, tmp_path):
+        # behavioural proof: the engine's fill_to_satin, driven by these
+        # rungs, makes one satin whose only gate finding is its width
+        import shutil
+        from pathlib import Path
+        svg = tmp_path / "wide_shape.svg"
+        shutil.copy(Path(__file__).parent / "fixtures" / "reference" / "wide_shape.svg", svg)
+        proj = str(tmp_path / "p.json")
+        _run("document", "open", "--project", proj, "--svg", str(svg))
+        rungs = _run("tools", "suggest-rungs", "--project", proj, "--ids", "wide_fill")
+        ids = ",".join(["wide_fill", *rungs["fills"][0]["rungs"]])
+        out = _run("tools", "fill-to-satin", "--project", proj, "--ids", ids)
+        assert out["changed"]
+        gate = _run("artifact", "gate", "--project", proj, "--engine")
+        new = {f["check"] for f in gate["errors"] + gate["warnings"]
+               if f.get("object", "").startswith("fsat")}
+        assert new <= {"width_max", "width_wide"}, new
+        # and the column turns with the band, not fanning: the stitch
+        # direction's total turning along the satin (every second stitch,
+        # so zig and zag compare alike) is about the band's own bend, ~40 deg.
+        # Measured: 37 deg with these rungs, 104 with the rungs before P4-4
+        # (two met on one edge and fanned the stitches); a fill gives none.
+        from cli_anything_inkstitch.artifact.design_model import stitch_sequence
+        pts = [p for path in stitch_sequence(proj)["blocks"][-1]["paths"] for p in path]
+        long_ = [(a, b) for a, b in zip(pts, pts[1:]) if math.dist(a, b) > 3 * 96 / 25.4]
+        ang = [math.atan2(b[1] - a[1], b[0] - a[0]) % math.pi for a, b in long_]
+        turn = sum(min(abs(x - y), math.pi - abs(x - y)) for x, y in zip(ang[::2], ang[2::2]))
+        assert math.degrees(turn) < 60, math.degrees(turn)

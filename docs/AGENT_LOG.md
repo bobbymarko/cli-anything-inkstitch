@@ -920,7 +920,7 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: no (advice only)
 
-### P4-4 — rung suggestions with a preview (in progress)
+### P4-4 — rung suggestions with a preview (part 1)
 - Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
 - Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #15
 - Status: in progress
@@ -937,3 +937,13 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - What changed: main's Windows job failed after PR #15. P4-2 put the engine's first non-ASCII unit ("± %", `random_split_jitter_percent`) into engine_params.json, and `read_text()` without an encoding decodes it as cp1252 on Windows, both when reading the shipped table and when parsing the engine source. Every read and write of schema files in `schema/` (bootstrap, cache, extract, probe) now passes `encoding="utf-8"`. This is a user-facing fix too: Windows users got a garbled unit.
 - How it was verified: under `LC_ALL=C PYTHONUTF8=0`, tests/test_engine_param_table.py fails 3 tests before the fix and passes all 17 after it.
 - Lessons / gotchas for future agents: pass an encoding to every `read_text`/`write_text` of files that can hold non-ASCII text; Linux CI does not catch a missing one.
+
+### P4-4 — rung suggestions (part 2, done)
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR #17
+- Status: done
+- What changed: `trace/rungs.py suggest_rungs` skips one local half-width past the end-cap trim (the axis still bends toward the corners there) and drops a rung whose outline hits land within min_spacing of another rung's (`_edge_hits`).
+- How it was verified: tests/test_suggest_rungs.py::TestFatShapes on wide_shape's `wide_fill`: rungs square, crossing the outline twice, apart (the old code left two meeting on one edge); and the engine's fill-to-satin driven by them: total turning of the satin's stitch direction 37 deg against the band's ~40 deg bend; the old rungs gave 104 deg (fanned stitches) and fail the test. Whole-design before/after in docs/evidence/P4-4/.
+- Lessons / gotchas for future agents: the engine converts with rungs that meet on an edge without complaint; only the plan shows the fan. A "converted fine" check proves nothing about rung quality.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no

@@ -1,4 +1,4 @@
-# P4-4 — rung suggestions (in progress)
+# P4-4 — rung suggestions with a preview
 
 `tools suggest-rungs --preview rungs.png` draws each fill with its proposed
 rungs, whole shapes on one canvas, for approval before `fill-to-satin`.
@@ -17,7 +17,19 @@ running into the band's corners. Fixed so far:
 * a rung that meets the outline more than 25 deg off square, or crosses an
   earlier rung, is dropped.
 
-`wide_fill_rungs_after.png`: 5 rungs. Still not right: two rungs meet at the
-right edge and one is skewed. This band is wider than a satin should be
-(P4-3 calls it a split satin or a fill), but the placement on fat shapes is
-the open part of P4-4.
+* one local half-width more is skipped past that trim, since the axis is
+  still bending toward the end cap there;
+* a rung whose ends land within min_spacing of another rung's ends on the
+  outline is dropped (two rungs meeting on an edge fan the stitches).
+
+`wide_fill_rungs_after.png`: 4 rungs, square to the band and apart.
+
+`wide_fill_converted_old_vs_new_rungs.png`: the engine's `fill-to-satin` on
+wide_fill, driven by the previous rungs (left, 5 rungs, two meeting on the
+right edge) and the new ones (right), whole design, DST. The old set fans the
+stitches in two places. The new satin turns with the band. Measured as the
+total turning of the stitch direction along the satin: 104 deg old, 37 deg
+new, against the band's own bend of about 40 deg
+(tests/test_suggest_rungs.py::TestFatShapes, which fails on the old code).
+The new satin's only gate finding is `width_max`: the band is 14 mm wide,
+so P4-3 says split it (`params auto-split`).
