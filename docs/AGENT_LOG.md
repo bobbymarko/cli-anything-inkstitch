@@ -359,3 +359,13 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: a validate-only helper whose return value callers ignore becomes a bug the moment it starts transforming — check every call site uses the return.
 - Follow-up tasks added to ROADMAP: none.
 - Needs Ruky to test on a machine?: no.
+
+### P1-15 — CI engine-source pin v3.3.0
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Status: done
+- What changed: `.github/workflows/ci.yml` both inkstitch checkouts `ref: v3.2.2` → `v3.3.0`.
+- How it was verified: CI simulated locally (empty HOME/XDG → no binary, fresh caches; engine source at the pinned tag): v3.3.0 → 1106 passed, 0 failed, 85 skipped; v3.2.2 → 3 failed (P1-6b tests of 3.3.0-only facts). Python 3.10–3.12 not run here (3.13 local).
+- Lessons / gotchas for future agents: simulate CI with `HOME=<empty dir>` + fresh `XDG_CACHE_HOME`: hides the user-dir binary and the extracted schema cache in one go.
+- Follow-up tasks added to ROADMAP: none. P1-14 (Ruky enables Actions) is now unblocked — P1-8 and P1-15 are done.
+- Needs Ruky to test on a machine?: no — but P1-14 needs you on GitHub.
