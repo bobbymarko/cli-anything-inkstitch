@@ -179,8 +179,8 @@ class TestOverlap:
         assert grown.sum() > 300                       # it reaches under the ring
         assert (grown & ring).sum() / grown.sum() > 0.9
         # control: default order (ring first) leaves the box its own size
-        tree0, kd0, r0 = ii.import_image(png, colors=6, width_mm=80, overlap_mm=1.0,
-                                         simplify_mm=0)
+        _t, _k, r0 = ii.import_image(png, colors=6, width_mm=80, overlap_mm=1.0,
+                                     simplify_mm=0)
         assert _near(r0.layers[0].rgb, RED)
 
 
