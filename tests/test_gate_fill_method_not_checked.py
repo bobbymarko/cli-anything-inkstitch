@@ -77,6 +77,29 @@ class TestEngineFailureIsReported:
         assert "BinaryError" in f["reason"]
 
 
+class TestNoEngine:
+    """P1-31: no binary at all used to return no finding, so the gate passed
+    a measurement it never made. Now one design-level warning."""
+
+    def _gate(self, tmp_path, method="contour_fill"):
+        with patch("cli_anything_inkstitch.binary.discover", return_value=None):
+            return run_gate(_project(tmp_path, method))
+
+    def test_one_design_level_warning(self, tmp_path):
+        r = self._gate(tmp_path)
+        (f,) = _not_checked(r)
+        assert f["object"] == "design"
+        assert f["ids"] == ["e"] and f["fill_methods"] == ["contour_fill"]
+        assert "no Ink/Stitch binary" in f["reason"]
+        assert r["ok"] is True          # a warning: the gate still passes
+
+    def test_nothing_to_measure_says_nothing(self, tmp_path):
+        # a plain auto fill needs no measurement, engine or not
+        from cli_anything_inkstitch.schema.probe import default_fill_method
+        r = self._gate(tmp_path, method=default_fill_method())
+        assert _not_checked(r) == []
+
+
 @pytest.mark.skipif(discover() is None, reason="Ink/Stitch binary not installed")
 class TestRealEngine:
     def test_a_working_render_gives_no_not_checked_warning(self, tmp_path):
