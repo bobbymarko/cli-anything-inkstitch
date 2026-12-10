@@ -38,6 +38,9 @@ satin = [
 dev = [
     "pytest>=7.4",
     "pytest-cov>=4.1",
+    # the engine's color library: tests/test_thread_match.py checks our
+    # nearest-thread math against it (embroidery/thread_match.py)
+    "colormath2>=3.0",
     "vtracer>=0.6",
     # the satin extra, so CI runs the planner tests
     "numpy>=1.24",

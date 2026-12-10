@@ -1015,3 +1015,13 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Follow-up tasks added to ROADMAP: none (node count and specks are P5-3)
 - Needs Ruky to test on a machine?: no
 
+### P5-2 — snap colors to a thread palette
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Status: done
+- What changed: embroidery/thread_match.py mirrors lib/threads/palette.py nearest_color (colormath2 Lab, CIE94 K_L=2, thread first) and the element choice of lib/extensions/apply_palette.py. New `document apply-palette --palette NAME [--ids] [--dry-run]` (one undo step, writes `thread-palette` metadata), `document list-palettes`, and `document import-image --palette`. Fixed `palettes_dir()` and `_bundled_symbol` for the Linux bundle layout (files beside `bin/`, lib/utils/paths.py get_bundled_dir); the palette index now loads only `InkStitch*.gpl`, as the engine does. colormath2 added to the dev extra for the comparison test.
+- How it was verified: tests/test_thread_match.py (15: known Lab values, CIE94 asymmetry, colormath2 comparison on three palettes, which elements change, skips, ids/dry-run, collisions, command + undo, import-image --palette, engine plan colors before/after) and tests/test_palettes.py (Linux and macOS bundle layouts). docs/evidence/P5-2: 750/750 same thread as colormath2 over all 75 palettes.
+- Lessons / gotchas for future agents: the plan preview nudges colors (visible_on_white), so compare plan block colors with a small tolerance. An installed-bundle path probe needs a test per OS layout; the Linux one had been silently returning nothing.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no
+

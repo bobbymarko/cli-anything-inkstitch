@@ -107,7 +107,7 @@ Status key: `[ ]` open · `[~]` in progress · `[x]` done · `⚠` blocked
 ## Phase 5 — Image input
 
 - [x] **P5-1** `document import-image`: PNG/JPG → color-reduced, traced SVG with smoothed curves. *Needs: P4-7* — done 2026-12-10 (PR pending): k-means in Lab, edge-blend and sliver folding, transparency as background, smoothed 2–4× trace, fidelity check; docs/evidence/P5-1
-- [ ] **P5-2** Snap traced colors to a thread palette. *Needs: P5-1*
+- [x] **P5-2** Snap traced colors to a thread palette. *Needs: P5-1* — done 2026-12-10 (PR pending): `document apply-palette` (the engine's Apply Palette, headless) and `import-image --palette`; same thread as the engine's colormath2 rule in 750/750 checks; docs/evidence/P5-2
 - [ ] **P5-3** Simplify nodes and remove specks below stitchable size. *Needs: P5-1*
 - [ ] **P5-4** ✅ **Gate:** A PNG cap logo goes all the way to DST with lint passing. *Needs: P5-1 … P5-3*
 

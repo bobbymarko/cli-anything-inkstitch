@@ -95,13 +95,16 @@ def open_cmd(ctx, project_path, svg_path, force):
               help="How far each color runs under the colors stitched after "
                    "it, so pull can't open a gap at the seam "
                    "[default: the shapes-to-satin tuck, 0.3].")
+@click.option("--palette", default=None,
+              help="Snap every layer to its nearest thread in this palette "
+                   "(as `document apply-palette`) and record the palette.")
 @click.option("--preview", "preview_path", type=click.Path(), default=None,
               help="Write a PNG: source | color-reduced | traced layers.")
 @click.option("--force", is_flag=True,
               help="Overwrite an existing SVG / re-point an attached project.")
 @click.pass_context
 def import_image(ctx, project_path, image_path, svg_out, width_mm, height_mm,
-                 colors, background, overlap_mm, preview_path, force):
+                 colors, background, overlap_mm, palette, preview_path, force):
     """Trace a color raster into a px-unit SVG of fill shapes, one group per color.
 
     Pipeline (trace/image_import.py documents each stage): flatten alpha ->
@@ -141,6 +144,20 @@ def import_image(ctx, project_path, image_path, svg_out, width_mm, height_mm,
         raise UserError(str(exc)) from exc
     painted = ii.rasterize_layers(tree, kd, result.size)
     fid = ii.fidelity(result, painted)
+    snapped = None
+    if palette:
+        from cli_anything_inkstitch.embroidery.palettes import (
+            list_palettes,
+            read_palette,
+        )
+        from cli_anything_inkstitch.embroidery.thread_match import apply_palette
+        from cli_anything_inkstitch.svg.document import set_inkstitch_metadata
+        pal = read_palette(palette)
+        if pal is None:
+            raise UserError(f"unknown palette {palette!r}; known: "
+                            + (", ".join(list_palettes()) or "none found"))
+        snapped = {row["from"]: row for row in apply_palette(tree, pal)["colors"]}
+        set_inkstitch_metadata(tree, "thread-palette", palette)
 
     with project_lock(project_path):
         proj, created = ProjectFile.load_or_create(project_path)
@@ -158,13 +175,19 @@ def import_image(ctx, project_path, image_path, svg_out, width_mm, height_mm,
     layers = []
     for n, layer in enumerate(result.layers, start=1):
         g = tree.getroot().find(f".//{{{ii.SVG_NS}}}g[@id='color_{n}']")
-        layers.append({
+        row = {
             "group": f"color_{n}",
             "color": layer.hex,
             "area_mm2": round(layer.pixels * mm_per_src_px ** 2, 1),
             "elements": [] if g is None else [
                 p.get("id") for p in g.iter(f"{{{ii.SVG_NS}}}path")],
-        })
+        }
+        if snapped and layer.hex in snapped:
+            m = snapped[layer.hex]
+            row.update(color=m["to"], source_color=layer.hex,
+                       thread={"name": m["thread"], "number": m["number"],
+                               "delta_e94": m["delta_e94"]})
+        layers.append(row)
     payload = {
         "project": project_path,
         "svg": svg_out,
@@ -176,6 +199,10 @@ def import_image(ctx, project_path, image_path, svg_out, width_mm, height_mm,
         "layers": layers,
         "fidelity": fid,
     }
+    if palette:
+        from cli_anything_inkstitch.embroidery.thread_match import collisions
+        payload["palette"] = palette
+        payload["collisions"] = collisions(list(snapped.values()))
     if preview_path:
         payload["preview"] = str(preview_path)
     emit(ctx, payload, human=(
@@ -323,6 +350,80 @@ def set_palette(ctx, project_path, palette):
                                before, {"thread_palette": palette})
         emit(ctx, {"thread_palette": palette,
                    "wrote_svg_metadata": tree is not None})
+
+
+@document.command("apply-palette")
+@click.option("--project", "project_path", type=click.Path(), default=None)
+@click.option("--palette", required=True,
+              help="Thread palette name, as `document list-palettes` prints it "
+                   "(e.g. 'Madeira Polyneon').")
+@click.option("--ids", default=None,
+              help="Comma-separated element ids (default: every stitched element).")
+@click.option("--dry-run", is_flag=True, help="Report the snapping, change nothing.")
+@click.pass_context
+def apply_palette_cmd(ctx, project_path, palette, ids, dry_run):
+    """Snap every stitched color to its nearest thread in a palette.
+
+    The engine's own Apply Palette (lib/extensions/apply_palette.py) only
+    runs from its GUI; this is the same operation headless: the same
+    elements (fills and strokes, not clones, markers or hidden ones), the
+    same nearest-thread rule (lib/threads/palette.py nearest_color, CIE94
+    textiles, embroidery/thread_match.py), the fill/stroke style set to the
+    thread's color and the palette name written to <metadata> where the
+    engine's exports read it.  One undo step restores both.
+    """
+    from cli_anything_inkstitch.embroidery.palettes import list_palettes, read_palette
+    from cli_anything_inkstitch.embroidery.thread_match import apply_palette, collisions
+    from cli_anything_inkstitch.history import document_replace
+    from cli_anything_inkstitch.svg.document import set_inkstitch_metadata
+
+    pal = read_palette(palette)
+    if pal is None:
+        names = list_palettes()
+        raise UserError(f"unknown palette {palette!r}; known: "
+                        + (", ".join(names) if names else
+                           "none (no Ink/Stitch palettes directory found)"))
+    id_list = [s.strip() for s in ids.split(",") if s.strip()] if ids else None
+    with open_project(ctx, project_path, mutate=not dry_run) as (proj, tree):
+        if tree is None:
+            raise ProjectError("project has no SVG attached")
+        if id_list:
+            from cli_anything_inkstitch.commands._helpers import require_ids
+            require_ids(tree, id_list)
+        from lxml import etree
+        before_xml = etree.tostring(tree.getroot()).decode("utf-8")
+        out = apply_palette(tree, pal, ids=id_list, dry_run=dry_run)
+        if not dry_run:
+            # lib/threads/catalog.py match_and_apply_palette reads this key
+            # (via lib/metadata.py) to name the threads of every export
+            set_inkstitch_metadata(tree, "thread-palette", palette)
+            from cli_anything_inkstitch.commands._helpers import record
+            record(proj.history, f"document apply-palette {palette}",
+                   document_replace(before_xml,
+                                    etree.tostring(tree.getroot()).decode("utf-8")))
+    payload = {
+        "palette": palette,
+        "dry_run": dry_run,
+        "colors": out["colors"],
+        "changed": sum(1 for c in out["changes"] if c["from"] != c["to"]),
+        "collisions": collisions(out["colors"]),
+        "skipped": out["skipped"],
+    }
+    emit(ctx, payload, human=(
+        f"{'would snap' if dry_run else 'snapped'} {len(out['colors'])} color(s) "
+        f"to {palette}" + (f"; {len(payload['collisions'])} thread(s) now shared "
+                           "by several colors" if payload["collisions"] else "")))
+
+
+@document.command("list-palettes")
+@click.pass_context
+def list_palettes_cmd(ctx):
+    """Thread palettes the engine ships (names for --palette)."""
+    from cli_anything_inkstitch.embroidery.palettes import list_palettes, palettes_dir
+    names = list_palettes()
+    d = palettes_dir()
+    emit(ctx, {"palettes": names, "dir": str(d) if d else None},
+         human="\n".join(names) or "no Ink/Stitch palettes directory found")
 
 
 @document.command("list-thread-colors")

@@ -1,0 +1,109 @@
+{
+  "engine_agreement": {
+    "palettes": 75,
+    "colors": 750,
+    "same_thread": 750,
+    "max_delta_e_difference": 5.950795411990839e-14
+  },
+  "badge": [
+    {
+      "palette": "Madeira Polyneon",
+      "collisions": [],
+      "layers": [
+        {
+          "source_color": "#f2c230",
+          "color": "#fbc11a",
+          "thread": {
+            "name": "Manila",
+            "number": "1980",
+            "delta_e94": 2.1
+          }
+        },
+        {
+          "source_color": "#203b68",
+          "color": "#0f4678",
+          "thread": {
+            "name": "Royal Blue",
+            "number": "1843",
+            "delta_e94": 3.53
+          }
+        },
+        {
+          "source_color": "#c62a28",
+          "color": "#c82f2b",
+          "thread": {
+            "name": "Saffron",
+            "number": "1878",
+            "delta_e94": 0.53
+          }
+        }
+      ]
+    },
+    {
+      "palette": "Isacord Polyester",
+      "collisions": [],
+      "layers": [
+        {
+          "source_color": "#f2c230",
+          "color": "#ffcc46",
+          "thread": {
+            "name": "Orange Peel",
+            "number": "0703",
+            "delta_e94": 2.21
+          }
+        },
+        {
+          "source_color": "#203b68",
+          "color": "#0e3858",
+          "thread": {
+            "name": "Royal Navy",
+            "number": "3644",
+            "delta_e94": 6.25
+          }
+        },
+        {
+          "source_color": "#c62a28",
+          "color": "#d82c30",
+          "thread": {
+            "name": "Not Quite Red",
+            "number": "1720",
+            "delta_e94": 2.37
+          }
+        }
+      ]
+    },
+    {
+      "palette": "Brother Embroidery",
+      "collisions": [],
+      "layers": [
+        {
+          "source_color": "#f2c230",
+          "color": "#feba35",
+          "thread": {
+            "name": "Orange",
+            "number": "208",
+            "delta_e94": 4.57
+          }
+        },
+        {
+          "source_color": "#203b68",
+          "color": "#134a76",
+          "thread": {
+            "name": "Peacock Blue",
+            "number": "415",
+            "delta_e94": 5.18
+          }
+        },
+        {
+          "source_color": "#c62a28",
+          "color": "#ed171f",
+          "thread": {
+            "name": "Red",
+            "number": "800",
+            "delta_e94": 5.06
+          }
+        }
+      ]
+    }
+  ]
+}

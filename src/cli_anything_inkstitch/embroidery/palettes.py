@@ -36,7 +36,13 @@ def palettes_dir() -> Path | None:
         binary = None
     if binary:
         b = Path(binary)
+        # lib/utils/paths.py get_bundled_dir: frozen builds look in
+        # sys._MEIPASS/.. (Linux/Windows: the folder above bin/) or
+        # sys._MEIPASS/../Resources (macOS).  The Linux layout,
+        # <extension>/bin/inkstitch with <extension>/palettes, was missing
+        # here, so no palette was ever found on Linux.
         for candidate in (b.parent.parent / "Resources" / "palettes",
+                          b.parent.parent / "palettes",
                           b.parent / "palettes",
                           b.parent / "_internal" / "palettes"):
             if candidate.is_dir():
@@ -83,7 +89,8 @@ def _index() -> dict[str, dict]:
     if key in _CACHE:
         return _CACHE[key]
     out: dict[str, dict] = {}
-    for path in sorted(d.glob("*.gpl")):
+    # lib/threads/catalog.py load_palettes globs 'InkStitch*.gpl' only
+    for path in sorted(d.glob("InkStitch*.gpl")):
         pal = parse_gpl(path)
         if pal and pal["threads"]:
             out[pal["name"]] = pal
