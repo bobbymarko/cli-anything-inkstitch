@@ -266,3 +266,17 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
   - `git stash push -- <paths>` including an untracked file fails (stashes nothing) — check `git stash list` before assuming old code is checked out.
 - Follow-up tasks added to ROADMAP: P1-19 (flaky `test_dense_and_simplified_rails_stitch_the_same`).
 - Needs Ruky to test on a machine?: no.
+
+### P1-6b — Range-check param values against the engine's clamps (AUDIT H3)
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` (stacked on P1-6a, not yet merged) / no PR
+- Status: done
+- What changed: `schema/extract.py _engine_clamps` mines `engine_min`/`engine_max` (+ `engine_clamp_source` citation) from each reading property's clamp: 36 in v3.3.0. `schema/validate.py`: values past an engine clamp are refused (`params set`, `apply-preset`, artifact edits, param-writing tools); the old hand-picked `min`/`max` now only produce `range_warnings`. `validate static` now checks every stored value (`invalid_param_value` error / `unusual_param_value` warning), skipping the attribute that classified the element (legacy `fill_method="auto_fill"`). Bootstrap ranges that exclude the engine default are dropped (cross_stitch `fill_coverage` 0.1–1.0 refused the engine's default 50) and carried to renamed types (`tatami_fill` had no range at all). SPEC §2.4 validation + §2.9, CLI skill.
+- Before: tatami `row_spacing_mm -1` / `0.05`, negative fill pull comp, `zigzag_angle 120` all written and silently clamped; `validate static` said `ok` on them.
+- How it was verified: `tests/test_param_ranges.py` (28: AST shapes on synthetic source, mined facts from ./inkstitch, CLI refuse/warn, binary differential: row_spacing -1 ≡ 0.1 ≠ 0.4 and fill pull comp -0.5 ≡ 0 ≠ 0.5). `docs/evidence/P1-6b/` (clamp table, engine-behaviour table, before/after probe from a worktree of the old commit). Full suite **1139 passed, 0 failed, 13 skipped, 2 xfailed**. Reference renders byte-identical to baseline (no stitch output change).
+- Lessons / gotchas for future agents:
+  - Engine getters for `*_mm` params return px, so a bare `max(..., 0.01)` is 0.01 **px** (0.0026 mm); `0.1 * PIXELS_PER_MM` is 0.1 mm. Convert per getter (`_getter_scales_to_px`).
+  - Every schema `min`/`max` was hand-written bootstrap carried forward, keyed by pre-3.3.0 type names, so renamed types silently lost them.
+  - Tests isolate the cache dir → bootstrap schema unless a test extracts the real one (`mined_schema` fixture).
+- Follow-up tasks added to ROADMAP: P1-20 (bootstrap fallback has no clamps), P1-21 (review the hand-picked usual ranges).
+- Needs Ruky to test on a machine?: no.
