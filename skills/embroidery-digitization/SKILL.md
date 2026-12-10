@@ -514,6 +514,9 @@ A: `_mm` is a fixed amount applied to every stitch regardless of width. `_percen
 **Q: Should I convert text to paths?**
 A: Yes, almost always. Inkstitch handles `<text>` poorly (it's a TextTypeWarning in `validate run`). Convert text to paths in Inkscape (Path > Object to Path) before opening with this CLI. Or use Ink/Stitch's lettering extension first.
 
+**Q: Small lettering (a cap front, ~4-7 mm cap height): `font compose` or `tools text-to-satin`?**
+A: Start with an Ink/Stitch font (`font fonts`, then `font compose`). Those fonts were digitized by hand for embroidery, and each carries the scale range it sews well at. 17 of the 140 shipped fonts go down to 6.5 mm or smaller, among them `small_font` (from 3.6 mm), `glacial_tiny` (2.8 mm) and `caffeine_tiny` (4.0 mm). The same text in `small_font` planned 32 of 33 columns cleanly, where DejaVu Sans Bold through `text-to-satin` twisted its "B" (P1-10). Use `text-to-satin` when the customer's font has to be matched. Read its `failed_plans`: a letter listed there could not be planned as clean satin and was sewn as a tatami fill (or as the flawed satin with `--fallback satin`). Bowls and junctions ("B", "Q", "G", "R") and serif fonts fail most at cap sizes. Look at the result before sewing.
+
 **Q: How do I know if my design is "too dense"?**
 A: Don't judge it by one "stitches per mm²" average — see §4 "Two density numbers". Check the spacing params themselves (fills `row_spacing_mm`, satins `zigzag_spacing_mm`, §4), then run `tools density-map` and look at its `hotspots`: a flagged **region** means layers are stacking where they shouldn't. Its `peak_per_mm2` alone is not a problem below ~35 — a single default fill already peaks at 24–32.
 

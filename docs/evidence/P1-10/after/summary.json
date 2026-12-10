@@ -1,0 +1,102 @@
+{
+  "cap_logo": {
+    "plan": {
+      "stitches": 4874,
+      "jumps": 6,
+      "trims": 3,
+      "color_changes": 2,
+      "longest_stitch_mm": 3.28,
+      "width_mm": 50.0,
+      "height_mm": 50.0
+    },
+    "dst": {
+      "stitches": 4874,
+      "jumps": 7,
+      "trims": 3,
+      "color_changes": 2,
+      "longest_stitch_mm": 3.31,
+      "width_mm": 50.0,
+      "height_mm": 50.0
+    }
+  },
+  "small_lettering": {
+    "plan": {
+      "stitches": 1527,
+      "jumps": 18,
+      "trims": 16,
+      "color_changes": 0,
+      "longest_stitch_mm": 3.0,
+      "width_mm": 56.1,
+      "height_mm": 18.4
+    },
+    "dst": {
+      "stitches": 1527,
+      "jumps": 22,
+      "trims": 17,
+      "color_changes": 0,
+      "longest_stitch_mm": 3.01,
+      "width_mm": 56.0,
+      "height_mm": 18.4
+    }
+  },
+  "round_patch": {
+    "plan": {
+      "stitches": 9104,
+      "jumps": 2,
+      "trims": 0,
+      "color_changes": 1,
+      "longest_stitch_mm": 4.02,
+      "width_mm": 75.0,
+      "height_mm": 75.0
+    },
+    "dst": {
+      "stitches": 9104,
+      "jumps": 4,
+      "trims": 0,
+      "color_changes": 1,
+      "longest_stitch_mm": 4.13,
+      "width_mm": 75.0,
+      "height_mm": 75.0
+    }
+  },
+  "wide_shape": {
+    "plan": {
+      "stitches": 2627,
+      "jumps": 3,
+      "trims": 0,
+      "color_changes": 2,
+      "longest_stitch_mm": 14.01,
+      "width_mm": 87.7,
+      "height_mm": 44.2
+    },
+    "dst": {
+      "stitches": 2627,
+      "jumps": 298,
+      "trims": 0,
+      "color_changes": 2,
+      "longest_stitch_mm": 7.09,
+      "width_mm": 87.6,
+      "height_mm": 44.2
+    }
+  },
+  "tight_curves": {
+    "plan": {
+      "stitches": 1668,
+      "jumps": 2,
+      "trims": 0,
+      "color_changes": 1,
+      "longest_stitch_mm": 3.53,
+      "width_mm": 75.5,
+      "height_mm": 38.4
+    },
+    "dst": {
+      "stitches": 1668,
+      "jumps": 4,
+      "trims": 0,
+      "color_changes": 1,
+      "longest_stitch_mm": 3.61,
+      "width_mm": 75.4,
+      "height_mm": 38.4
+    }
+  }
+}

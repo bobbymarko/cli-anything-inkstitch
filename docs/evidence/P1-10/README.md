@@ -1,4 +1,6 @@
-# P1-10 — text-to-satin twists "B" and "r": diagnosis (fix needs Ruky's decision)
+# P1-10 — text-to-satin twists "B" and "r"
+
+The first part of this file is the diagnosis (before Ruky's decision). Ruky chose options 2 + 3 on 2026-12-10; what was built is in **Fix** at the end. Option 1 is P1-26.
 
 ## Where the defect comes from
 
@@ -89,3 +91,54 @@ letters, as compose's own note says.
 Recommendation: **2 + 3**. Catch the bad letters now so nothing twisted ships
 silently, and steer cap lettering to the hand-digitized fonts. Option 1 can be
 its own task if TTF fonts at cap size matter to you.
+
+
+---
+
+# Fix: options 2 + 3 (2026-12-10)
+
+## What the twisted "B" really is
+
+Sewn one column at a time with underlay off (`B_6mm_columns_sewn.png`), the "B" turns out not to be one twisted column. **Two columns are laid over the same part of the bowl**, and their stitches cross at an angle. The rung-level checks can't see this: each column on its own has no crossed rungs and no folded spans (checked: 0 inverted spans in every column of "Brooklyn NY" / "EST 2026").
+
+## The detector: `trace/glyph_columns.py stacked_columns` / `flag_stacked`
+
+For each pair of a letter's columns, it measures how much of the **smaller** column the larger one covers (each column's area is the union of its rung-to-rung quads). Crossings are skipped: if the smaller column comes out on both sides of the larger one (two leftover pieces), it is a bar through a stem, which is sewn that way on purpose. `plan_text` (and the `--merge-joins` path) fails a letter when a column is **more than 35% on top of another, with an overlap of at least 0.5 mm²**. text-to-satin then uses its existing `--fallback`: tatami fill by default. The payload gives the reason in the letter's `error`, plus `stacked_share`. Without `--json`, a `warning:` line names the letter and points to `font compose`.
+
+## How the thresholds were chosen (`survey/`)
+
+`survey/survey.py` planned A–Z a–z 0–9. The first pass covered 4 fonts at 6 mm; the second covered 7 fonts at 6 and 4 mm. That is 1,116 glyph plans in 10 fonts: DejaVu Sans Bold, DejaVu Serif, Liberation Sans Bold, Liberation Serif, Inter Bold, Inter Regular, FreeSans, Nimbus Sans Bold, Caladea, C059 Bold. Results: `survey/stack_*.json`. Re-running the script reproduces them (DejaVu Sans Bold: 124 of 124 identical).
+
+Inspected by eye (`survey/flagged_*.png`, `survey/near_threshold.png`; plan columns over the outline):
+
+* Everything above 0.40 with a real overlap was a stacked-column defect. Examples: the "B" bowl; both "Q" tails running along the ring; "G" and "R" junctions; Caladea "y" (a column laid diagonally across two others); C059 "U", "n", "u", "R", "J"; doubled serifs in Liberation Serif "B" and "P".
+* A DejaVu "f" hook into its bar, an ordinary junction, scores 0.27. **0.35** sits between.
+* Serif fonts tuck a small serif column under the stem. That is the usual hand-digitized junction, overlapping 0.1–0.4 mm². The defects overlapped 0.5–7 mm². Without an area gate, a 0.01 mm² sliver in Caladea "W" scored 1.0. Hence the gate: **0.5 mm²**, about one junction square of a 0.7 mm column.
+* With both rules, **23 distinct glyphs** are flagged (26 plans; DejaVu Sans Bold was in both passes). I looked at 22 of them; all 22 were real planning defects. C059 Bold "P" was not inspected. C059 "H" and "I" are borderline: a serif column stacked on the full stem.
+* **Known misses:** Nimbus Sans Bold "B" (0.31) is a real stacked waist that scores under the line. The "r" sliver from the diagnosis is not caught either: its overlap is 0.1 mm² and its share 0.05. The C059 fonts are planned badly throughout; most of that font fails at cap sizes.
+* The same glyph plans differently depending on its position on the line: DejaVu "B" scores 0.41 alone, 0.50 in "Br", 0.83 after an "x". Every one fails, but the margin when "B" is alone is small. Logged as P1-27.
+
+Controls in `tests/test_stacked_columns.py`:
+* synthetic columns: a column laid on another (flagged); a bar through a stem (not flagged); a 0.4 mm² tuck (not flagged); a 0.14 share junction (not flagged);
+* DejaVu Sans Bold H I l o E N k n at 6 mm still pass.
+
+## A defect hiding in an existing test
+
+`tests/test_glyph_columns.py` planned DejaVu "E" at 20 mm and asserted the plan was OK. It is not. The stem column fans out across the middle arm, under the arm's own column (`survey/E_20mm_vs_6mm_plan.png`). Sewn, the stem's stitches run straight across the arm's (`survey/E_20mm_sewn_underlay_off.png`). At 15 and 30 mm the same "E" plans cleanly. The structure test now uses 30 mm. The routing test keeps 20 mm with `--fallback satin`, so it still exercises the same columns. A new test pins the 20 mm "E" as flagged.
+
+## Reference designs
+
+Fixture `small_lettering.svg` rebuilt (`reference_designs.py build small_lettering`): "B" now falls back to fill; every other letter is unchanged. `after/` vs `baseline/`, plan numbers:
+
+| | before | after |
+|---|---|---|
+| small_lettering stitches | 1529 | 1527 |
+| jumps / trims | 18 / 16 | 18 / 16 |
+| longest stitch | 3.43 mm | 3.00 mm |
+| other four designs | — | CSV byte-identical |
+
+`small_lettering_before_after.png` (top: before, bottom: after) shows the whole design. The tangled "B" is now a tatami fill with both counters open, and nothing else moved. The "r" zigzag is still there (see the misses above).
+
+## Option 3
+
+The skills now point small cap lettering to the shipped Ink/Stitch fonts first: `skills/embroidery-digitization/SKILL.md` ("Small lettering" Q&A) and the `text-to-satin` row of the CLI skill. text-to-satin's warning says the same. No new code was needed: `font fonts` / `font compose` already exist and work on Linux since P1-9.

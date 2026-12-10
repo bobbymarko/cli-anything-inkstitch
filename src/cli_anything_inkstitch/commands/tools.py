@@ -2212,7 +2212,7 @@ def text_to_satin(ctx, project_path, font_path, text, height_mm, wght,
                 "routed": bool(to_route and to_route[-1] == ids_here) if not as_fill else False,
                 **({"error": lt.error} if lt.error else {}),
                 **{k: chk[k] for k in ("sewable_bare_pct", "sewable_bare_mm2", "outside_pct", "outside_mm2",
-                                       "overlap_mm2", "crossed_pairs")
+                                       "overlap_mm2", "crossed_pairs", "stacked_share")
                    if k in chk},
             })
         push(proj.history, make_entry(
@@ -2220,6 +2220,14 @@ def text_to_satin(ctx, project_path, font_path, text, height_mm, wght,
             patch=document_replace(
                 before_xml, etree.tostring(root).decode("utf-8"))))
         failed = [r["letter"] for r in report if not r["plan_ok"]]
+        if failed and not (ctx.obj and ctx.obj.get("json")):
+            # the payload says it too; a human without --json hears it here
+            why = "; ".join(f"{r['letter']!r} sewn as {r['stitch']}"
+                            + (f" ({r['error']})" if r.get("error") else "")
+                            for r in report if not r["plan_ok"])
+            click.echo(f"warning: {len(failed)} letter(s) could not be planned as clean satin: {why}. "
+                       f"For small lettering, an Ink/Stitch font (`font compose`) sews cleaner.",
+                       err=True)
         payload = {"group": top.get("id"), "font": str(font),
                    "letters": report, "failed_plans": failed,
                    "fallback": fallback if failed else None}

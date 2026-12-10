@@ -397,3 +397,26 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - How it was verified: not yet. PR #6's merge commit on main had 0 check runs, so Actions was off then. The first PR to main is the proof that it is on now. Agents can't read the Actions API through the session proxy (403), so check the PR's checks list instead.
 - Lessons / gotchas for future agents: "Allow all actions" in Settings is not enough on a fork; the Actions tab has its own enable button.
 - Needs Ruky to test on a machine?: no
+
+### P1-10 — text-to-satin: catch stacked columns, fall back, point to shipped fonts (options 2 + 3)
+- Date / agent: 2026-12-10 / Claude Code (cloud session 01TBisgpV3oh4rCq2wWo73Z4)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / no PR
+- Status: done (Ruky chose 2 + 3; option 1 → P1-26)
+- What changed:
+  - `trace/glyph_columns.py`: new `column_shape`, `stacked_columns`, `flag_stacked`, and `STACKED_SHARE_MAX` 0.35 / `STACKED_MIN_OVERLAP_MM2` 0.5, both with measured reasoning. `plan_text` and `_plan_merged` fail a letter with a column stacked on another.
+  - `tools text-to-satin`: adds `stacked_share` and a stderr warning in human mode that names the letter and suggests `font compose`.
+  - Skills: small-lettering guidance (shipped fonts first).
+  - Fixture `small_lettering.svg` rebuilt.
+- How it was verified:
+  - Each "B" column sewn separately with underlay off: the defect is two columns over the bowl.
+  - Survey of 1,116 glyph plans in 10 fonts; 22 of the 23 flagged glyphs inspected by eye, all real defects; misses documented.
+  - `tests/test_stacked_columns.py` (20 tests, with synthetic and font controls, plus an engine differential).
+  - Full suite: 1209 passed.
+  - small_lettering: the "B" is now fill, nothing else moved; the other 4 designs' CSVs are byte-identical.
+- Lessons / gotchas for future agents:
+  - `reference_designs.py render` reads the committed fixture SVGs, so a change to a tool that builds them shows up only after `build <name>`.
+  - An existing test asserted a defective plan was OK (DejaVu "E" at 20 mm, stem fanned across the arm). Look at what a test pins before trusting it.
+  - Serif tucks look like stacking by share alone; the area gate separates them.
+  - The planner is not translation-invariant (P1-27).
+- Follow-up tasks added to ROADMAP: P1-26 (option 1 with pass rules), P1-27 (position-dependent planning), P1-28 (duplicate skill row).
+- Needs Ruky to test on a machine?: optional. Sew "Brooklyn NY" at 6 mm from `tests/fixtures/reference/small_lettering.svg`; the "B" is now a tatami fill. Compare against the same text in `small_font` via `font compose`.
