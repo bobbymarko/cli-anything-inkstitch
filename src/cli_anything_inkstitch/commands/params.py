@@ -483,7 +483,9 @@ def _cap_preset_name(proj, stitch_type: str) -> str:
     if not style:
         raise UserError("--preset cap needs the cap style: "
                         "document set-context --cap-style structured|unstructured|trucker|beanie")
-    kind = _CAP_KIND.get(stitch_type)
+    from cli_anything_inkstitch.schema.probe import fill_method_aliases
+    # tatami_fill is 3.3.0's name for the default fill (probe.py)
+    kind = _CAP_KIND.get(stitch_type) or ("fill" if stitch_type in fill_method_aliases() else None)
     if kind is None:
         raise UserError(f"no cap preset for stitch type {stitch_type} "
                         f"(cap presets cover satin_column and auto_fill)")

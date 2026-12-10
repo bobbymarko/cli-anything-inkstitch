@@ -115,3 +115,20 @@ def test_structured_preset_changes_the_plan(tmp_path, elem):
         assert b["bounding_box"]["height_mm"] > a["bounding_box"]["height_mm"]
     else:
         assert b["bounding_box"]["width_mm"] - a["bounding_box"]["width_mm"] > 0.4
+
+
+def test_cap_preset_on_a_tatami_fill_element(tmp_path):
+    """classify reports fill_method="tatami_fill" (3.3.0's default) by name;
+    --preset cap must treat it as the fill it is (found running P3-6)."""
+    proj, svg = _project(tmp_path)
+    from lxml import etree
+    tree = etree.parse(str(svg))
+    f = next(x for x in tree.getroot().iter() if x.get("id") == "f")
+    f.set("{http://inkstitch.org/namespace}fill_method", "tatami_fill")
+    tree.write(str(svg))
+    assert _cli("document", "open", "--project", proj, "--svg", str(svg), "--force").exit_code == 0
+    _cli("document", "set-context", "--project", proj, "--cap-style", "structured")
+    r = _cli("params", "apply-preset", "--project", proj, "--id", "f", "--preset", "cap")
+    assert r.exit_code == 0, r.output
+    assert json.loads(r.output)["preset"] == "cap-structured-fill"
+    assert _attrs(svg, "f")["fill_method"] == "tatami_fill"

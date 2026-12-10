@@ -834,3 +834,13 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: pull comp on a satin is per side, and the fabric's share only restores the drawn width. A suggestion that ignores that never clears its own warning.
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: yes, in P3-7
+
+### P3-6 — cap-digitizing skill
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Status: done
+- What changed: new `skills/cap-digitizing/SKILL.md`: the workflow (context → presets → sequence → optimize-trims → lint → DST decode → stitch-sim), the style and frame tables with limits, what each lint finding means, the presets and when not to use them, small-lettering fixes, how the sequencing works, verification notes, what is not covered yet (3D puff, side panels, automatic fill angle), and sources. Fix found while running it: `params apply-preset --preset cap` refused a `fill_method="tatami_fill"` element; it now maps every default-fill name (`fill_method_aliases`).
+- How it was verified: ran the skill's commands as written on cap_logo (docs/evidence/P3-6/): lint clean, DST 5539 stitches / 3 trims / longest thread 3.62 mm, and looked at the whole stitch-sim render. New test for the tatami case in tests/test_cap_presets.py.
+- Lessons / gotchas for future agents: run a skill's example commands as written before shipping it. The first real run found a bug that every unit test had missed.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: yes, P3-7 is the cap sew-out gate

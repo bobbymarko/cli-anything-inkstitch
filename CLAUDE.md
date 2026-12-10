@@ -185,3 +185,4 @@ src/cli_anything_inkstitch/
 - `SPEC.md` — full technical specification (command surface, project JSON schema, binary invocation, error model)
 - `skills/cli-anything-inkstitch/SKILL.md` — agent-facing usage doc (every command, every flag, examples)
 - `skills/embroidery-digitization/SKILL.md` — parameter-decision wisdom (stitch type selection, fabric-specific starting numbers, failure-mode diagnosis)
+- `skills/cap-digitizing/SKILL.md` — cap and beanie workflow (context, size checks, presets, small text, sequencing); `cap.py` holds the limits and their sources
