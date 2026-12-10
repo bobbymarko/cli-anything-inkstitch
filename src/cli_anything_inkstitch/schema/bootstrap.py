@@ -350,7 +350,7 @@ CLAMP_TABLE_PATH = Path(__file__).with_name("engine_clamps.json")
 
 def load_clamp_table() -> dict:
     try:
-        return json.loads(CLAMP_TABLE_PATH.read_text())
+        return json.loads(CLAMP_TABLE_PATH.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
 
@@ -391,14 +391,14 @@ WARNING_OWNERS_PATH = Path(__file__).with_name("engine_warnings.json")
 
 def load_warning_owners() -> dict[str, list[str]]:
     try:
-        return json.loads(WARNING_OWNERS_PATH.read_text()).get("messages") or {}
+        return json.loads(WARNING_OWNERS_PATH.read_text(encoding="utf-8")).get("messages") or {}
     except (OSError, ValueError, AttributeError):
         return {}
 
 
 def load_param_table() -> dict:
     try:
-        return json.loads(PARAM_TABLE_PATH.read_text())
+        return json.loads(PARAM_TABLE_PATH.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
 

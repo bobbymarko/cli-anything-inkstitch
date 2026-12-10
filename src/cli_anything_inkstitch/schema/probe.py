@@ -98,7 +98,7 @@ def get_cached() -> dict | None:
         return None
     path = _cache_path(version)
     try:
-        return json.loads(path.read_text())
+        return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
 
@@ -137,7 +137,7 @@ def compute_and_cache(methods: list[str] | None = None) -> dict:
     try:
         path = _cache_path(version)
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(result, indent=2))
+        path.write_text(json.dumps(result, indent=2), encoding="utf-8")
     except OSError:
         pass
     return result
