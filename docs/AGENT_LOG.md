@@ -1106,3 +1106,13 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: the engine drops palette rows whose last word is missing (row split at the last space) and keys threads by color, so two brand threads of one color collapse; tests must set INKSCAPE_PROFILE_DIR and XDG_CONFIG_HOME to tmp so they never write into the real ~/.config.
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: no
+
+### P6-4 — named styles
+- Date / agent: 2026-12-11 / Claude Code (cloud session, P6-4 thread)
+- Branch / PR: `claude/project-thread-m5c9tg` / PR pending
+- Status: done
+- What changed: new embroidery/styles.py and `params save-style / apply-style / list-styles / show-style / delete-style` (commands/params.py). A style is JSON in `$XDG_CONFIG_HOME/cli-anything-inkstitch/styles/` holding params per stitch type, plus optional preset references and a brand link. `save-style` keeps, per type, the params every element of that type sets to the same value and reports the rest as `varies`; `apply-style` gives each element its own type's params as one undo step. Type-defining attributes (the mined schema's defining_attribute names) are refused, so a style never re-types an element, and every param is checked with validate_param on save and apply. Default-fill aliases (tatami_fill, auto_fill) are styled as auto_fill. Built-in styles cap-structured / cap-unstructured / cap-beanie reference the existing cap presets instead of copying them. The brand link lives in the style file, so embroidery/brand.py (P6-5's) is unchanged.
+- How it was verified: tests/test_styles.py (7): built-ins resolve against the mined schema; capture keeps shared satin and fill params and reports the per-shape fill angle; dry run writes nothing; apply touches satins and fills, leaves the running stitch, keeps every type, and one undo restores all of it; `--ids` limits it; a hand-edited style that sets stroke_method or a misspelt param is refused; list/show/delete and the brand filter. Engine differential: a design styled from a saved style sews exactly the plan of the design it was learned from, and a different plan from the unstyled one.
+- Lessons / gotchas for future agents: a reusable look must leave out per-shape params, or it undoes the per-colour fill angle rule; "same value on every element of the type" picks them out without a hand-kept list. Recorded as items 17-18 in skills/embroidery-digitization/SKILL.md §16.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no

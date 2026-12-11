@@ -253,6 +253,9 @@ params copy        --project <abs>  --from <id> --to <id> [--to <id> …]  [--on
 params apply-preset --project <abs>  --id <svg-id>  --preset <name>      # presets are JSON files in ~/.config/cli-anything-inkstitch/presets/, then the built-ins in src/cli_anything_inkstitch/presets/ (user wins); --preset cap = cap-<style family>-<satin|fill> from context cap_style
 params save-preset  --project <abs>  --id <svg-id>  --preset <name>
 params list-presets [--json]
+params save-style   --project <abs>  --name <n>  [--ids a,b] [--skip p1,p2] [--description s] [--brand <brand>] [--force]   # per stitch type, the params all its elements share (P6-4); ~/.config/cli-anything-inkstitch/styles/<slug>.json
+params apply-style  --project <abs>  --style <name|path.json>  [--ids a,b] [--dry-run]   # each element gets its own type's params, never re-typed; one undo step (P6-4)
+params list-styles  [--brand <brand>]  ·  params show-style --style <n>  ·  params delete-style --style <n>   # built-ins: cap-structured, cap-unstructured, cap-beanie (composed from the cap presets)
 ```
 
 **Allowed `--stitch-type` values** (each maps to a default attribute set; see §3.2):
