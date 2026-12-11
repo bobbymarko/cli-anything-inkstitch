@@ -1,0 +1,192 @@
+{
+  "slots": [
+    {
+      "slot": 1,
+      "color": "#0f4678",
+      "ids": [
+        "elem_6_c1",
+        "elem_6_c0",
+        "elem_6_c2",
+        "elem_6_c3",
+        "elem_5_c0",
+        "elem_4_c0",
+        "elem_7_c1",
+        "elem_7_c0",
+        "elem_7_c2",
+        "elem_7_c3",
+        "elem_8_c0",
+        "elem_9_c0",
+        "elem_9_c1",
+        "elem_3_c0",
+        "elem_2"
+      ]
+    },
+    {
+      "slot": 2,
+      "color": "#f38b1c",
+      "ids": [
+        "elem_1"
+      ]
+    },
+    {
+      "slot": 3,
+      "color": "#ecece6",
+      "ids": [
+        "elem_11",
+        "elem_10"
+      ]
+    }
+  ],
+  "colorways": [
+    {
+      "colorway": "Original",
+      "slots": [
+        {
+          "slot": 1,
+          "from": "#0f4678",
+          "to": "#0f4678",
+          "thread": "Summit Navy",
+          "number": "1843"
+        },
+        {
+          "slot": 2,
+          "from": "#f38b1c",
+          "to": "#f38b1c",
+          "thread": "Summit Orange",
+          "number": "1955"
+        },
+        {
+          "slot": 3,
+          "from": "#ecece6",
+          "to": "#ecece6",
+          "thread": "Snow",
+          "number": "1804"
+        }
+      ],
+      "merged_slots": [],
+      "files": [
+        {
+          "path": "summit_original.pes",
+          "stitches": 5846,
+          "color_changes": 3
+        },
+        {
+          "path": "summit_original.dst",
+          "stitches": 5846,
+          "color_changes": 3
+        },
+        {
+          "path": "summit_original_threadlist.txt"
+        }
+      ],
+      "warnings": [],
+      "block_colors": [
+        "#0f4678",
+        "#f38b1c",
+        "#0f4678",
+        "#ecece6"
+      ]
+    },
+    {
+      "colorway": "On navy cap",
+      "slots": [
+        {
+          "slot": 1,
+          "from": "#0f4678",
+          "to": "#e4e8ff",
+          "thread": "Barely Blue",
+          "number": "1801"
+        },
+        {
+          "slot": 2,
+          "from": "#f38b1c",
+          "to": "#f38b1c",
+          "thread": "Summit Orange",
+          "number": "1955"
+        },
+        {
+          "slot": 3,
+          "from": "#ecece6",
+          "to": "#8fb8de",
+          "thread": "Sky",
+          "number": "1832"
+        }
+      ],
+      "merged_slots": [],
+      "files": [
+        {
+          "path": "summit_on_navy_cap.pes",
+          "stitches": 5846,
+          "color_changes": 3
+        },
+        {
+          "path": "summit_on_navy_cap.dst",
+          "stitches": 5846,
+          "color_changes": 3
+        },
+        {
+          "path": "summit_on_navy_cap_threadlist.txt"
+        }
+      ],
+      "warnings": [],
+      "block_colors": [
+        "#e4e8ff",
+        "#f38b1c",
+        "#e4e8ff",
+        "#8fb8de"
+      ]
+    },
+    {
+      "colorway": "Tone on tone",
+      "slots": [
+        {
+          "slot": 1,
+          "from": "#0f4678",
+          "to": "#b9b2a3",
+          "thread": "Stone",
+          "number": "1882"
+        },
+        {
+          "slot": 2,
+          "from": "#f38b1c",
+          "to": "#b9b2a3",
+          "thread": "Stone",
+          "number": "1882"
+        },
+        {
+          "slot": 3,
+          "from": "#ecece6",
+          "to": "#e7e0cf",
+          "thread": "Bone",
+          "number": "1971"
+        }
+      ],
+      "merged_slots": [
+        [
+          1,
+          2
+        ]
+      ],
+      "files": [
+        {
+          "path": "summit_tone_on_tone.pes",
+          "stitches": 5846,
+          "color_changes": 1
+        },
+        {
+          "path": "summit_tone_on_tone.dst",
+          "stitches": 5846,
+          "color_changes": 1
+        },
+        {
+          "path": "summit_tone_on_tone_threadlist.txt"
+        }
+      ],
+      "warnings": [],
+      "block_colors": [
+        "#b9b2a3",
+        "#e7e0cf"
+      ]
+    }
+  ]
+}

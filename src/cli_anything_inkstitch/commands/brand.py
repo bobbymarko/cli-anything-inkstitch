@@ -117,7 +117,9 @@ def brand_show(ctx, name):
     emit(ctx, {"brand": prof},
          human="\n".join([prof["name"]] + [f"  {t['hex']} {t['name']} {t['number']}"
                                             for t in prof["threads"]]
-                         + [f"  font {k}: {v}" for k, v in prof["fonts"].items()]))
+                         + [f"  font {k}: {v}" for k, v in prof["fonts"].items()]
+                         + [f"  colorway {cw['name']}: " + ", ".join(t["name"] for t in cw["threads"])
+                            for cw in prof.get("colorways", [])]))
 
 
 @brand.command("apply")

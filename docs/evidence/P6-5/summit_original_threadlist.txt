@@ -1,0 +1,22 @@
+Design Details
+==============================
+
+Title: embroidery
+Size (mm): 80.01 x 49.17
+Stitches: 5881
+Colors: 3
+
+Thread Order
+===========================
+
+1 Summit Navy #1843 - Summit Outfitters / Original (#0f4678)
+2 Summit Orange #1955 - Summit Outfitters / Original (#f38b1c)
+3 Summit Navy #1843 - Summit Outfitters / Original (#0f4678)
+4 Snow #1804 - Summit Outfitters / Original (#ecece6)
+
+Thread Used
+===========================
+
+Snow #1804 - Summit Outfitters / Original (#ecece6)
+Summit Navy #1843 - Summit Outfitters / Original (#0f4678)
+Summit Orange #1955 - Summit Outfitters / Original (#f38b1c)

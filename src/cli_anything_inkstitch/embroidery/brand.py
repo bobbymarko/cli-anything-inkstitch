@@ -97,8 +97,13 @@ def validate(profile: dict) -> dict:
     if bad:
         raise ValueError(f"unknown context key(s) {bad}; known: {', '.join(CONTEXT_KEYS)}")
     fonts = {k: v for k, v in (profile.get("fonts") or {}).items() if v}
-    return {"name": profile["name"], "threads": threads, "fonts": fonts, "box": box,
-            "context": ctx}
+    out = {"name": profile["name"], "threads": threads, "fonts": fonts, "box": box,
+           "context": ctx}
+    # P6-5 colorways (kept out of the dict above so other keys merge cleanly)
+    colorways = validate_colorways(profile.get("colorways") or [])
+    if colorways:
+        out["colorways"] = colorways
+    return out
 
 
 def save(profile: dict, force: bool = False) -> Path:
@@ -138,9 +143,13 @@ def palette_name(profile: dict) -> str:
 
 
 def gpl_text(profile: dict) -> str:
-    lines = ["GIMP Palette", f"Name: Ink/Stitch: {palette_name(profile)}", "Columns: 4",
+    return _gpl(palette_name(profile), profile["threads"])
+
+
+def _gpl(name: str, threads: list[dict]) -> str:
+    lines = ["GIMP Palette", f"Name: Ink/Stitch: {name}", "Columns: 4",
              "# RGB Value\tColor Name Number"]
-    for t in profile["threads"]:
+    for t in threads:
         h = t["hex"]
         r, g, b = (int(h[i:i + 2], 16) for i in (1, 3, 5))
         lines.append(f"{r}\t{g}\t{b}\t{t['name']} {t['number']}")
@@ -159,3 +168,120 @@ def install_palette(profile: dict, binary: str | None = None) -> Path:
     path = d / f"InkStitch Brand {slug(profile['name'])}.gpl"
     path.write_text(gpl_text(profile), encoding="utf-8")
     return path
+
+
+# ---- colorways (P6-5) ---------------------------------------------------------
+# A colorway is an ordered thread list, one per design color slot
+# (embroidery/colorways.py design_slots). Stored in the profile as
+# "colorways": [{"name": "Navy on white", "threads": [thread, ...]}].
+
+def validate_colorways(rows: list) -> list[dict]:
+    out, names = [], {}
+    for cw in rows:
+        name = str(cw.get("name") or "").strip()
+        if not name:
+            raise ValueError("colorway needs a name")
+        key = slug(name)
+        if key in names:
+            raise ValueError(f"colorways {names[key]!r} and {name!r} have the same name")
+        names[key] = name
+        threads = [make_thread(t["name"], t["hex"], t["number"]) for t in cw.get("threads") or []]
+        if not threads:
+            raise ValueError(f"colorway {name!r} has no threads")
+        _check_one_thread_per_color(threads, f"colorway {name!r}")
+        out.append({"name": name, "threads": threads})
+    return out
+
+
+def _check_one_thread_per_color(threads: list[dict], where: str) -> None:
+    """The engine keys a palette by color (ThreadColor equality is the RGB),
+    so two different threads of one color can't both be named in an export.
+    The same thread twice (two slots, one thread) is fine."""
+    seen: dict[str, dict] = {}
+    for t in threads:
+        prev = seen.setdefault(t["hex"], t)
+        if (prev["name"], prev["number"]) != (t["name"], t["number"]):
+            raise ValueError(f"{where}: threads {prev['name']!r} and {t['name']!r} have the "
+                             f"same color {t['hex']}")
+
+
+def resolve_thread_ref(profile: dict, ref: str, index: int) -> dict:
+    """One colorway thread from: a brand thread's name or number ('Summit
+    Navy', '1743'); a shipped palette thread 'PALETTE:NUMBER' ('Madeira
+    Polyneon:1801'); or a new thread 'NAME=#RRGGBB[@NUMBER]'."""
+    ref = ref.strip()
+    if "=" in ref:
+        return parse_thread(ref, index)
+    for t in profile["threads"]:
+        if ref.lower() in (t["name"].lower(), t["number"].lower()):
+            return dict(t)
+    if ":" in ref:
+        from cli_anything_inkstitch.embroidery.palettes import read_palette
+        pal_name, _, number = ref.rpartition(":")
+        pal = read_palette(pal_name.strip())
+        if pal is None:
+            raise ValueError(f"unknown palette {pal_name!r} (see `document list-palettes`)")
+        hit = next((t for t in pal["threads"] if t["number"] == number.strip()), None)
+        if hit is None:
+            raise ValueError(f"{pal_name} has no thread {number!r}")
+        return make_thread(hit["name"], hit["hex"], hit["number"])
+    known = ", ".join(f"{t['name']} ({t['number']})" for t in profile["threads"]) or "none"
+    raise ValueError(f"thread {ref!r} is not a {profile['name']} thread (known: {known}); "
+                     "use PALETTE:NUMBER or NAME=#RRGGBB[@NUMBER] for others")
+
+
+def get_colorway(profile: dict, name: str) -> dict:
+    for cw in profile.get("colorways") or []:
+        if slug(cw["name"]) == slug(name):
+            return cw
+    known = ", ".join(cw["name"] for cw in profile.get("colorways") or []) or "none"
+    raise KeyError(f"brand {profile['name']!r} has no colorway {name!r} (known: {known})")
+
+
+def set_colorway(profile: dict, name: str, threads: list[dict], force: bool = False) -> dict:
+    """Profile with the colorway added (or replaced with force)."""
+    rows = list(profile.get("colorways") or [])
+    hit = [i for i, cw in enumerate(rows) if slug(cw["name"]) == slug(name)]
+    if hit and not force:
+        raise FileExistsError(name)
+    new = {"name": name.strip(), "threads": threads}
+    if hit:
+        rows[hit[0]] = new
+    else:
+        rows.append(new)
+    return validate({**profile, "colorways": rows})
+
+
+def drop_colorway(profile: dict, name: str) -> dict:
+    get_colorway(profile, name)
+    rows = [cw for cw in profile.get("colorways") or [] if slug(cw["name"]) != slug(name)]
+    return validate({**profile, "colorways": rows})
+
+
+def colorway_palette_name(profile: dict, colorway: dict) -> str:
+    return f"{profile['name']} / {colorway['name']}"
+
+
+def install_colorway_palette(profile: dict, colorway: dict, binary: str | None = None) -> Path:
+    """The colorway's own threads as an engine palette (same reader and
+    folder as install_palette). Exports set <metadata> thread-palette to
+    colorway_palette_name, and since the recolored design holds exactly
+    these hexes, lib/threads/catalog.py apply_palette names every block by
+    an exact match. A palette of only these threads also means a slot can
+    never be named after some other brand thread of a nearby color."""
+    from cli_anything_inkstitch.embroidery.palettes import user_palettes_dir
+    d = user_palettes_dir(binary)
+    d.mkdir(parents=True, exist_ok=True)
+    rows, seen = [], set()
+    for t in colorway["threads"]:
+        if t["hex"] not in seen:
+            seen.add(t["hex"])
+            rows.append(t)
+    path = d / f"InkStitch Brand {slug(profile['name'])} colorway {slug(colorway['name'])}.gpl"
+    path.write_text(_gpl(colorway_palette_name(profile, colorway), rows), encoding="utf-8")
+    return path
+
+
+def write_profile(profile: dict) -> Path:
+    """Overwrite an existing profile (colorway edits)."""
+    return save(profile, force=True)

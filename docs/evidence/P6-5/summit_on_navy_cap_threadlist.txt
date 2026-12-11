@@ -1,0 +1,22 @@
+Design Details
+==============================
+
+Title: embroidery
+Size (mm): 80.01 x 49.17
+Stitches: 5881
+Colors: 3
+
+Thread Order
+===========================
+
+1 Barely Blue #1801 - Summit Outfitters / On navy cap (#e4e8ff)
+2 Summit Orange #1955 - Summit Outfitters / On navy cap (#f38b1c)
+3 Barely Blue #1801 - Summit Outfitters / On navy cap (#e4e8ff)
+4 Sky #1832 - Summit Outfitters / On navy cap (#8fb8de)
+
+Thread Used
+===========================
+
+Summit Orange #1955 - Summit Outfitters / On navy cap (#f38b1c)
+Barely Blue #1801 - Summit Outfitters / On navy cap (#e4e8ff)
+Sky #1832 - Summit Outfitters / On navy cap (#8fb8de)

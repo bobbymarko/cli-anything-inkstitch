@@ -483,6 +483,11 @@ font suggest       --text <t>  (--max-width-mm <f>|--max-height-mm <f>)  [--like
 brand create       --name <n>  [--thread NAME=#RRGGBB[@NUM]]...  [--catalog-thread PALETTE:NUM]...  [--font-primary f] [--font-secondary f]  [--max-width-mm f] [--max-height-mm f]  [--context K=V]...  [--force]   # brand profile (P6-3)
 brand list | brand show <name>
 brand apply        --project <p> --brand <n>  [--ids a,b]  [--dry-run]   # recolor in brand threads (engine palette), set brand context (P6-3)
+colorway add       --brand <n>  --name <c>  --thread REF...  [--force]   # REF: brand thread name|number, PALETTE:NUM, NAME=#RRGGBB[@NUM]; one per slot (P6-5)
+colorway list | colorway remove  --brand <n>  [--name <c>]
+colorway slots     --project <p>   # distinct stitched colors in engine sewing order
+colorway apply     --project <p>  --brand <n>  --colorway <c>  [--dry-run]   # recolor the design (one undo step)
+colorway export    --project <p>  --brand <n>  [--colorway <c>]...  --formats dst,pes  --out-dir <dir>  [--threadlist]   # <design>_<colorway>.<fmt>, project untouched
 font set-advance    --font-dir <abs>  --char <char>  --advance <f>
 font set-field      --font-dir <abs>  --field <name>  --value <str>
 font info           --font-dir <abs>  [--json]

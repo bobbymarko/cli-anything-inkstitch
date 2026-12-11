@@ -1106,3 +1106,13 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: the engine drops palette rows whose last word is missing (row split at the last space) and keys threads by color, so two brand threads of one color collapse; tests must set INKSCAPE_PROFILE_DIR and XDG_CONFIG_HOME to tmp so they never write into the real ~/.config.
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: no
+
+### P6-5 — colorways
+- Date / agent: 2026-12-11 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/project-thread-oei3ax` (from c4f70b4) / PR pending
+- Status: done
+- What changed: new `colorway` command group (commands/colorway.py: add, list, remove, slots, apply, export) and embroidery/colorways.py. Colorways are stored in brand profiles (embroidery/brand.py: validate_colorways, resolve_thread_ref, set/drop/get_colorway, install_colorway_palette) as one thread per slot; a slot is a distinct stitched colour in the engine's sewing order (lib/elements/utils/nodes.py node_to_elements: fill before stroke, reversed by stroke_first; lib/elements/clone.py: a clone sews its source's colour). `colorway export` recolors a copy per colorway, installs the colorway's own palette and names it in thread-palette metadata, runs the engine's zip extension once per colorway, and writes `<design>_<colorway>.<fmt>` plus an optional threadlist. `brand show` lists colorways.
+- How it was verified: tests/test_colorways.py (14): slot order (clone first, stroke_first, gradients and hidden skipped), recolor of every target, fit errors, thread references, validation (same thread twice allowed, two threads of one colour refused), palette read back by the engine-rule parser, add/list/remove, apply + undo. Engine differential: two colorways of one design give identical DST bytes and PES stitch records, different PES colours, and threadlists naming each colorway's threads in the engine's block order. Mutation controls: dropping the stroke_first reversal or the clone handling fails that test. Evidence docs/evidence/P6-5: SUMMIT in three colorways, 5846 stitches each, rendered whole and looked at.
+- Lessons / gotchas for future agents: never key lxml elements by id(): lxml makes a fresh proxy for an element no Python object holds, so ids get reused and the first slot listing silently lost two colours (the threadlist showed an un-recolored block). The engine writes PES v1, which holds only Brother PEC colours, not thread names; the P6-3 SKILL line saying PES carries brand names was corrected. The threadlist's "Thread Order" header is followed by a rule and a blank line.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no

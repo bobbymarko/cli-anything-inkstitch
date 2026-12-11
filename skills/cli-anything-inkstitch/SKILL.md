@@ -296,9 +296,23 @@ Brand profiles (P6-3): a brand's threads, lettering fonts, default size box and 
 |---|---|
 | `create` | `--name`, `--thread "Name=#RRGGBB[@NUMBER]"` (repeatable; no number gets `B<n>`), `--catalog-thread "Madeira Polyneon:1743"` (a shipped palette's thread by number), `--font-primary` / `--font-secondary` (checked against the shipped fonts when the binary is installed), `--max-width-mm` / `--max-height-mm` (the default box for `font batch --brand`), `--context KEY=VALUE` (keys of `document set-context`, e.g. `cap_style=structured`), `--force`. Two threads of one color are refused: the engine's palette keys threads by color and would keep only one. |
 | `list` / `show NAME` | Saved profiles / one profile. |
-| `apply` | `--project`, `--brand`, `--ids`, `--dry-run`. Writes the brand's threads as an Ink/Stitch palette (`InkStitch Brand <slug>.gpl` in Inkscape's palettes folder, which the engine reads before its own), snaps every stitched color to the nearest brand thread (same rule as `document apply-palette`), names the palette in `<metadata>` so exports (thread lists, PES/thread names) carry the brand thread names and numbers, and merges the brand's context into the project. Undo: one step for colors, one for the context. |
+| `apply` | `--project`, `--brand`, `--ids`, `--dry-run`. Writes the brand's threads as an Ink/Stitch palette (`InkStitch Brand <slug>.gpl` in Inkscape's palettes folder, which the engine reads before its own), snaps every stitched color to the nearest brand thread (same rule as `document apply-palette`), names the palette in `<metadata>` so exports (thread lists) carry the brand thread names and numbers, and merges the brand's context into the project. Undo: one step for colors, one for the context. |
 
 `font batch --brand NAME` takes the brand's primary font and box unless `--font` / a box is given.
+
+### Colorway
+
+Colorways (P6-5): one design in several thread schemes, each exported. A colorway is stored in a brand profile as an ordered thread list, one thread per *slot*. A design's slots are its distinct stitched colors in the order the engine first sews them (document order; fill before stroke unless `stroke_first`; a clone sews its source's color at the clone's place), so a colorway written once fits every design of the brand with that many colors. Run `colorway slots` first to see which color is slot 1.
+
+| Command | Description |
+|---|---|
+| `add` | `--brand`, `--name`, `--thread REF` (repeatable, slot order): a brand thread's name or number, `PALETTE:NUMBER` from a shipped palette, or `NAME=#RRGGBB[@NUMBER]`; `--force` replaces. The same thread in two slots is allowed (the slots merge); two different threads of one color are refused. |
+| `list` / `remove` | `--brand` (and `--name` for remove). `brand show` lists colorways too. |
+| `slots` | `--project`. Distinct stitched colors in sewing order, with element ids. Gradients are not slots. |
+| `apply` | `--project`, `--brand`, `--colorway`, `--dry-run`. Recolors the design itself (one undo step) and names the colorway's palette in `<metadata>`. Refused when the colorway has fewer threads than the design has slots; extra threads are a warning. `merged_slots` lists slots sent to one thread. |
+| `export` | `--project`, `--brand`, `--colorway` (repeatable; default all), `--formats dst,pes`, `--out-dir`, `--threadlist`. Writes `<design>_<colorway>.<fmt>` per colorway from a recolored copy (one engine zip run each); the project is not changed. Each file's decoded stitches and colour changes are in the payload. |
+
+Each colorway's threads are installed as their own engine palette (`InkStitch Brand <brand> colorway <name>.gpl`, named `<Brand> / <Colorway>`), so the threadlist names exactly those threads. DST carries no colors at all, and the engine writes PES v1, which holds only Brother's nearest PEC color, not the thread name: send the threadlist with the files.
 
 ### Artifact
 
