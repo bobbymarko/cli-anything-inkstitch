@@ -454,6 +454,158 @@ def list_presets(ctx):
                "builtin_directory": str(BUILTIN_PRESET_DIR)})
 
 
+# ---- P6-4: named styles (embroidery/styles.py) ----
+
+def _style_targets(tree, ids_csv):
+    from cli_anything_inkstitch.commands._helpers import require_ids
+    from cli_anything_inkstitch.svg.document import all_addressable_elements
+    if ids_csv:
+        ids = [s.strip() for s in ids_csv.split(",") if s.strip()]
+        require_ids(tree, ids)
+        return [require_id(tree, i) for i in ids]
+    return [e for e in all_addressable_elements(tree) if e.get("id")]
+
+
+@params.command("save-style")
+@click.option("--project", "project_path", type=click.Path(), default=None)
+@click.option("--name", required=True, help="Style name (saved as its slug).")
+@click.option("--ids", "ids_csv", default=None,
+              help="Comma-separated element ids to learn from (default: every element).")
+@click.option("--skip", default=None,
+              help="Comma-separated params never to capture (e.g. angle,ties).")
+@click.option("--description", default=None)
+@click.option("--brand", default=None, help="Link the style to a brand profile (by name).")
+@click.option("--force", is_flag=True, help="Replace a style of the same name.")
+@click.pass_context
+def save_style(ctx, project_path, name, ids_csv, skip, description, brand, force):
+    """Save the design's look as a named style (P6-4).
+
+    Per stitch type, keeps the params that every element of that type sets
+    to the same value; a param that differs between elements (a fill angle,
+    a start point) is shape-specific and is listed under `varies` instead.
+    Type-defining attributes are never captured, so the style never
+    re-types an element. Apply with `params apply-style`.
+    """
+    from cli_anything_inkstitch.embroidery import styles as sty
+    schema = load_schema()
+    skip_set = {s.strip() for s in (skip or "").split(",") if s.strip()}
+    with open_project(ctx, project_path) as (_proj, tree):
+        if tree is None:
+            raise UserError("project has no SVG attached; use `document open --svg <path>`")
+        captured, varies = sty.capture(_style_targets(tree, ids_csv), schema, skip_set)
+    if not captured:
+        raise UserError("no params to save: no element sets a param that its whole "
+                        "stitch type shares" + (f" ({len(varies)} vary)" if varies else ""))
+    data = {"name": name}
+    if description:
+        data["description"] = description
+    if brand:
+        from cli_anything_inkstitch.embroidery import brand as br
+        try:
+            data["brand"] = br.load(brand)["name"]
+        except FileNotFoundError as e:
+            raise UserError(f"brand not found: {brand}") from e
+    data["stitch_types"] = captured
+    path = sty.save(data, schema, force=force)
+    emit(ctx, {"style": name, "path": str(path), "stitch_types": captured,
+               "varies": varies},
+         human=f"saved style {name!r}: " + ", ".join(
+             f"{st} ({len(p)} params)" for st, p in captured.items())
+         + (f"; {len(varies)} param(s) vary and were left out" if varies else ""))
+
+
+@params.command("apply-style")
+@click.option("--project", "project_path", type=click.Path(), default=None)
+@click.option("--style", "style_name", required=True, help="Style name or path to a .json.")
+@click.option("--ids", "ids_csv", default=None,
+              help="Comma-separated element ids (default: every element).")
+@click.option("--dry-run", is_flag=True, help="Report the changes without writing them.")
+@click.option("--refresh-schema", is_flag=True,
+              help="Re-extract the schema from inkstitch source before loading.")
+@click.pass_context
+def apply_style(ctx, project_path, style_name, ids_csv, dry_run, refresh_schema):
+    """Apply a named style to a design: each element gets its own stitch
+    type's params from the style and keeps its type (P6-4). Elements of a
+    type the style does not cover are left alone and listed. One history
+    entry; undo reverts all of it."""
+    from cli_anything_inkstitch.embroidery import styles as sty
+    schema = load_schema(refresh=refresh_schema)
+    data, path = sty.load(style_name)
+    by_type = sty.resolve(data, schema)
+    with open_project(ctx, project_path, mutate=not dry_run) as (proj, tree):
+        if tree is None:
+            raise UserError("project has no SVG attached; use `document open --svg <path>`")
+        patches, changed, untouched = [], [], {}
+        for elem in _style_targets(tree, ids_csv):
+            st = sty.style_type(classify(elem))
+            params_for = by_type.get(st)
+            if not params_for:
+                untouched.setdefault(st, []).append(elem.get("id"))
+                continue
+            before, after = {}, {}
+            for k, v in params_for.items():
+                key = qname(k)
+                if elem.get(key) != v:
+                    before[key], after[key] = elem.get(key), v
+                    if not dry_run:
+                        elem.set(key, v)
+            if after:
+                sid = elem.get("id")
+                changed.append({"id": sid, "stitch_type": st,
+                                "params": {k.replace(INKSTITCH_PREFIX, ""): v
+                                           for k, v in after.items()}})
+                if not dry_run:
+                    patches.append(attr_diff(xpath_for_id(sid), before, after))
+                    proj.elements.setdefault(sid, {})["set_params"] = set_params_on(elem)
+        if patches:
+            record(proj.history, f"params apply-style --style {data.get('name', style_name)}",
+                   multi_patch(patches))
+    payload = {"style": data.get("name", style_name), "path": str(path), "dry_run": dry_run,
+               "changed": changed, "untouched": untouched}
+    if (w := schema_warning(schema)):
+        payload["schema_warning"] = w
+    emit(ctx, payload, human=(
+        f"{'would change' if dry_run else 'changed'} {len(changed)} element(s) to style "
+        f"{payload['style']!r}" + (f"; untouched types: {', '.join(sorted(untouched))}"
+                                   if untouched else "")))
+
+
+@params.command("list-styles")
+@click.option("--brand", default=None, help="Only styles linked to this brand.")
+@click.pass_context
+def list_styles(ctx, brand):
+    from cli_anything_inkstitch.embroidery import styles as sty
+    rows = sty.list_styles(brand)
+    emit(ctx, {"styles": rows, "directory": str(sty.styles_dir()),
+               "builtin_directory": str(sty.BUILTIN_STYLE_DIR)},
+         human="\n".join(f"{r['name']}{' (built-in)' if r.get('builtin') else ''}: "
+                         f"{', '.join(r.get('stitch_types') or [])}" for r in rows)
+         or "no styles")
+
+
+@params.command("show-style")
+@click.option("--style", "style_name", required=True)
+@click.pass_context
+def show_style(ctx, style_name):
+    """A style with its preset references expanded into params."""
+    from cli_anything_inkstitch.embroidery import styles as sty
+    data, path = sty.load(style_name)
+    emit(ctx, {**data, "path": str(path), "resolved": sty.resolve(data, load_schema())})
+
+
+@params.command("delete-style")
+@click.option("--style", "style_name", required=True)
+@click.pass_context
+def delete_style(ctx, style_name):
+    """Delete a user style (built-in styles cannot be deleted)."""
+    from cli_anything_inkstitch.embroidery import styles as sty
+    p = sty.styles_dir() / f"{sty.slug(style_name)}.json"
+    if not p.exists():
+        raise UserError(f"no user style {style_name!r} in {sty.styles_dir()}")
+    p.unlink()
+    emit(ctx, {"deleted": style_name, "path": str(p)})
+
+
 @params.command("auto-spacing")
 @click.option("--project", "project_path", type=click.Path(), default=None)
 @click.option("--ids", "ids_csv", default=None,

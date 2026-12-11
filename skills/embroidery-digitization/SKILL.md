@@ -665,6 +665,17 @@ reference pipeline.
    engine check, and a look at the whole realistic render beside the
    source. Then do a test sew-out on the real cap.
 
+**Reusing a finished look** (P6-4, `params save-style` / `apply-style`)
+17. Save a style only from a design that passed the proof above, and
+   carry over only what every shape of a stitch type shares (underlay,
+   pull compensation, spacing). Fill angles are per shape (item 12), so a
+   style that copied one angle onto every fill would undo that rule;
+   `save-style` leaves out any param that differs between elements and
+   lists it under `varies`.
+18. Choose stitch types first (items 5–8), then apply the style. A style
+   never changes an element's type, so a shape left as tatami keeps tatami
+   and gets only the fill params.
+
 ---
 
 ## 17. When this skill doesn't have the answer

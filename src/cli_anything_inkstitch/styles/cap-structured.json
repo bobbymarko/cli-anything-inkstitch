@@ -1,0 +1,9 @@
+{
+  "name": "cap-structured",
+  "description": "Structured or trucker cap front: German satin underlay, light crossed diagonal fill underlay, tight pull compensation.",
+  "presets": {
+    "satin_column": "cap-structured-satin",
+    "auto_fill": "cap-structured-fill"
+  },
+  "why": "Composed from the built-in cap presets of the same family (their files carry the sources), so the cap rules live in one place."
+}
