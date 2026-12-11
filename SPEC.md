@@ -480,6 +480,9 @@ font add-glyph      --font-dir <abs>  --char <char>  --file <abs>
 font remove-glyph   --font-dir <abs>  --char <char>
 font batch         --font <name|dir>  --names <txt|csv>  [--column <c>]  (--max-width-mm <f>|--max-height-mm <f>)  --out-dir <dir>  [--formats dst,...]  [--align ...]  [--trim ...]  [--suggest N]   # one fitted file per name (P6-1); fonts that fit for names that don't (P6-2)
 font suggest       --text <t>  (--max-width-mm <f>|--max-height-mm <f>)  [--like <font>]  [--count N]   # shipped fonts that fit inside their scale range (P6-2)
+brand create       --name <n>  [--thread NAME=#RRGGBB[@NUM]]...  [--catalog-thread PALETTE:NUM]...  [--font-primary f] [--font-secondary f]  [--max-width-mm f] [--max-height-mm f]  [--context K=V]...  [--force]   # brand profile (P6-3)
+brand list | brand show <name>
+brand apply        --project <p> --brand <n>  [--ids a,b]  [--dry-run]   # recolor in brand threads (engine palette), set brand context (P6-3)
 font set-advance    --font-dir <abs>  --char <char>  --advance <f>
 font set-field      --font-dir <abs>  --field <name>  --value <str>
 font info           --font-dir <abs>  [--json]

@@ -115,7 +115,7 @@ Status key: `[ ]` open · `[~]` in progress · `[x]` done · `⚠` blocked
 
 - [x] **P6-1** Batch lettering: one file per name from a CSV/text list, auto-fit to max width/height. *Needs: P5-4* — done 2026-12-10 (PR pending): `font batch` drives the engine's Batch Lettering per name at its own fitted scale (measure, then render, then check the decoded size); names that only fit below the font's min_scale are reported, not shrunk; docs/evidence/P6-1
 - [x] **P6-2** Font range warnings with better-fitting font suggestions. *Needs: P6-1* — done 2026-12-10 (PR pending): `font batch` flags names below the font's min_scale and characters the font lacks, and for each name that doesn't fit suggests shipped fonts that reach the box inside their own range (style keywords first), rendering and measuring the top one; `font suggest` is the quick estimate. embroidery/font_fit.py; docs/evidence/P6-2
-- [ ] **P6-3** Brand profiles (colors, fonts, defaults). *Needs: P5-4*
+- [x] **P6-3** Brand profiles (colors, fonts, defaults). *Needs: P5-4* — done 2026-12-10 (PR pending): `brand create/list/show/apply`; the brand's threads become an Ink/Stitch palette in Inkscape's palettes folder, so `brand apply` recolors in brand threads and exports name them (engine threadlist test); brand context and `font batch --brand` defaults. embroidery/brand.py
 - [ ] **P6-4** Named styles/templates (reusable parameter sets). *Needs: P6-3*
 - [ ] **P6-5** Colorways: multiple thread schemes per design, export each. *Needs: P6-3*
 - [ ] **P6-6** Resize with recalculation of density, underlay, and compensation. *Needs: P5-4*

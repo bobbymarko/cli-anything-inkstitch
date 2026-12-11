@@ -81,19 +81,59 @@ def parse_gpl(path: Path) -> dict | None:
         return None
 
 
+def user_palettes_dir(binary: str | None = None) -> Path:
+    """Inkscape's own palettes folder, which the engine searches BEFORE its
+    bundled palettes (lib/threads/catalog.py get_palettes_paths:
+    guess_inkscape_config_path()/palettes). guess_inkscape_config_path
+    (lib/utils/inkscape.py): inkex get_user_directory() is
+    $INKSCAPE_PROFILE_DIR/extensions, else the first $PYTHONPATH entry under
+    home (its parent is used); a frozen binary otherwise takes everything in
+    its path before "extensions"; else ~/.config/inkscape (macOS: the
+    Application Support profile). Brand palettes (embroidery/brand.py) are
+    written here."""
+    import os
+    import sys
+    if "INKSCAPE_PROFILE_DIR" in os.environ:
+        return Path(os.path.expanduser(os.environ["INKSCAPE_PROFILE_DIR"])).resolve() / "palettes"
+    home = os.path.expanduser("~")
+    for pth in os.environ.get("PYTHONPATH", "").split(":"):
+        if pth and os.path.isdir(pth) and pth.startswith(home):
+            return Path(os.path.split(pth)[0]) / "palettes"
+    if binary is None:
+        try:
+            from cli_anything_inkstitch.binary import discover
+            binary = discover()
+        except Exception:  # noqa: BLE001
+            binary = None
+    if binary and "extensions" in str(binary):
+        return Path(os.path.realpath(str(binary).split("extensions", 1)[0])) / "palettes"
+    if sys.platform == "darwin":
+        return Path(os.path.expanduser(
+            "~/Library/Application Support/org.inkscape.Inkscape/config/inkscape/palettes"))
+    return Path(os.path.expanduser("~/.config/inkscape/palettes"))
+
+
 def _index() -> dict[str, dict]:
-    d = palettes_dir()
-    if d is None:
-        return {}
-    key = str(d)
+    # lib/threads/catalog.py: Inkscape's palettes folder first, then the
+    # bundle; a file name already loaded is not loaded again; only
+    # 'InkStitch*.gpl' files count.
+    dirs = [d for d in (user_palettes_dir(), palettes_dir()) if d is not None and d.is_dir()]
+    files = []
+    seen = set()
+    for d in dirs:
+        for path in sorted(d.glob("InkStitch*.gpl")):
+            if path.name not in seen:
+                seen.add(path.name)
+                files.append(path)
+    key = "|".join(f"{f}:{f.stat().st_mtime_ns}" for f in files)
     if key in _CACHE:
         return _CACHE[key]
     out: dict[str, dict] = {}
-    # lib/threads/catalog.py load_palettes globs 'InkStitch*.gpl' only
-    for path in sorted(d.glob("InkStitch*.gpl")):
+    for path in files:
         pal = parse_gpl(path)
-        if pal and pal["threads"]:
+        if pal and pal["threads"] and pal["name"] not in out:
             out[pal["name"]] = pal
+    _CACHE.clear()
     _CACHE[key] = out
     return out
 

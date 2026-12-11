@@ -1096,3 +1096,13 @@ Newest entries at the bottom. Every agent adds one entry per task. Keep entries 
 - Lessons / gotchas for future agents: font SVGs can have an mm viewBox (Bluenesia: 2 in, viewBox 50.8), so glyph edges must go through width/viewBox before they compare with font.json px advances (estimates were 73 % short without it). The estimate leaves out each word's first-glyph side bearing and the last glyph's trailing space, so it is a ranking tool; always measure the rendered file before promising a fit. Height uses font.json "size", which reads ~15 % under the sewn height on Barstitch Bold.
 - Follow-up tasks added to ROADMAP: none
 - Needs Ruky to test on a machine?: no
+
+### P6-3 — brand profiles
+- Date / agent: 2026-12-10 / Claude Code (cloud session, roadmap thread)
+- Branch / PR: `claude/eshu-ruky-cli-setup-9c4pes` / PR pending
+- Status: done
+- What changed: new embroidery/brand.py and commands/brand.py (`brand create/list/show/apply`); `font batch --brand`. A profile holds threads (name, hex, number), fonts (primary/secondary), a default box and project context keys. The threads are written as an Ink/Stitch GIMP palette into Inkscape's palettes folder, which lib/threads/catalog.py searches before the bundled palettes; embroidery/palettes.py now reads that folder too (user_palettes_dir mirrors lib/utils/inkscape.py guess_inkscape_config_path: INKSCAPE_PROFILE_DIR, PYTHONPATH under home, the frozen binary's path before "extensions", else ~/.config/inkscape).
+- How it was verified: tests/test_brand.py (9): thread specs and validation (one-word numbers, duplicate colors), palette file read back by the engine-rule parser, palettes folder resolution, create/list/show, catalog threads, apply recolors + sets context + two undo steps restore it; engine differential: the same design's zip threadlist names Madeira threads under Madeira Polyneon (control) and "Summit Navy 1743" / "Summit Orange" after `brand apply`, so the engine found the palette where we wrote it.
+- Lessons / gotchas for future agents: the engine drops palette rows whose last word is missing (row split at the last space) and keys threads by color, so two brand threads of one color collapse; tests must set INKSCAPE_PROFILE_DIR and XDG_CONFIG_HOME to tmp so they never write into the real ~/.config.
+- Follow-up tasks added to ROADMAP: none
+- Needs Ruky to test on a machine?: no

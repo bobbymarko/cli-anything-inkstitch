@@ -103,8 +103,11 @@ def font_fonts(ctx):
 
 
 @font.command("batch")
-@click.option("--font", "font_ref", required=True,
+@click.option("--font", "font_ref", default=None,
               help="Shipped Ink/Stitch font: its directory name (see `font fonts`) or its name.")
+@click.option("--brand", "brand_name", default=None,
+              help="Brand profile (`brand create`): its primary font and box are the "
+                   "defaults for --font / --max-width-mm / --max-height-mm.")
 @click.option("--names", "names_path", required=True, type=click.Path(exists=True, dir_okay=False),
               help="One name per line (.txt), or a .csv with a header row.")
 @click.option("--column", default=None, help="CSV column holding the names (default: the first).")
@@ -122,8 +125,8 @@ def font_fonts(ctx):
               help="For each name that doesn't fit: this many shipped fonts that would, in "
                    "their own scale range (the first one measured by the engine); 0 = off.")
 @click.pass_context
-def font_batch(ctx, font_ref, names_path, column, max_width_mm, max_height_mm, out_dir,
-               formats, align, trim, suggest):
+def font_batch(ctx, font_ref, brand_name, names_path, column, max_width_mm, max_height_mm,
+               out_dir, formats, align, trim, suggest):
     """One file per name from a list, each fitted to a size box (P6-1).
 
     Ink/Stitch's own Batch Lettering renders the names
@@ -137,6 +140,15 @@ def font_batch(ctx, font_ref, names_path, column, max_width_mm, max_height_mm, o
     from cli_anything_inkstitch.embroidery import batch as bl
     from cli_anything_inkstitch.embroidery.lettering import list_fonts, resolve_font
 
+    if brand_name:
+        from cli_anything_inkstitch.commands.brand import _load as _load_brand
+        prof = _load_brand(brand_name)
+        font_ref = font_ref or prof["fonts"].get("primary")
+        if max_width_mm is None and max_height_mm is None:
+            max_width_mm = prof["box"].get("max_width_mm")
+            max_height_mm = prof["box"].get("max_height_mm")
+    if not font_ref:
+        raise UserError("give --font (or a --brand with a primary font)")
     if max_width_mm is None and max_height_mm is None:
         raise UserError("give --max-width-mm and/or --max-height-mm")
     if any(v is not None and v <= 0 for v in (max_width_mm, max_height_mm)):

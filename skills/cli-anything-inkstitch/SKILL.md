@@ -288,6 +288,18 @@ Create, import, calibrate, and validate Inkstitch-compatible embroidery font pac
 | `adjust-advances` | Bulk-adjust advance widths (`--add`, `--subtract`, `--min`, `--max`) |
 | `import-bx-pack` | Batch-import a whole Embrilliance BX pack + matching EXP/DST directories |
 
+### Brand
+
+Brand profiles (P6-3): a brand's threads, lettering fonts, default size box and project context, saved as JSON in `$XDG_CONFIG_HOME/cli-anything-inkstitch/brands/`.
+
+| Command | Description |
+|---|---|
+| `create` | `--name`, `--thread "Name=#RRGGBB[@NUMBER]"` (repeatable; no number gets `B<n>`), `--catalog-thread "Madeira Polyneon:1743"` (a shipped palette's thread by number), `--font-primary` / `--font-secondary` (checked against the shipped fonts when the binary is installed), `--max-width-mm` / `--max-height-mm` (the default box for `font batch --brand`), `--context KEY=VALUE` (keys of `document set-context`, e.g. `cap_style=structured`), `--force`. Two threads of one color are refused: the engine's palette keys threads by color and would keep only one. |
+| `list` / `show NAME` | Saved profiles / one profile. |
+| `apply` | `--project`, `--brand`, `--ids`, `--dry-run`. Writes the brand's threads as an Ink/Stitch palette (`InkStitch Brand <slug>.gpl` in Inkscape's palettes folder, which the engine reads before its own), snaps every stitched color to the nearest brand thread (same rule as `document apply-palette`), names the palette in `<metadata>` so exports (thread lists, PES/thread names) carry the brand thread names and numbers, and merges the brand's context into the project. Undo: one step for colors, one for the context. |
+
+`font batch --brand NAME` takes the brand's primary font and box unless `--font` / a box is given.
+
 ### Artifact
 
 The digitizing-artifact correction loop (see `docs/digitizing-artifact-spec.md`): opens a browser editor on the project's design where a human corrects the digitization by direct manipulation (drag satin rail nodes, rungs, fill start/end handles) and chat, while the agent long-polls for feedback and edits the same design through the CLI. All editor manipulations write through the project layer, so history/undo and SHA coherence keep working.
