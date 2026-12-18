@@ -1458,110 +1458,99 @@ function renderPlanLayer() {
     }
   }
 }
-/* Thread sprites — the commercial-viewer look comes from treating each
-   stitch as a lit cylinder, not a flat stroke. Per (color, width-px) we
-   pre-render three capsules once and stamp them per stitch:
-     body  — cross-section gradient across the width (dark edges, bright
-             band just off-center = round thread under top light) with the
-             ends dipped dark where the needle pulls thread into the fabric
-     shadow— the same capsule in blurred black, offset toward bottom-right
-     sheen — a thin bright core whose alpha is modulated per stitch by the
-             angle to the light, so satin columns show luster bands that
-             turn with stitch direction
-   3-slice stamping keeps the end dips at needle scale on long satin
-   stitches instead of stretching them. drawImage stamps also beat the old
-   3-stroke-per-stitch approach on speed. */
-const spriteCache = new Map();
-const LIGHT_ANG = -Math.PI / 4;          // light from top-left
-function threadSprites(color, tw) {
-  const twQ = Math.max(2, Math.min(64, Math.round(tw)));
-  const key = color + "|" + twQ;
-  const hit = spriteCache.get(key);
-  if (hit) return hit;
-  if (spriteCache.size > 240) spriteCache.clear();   // zoom churn guard
-  const r = twQ / 2, capW = Math.ceil(twQ * 1.5), mid = 32;
-  const W = capW * 2 + mid, H = twQ + 4;
-  const mk = () => Object.assign(document.createElement("canvas"),
-                                 { width: W, height: H });
-  const body = mk(), bc = body.getContext("2d");
-  const g = bc.createLinearGradient(0, 2, 0, 2 + twQ);
-  g.addColorStop(0, shade(color, -0.5));
-  g.addColorStop(0.3, shade(color, 0.15));
-  g.addColorStop(0.44, shade(color, 0.6));
-  g.addColorStop(0.6, shade(color, 0.2));
-  g.addColorStop(1, shade(color, -0.62));
-  bc.strokeStyle = g;
-  bc.lineWidth = twQ;
-  bc.lineCap = "round";
-  bc.beginPath();
-  bc.moveTo(r + 1, H / 2);
-  bc.lineTo(W - r - 1, H / 2);
-  bc.stroke();
-  bc.globalCompositeOperation = "source-atop";
-  // twist striations: slanted ply lines kill the plastic-tube look at zoom
-  bc.lineWidth = Math.max(1, twQ * 0.13);
-  bc.strokeStyle = "rgba(0,0,0,0.13)";
-  const step = Math.max(2.5, twQ * 0.6);
-  for (let x = -twQ; x < W + twQ; x += step) {
-    bc.beginPath();
-    bc.moveTo(x, H);
-    bc.lineTo(x + twQ * 0.8, 0);
-    bc.stroke();
-  }
-  for (const [x0, x1] of [[0, capW], [W, W - capW]]) {
-    const eg = bc.createLinearGradient(x0, 0, x1, 0);
-    eg.addColorStop(0, "rgba(0,0,0,0.34)");
-    eg.addColorStop(1, "rgba(0,0,0,0)");
-    bc.fillStyle = eg;
-    bc.fillRect(Math.min(x0, x1), 0, capW, H);
-  }
-  const sh = mk(), sc = sh.getContext("2d");
-  sc.filter = `blur(${Math.max(1, twQ / 4)}px)`;
-  sc.strokeStyle = "rgba(0,0,0,0.5)";
-  sc.lineWidth = twQ * 0.9;
-  sc.lineCap = "round";
-  sc.beginPath();
-  sc.moveTo(r + 1, H / 2 + 1);
-  sc.lineTo(W - r - 1, H / 2 + 1);
-  sc.stroke();
-  const sheen = mk(), hc = sheen.getContext("2d");
-  hc.strokeStyle = shade(color, 0.9);
-  hc.lineWidth = Math.max(1, twQ * 0.22);
-  hc.lineCap = "round";
-  hc.beginPath();
-  hc.moveTo(r + 2, H / 2 - twQ * 0.08);
-  hc.lineTo(W - r - 2, H / 2 - twQ * 0.08);
-  hc.stroke();
-  const sp = { body, sh, sheen, W, H, capW, twQ };
-  spriteCache.set(key, sp);
-  return sp;
+/* Thread look for the Canvas2D fallback -- the same rope as the WebGL shader
+   (GL_THREAD_FS has the why): square ends, solid core, tilted pointed ply
+   lenses, a bright crown mid-stitch, no drop shadow. Per (color, px-per-mm)
+   we build once: the core's across gradient, a one-pitch ply tile used as a
+   CanvasPattern (anchored at each stitch's start, like the shader), and the
+   along-stitch bulge as a 0..1 gradient drawn under scale(len, 1). */
+const ROPE = { P: 0.62, LP: 0.806, HW: 0.16, CORE: 0.152, TILT: -16 * Math.PI / 180 };
+const ROPE_HALF_MM = ROPE.LP / 2 * Math.sin(-ROPE.TILT) + ROPE.HW * Math.cos(ROPE.TILT);   // 0.265
+const ropeCache = new Map();
+function hexRgb(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex).trim());
+  const n = m ? parseInt(m[1], 16) : 0x888888;
+  return [n >> 16 & 255, n >> 8 & 255, n & 255];
 }
-function stampSprite(ctx, img, sp, x1, y1, x2, y2, tw) {
+function ropeKit(ctx, color, pxmm, dpr) {
+  const q = Math.max(1, Math.round(pxmm * 4) / 4);
+  const key = color + "|" + q + "|" + dpr;
+  const hit = ropeCache.get(key);
+  if (hit) return hit;
+  if (ropeCache.size > 240) ropeCache.clear();          // zoom churn guard
+  const [r, g, b] = hexRgb(color), dk = [r * .28, g * .28, b * .28];
+  const rgba = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+  const mix = (c1, c2, f) => c1.map((v, i) => v + (c2[i] - v) * f);
+  const base = [r, g, b], W = [255, 255, 255];
+  const C = ROPE.CORE * q, E = ROPE_HALF_MM * q;
+  const core = ctx.createLinearGradient(0, -C, 0, C);
+  core.addColorStop(0, rgba(mix(base, dk, .45), 1));
+  core.addColorStop(.5, rgba(mix(base, dk, .10), 1));
+  core.addColorStop(1, rgba(mix(base, dk, .50), 1));
+  const bulge = ctx.createLinearGradient(0, 0, 1, 0);
+  for (const [o, c, a] of [[0, dk, .62], [.14, dk, .16], [.32, W, .5], [.68, W, .5], [.86, dk, .16], [1, dk, .62]])
+    bulge.addColorStop(o, rgba(c, a));
+  let ply = null;
+  const pitchPx = ROPE.P * q;
+  if (pitchPx >= 4) {
+    // one pitch of rope at device resolution; lenses at -P/2, P/2, 3P/2 so the tile wraps
+    const tw = Math.max(1, Math.round(pitchPx * dpr)), th = Math.max(2, Math.round(2 * E * dpr));
+    const t = Object.assign(document.createElement("canvas"), { width: tw, height: th });
+    const tc = t.getContext("2d");
+    tc.scale(tw / ROPE.P, th / (2 * ROPE_HALF_MM));          // tile drawn in mm
+    tc.translate(0, ROPE_HALF_MM);
+    for (const cx of [-ROPE.P / 2, ROPE.P / 2, ROPE.P * 1.5]) {
+      tc.save();
+      tc.translate(cx, 0);
+      tc.rotate(ROPE.TILT);
+      const l = ROPE.LP / 2, h = ROPE.HW;
+      tc.beginPath();
+      tc.moveTo(-l, 0);
+      tc.quadraticCurveTo(0, -2 * h, l, 0);
+      tc.quadraticCurveTo(0, 2 * h, -l, 0);
+      tc.closePath();
+      tc.fillStyle = rgba(base, 1);
+      tc.fill();
+      const lg = tc.createLinearGradient(0, -h, 0, h);
+      lg.addColorStop(0, rgba(dk, .35)); lg.addColorStop(.28, rgba(W, .85));
+      lg.addColorStop(.5, rgba(W, .18)); lg.addColorStop(.8, rgba(dk, .15));
+      lg.addColorStop(1, rgba(dk, .55));
+      tc.fillStyle = lg;
+      tc.fill();
+      tc.strokeStyle = rgba(dk, .18);
+      tc.lineWidth = 0.012;
+      tc.stroke();
+      tc.restore();
+    }
+    ply = ctx.createPattern(t, "repeat");
+    ply.setTransform(new DOMMatrix().translate(0, -E).scale(pitchPx / tw, 2 * E / th));
+  }
+  const rope = ctx.createLinearGradient(0, -0.23 * q, 0, 0.23 * q);   // plain rope when plies are tiny
+  rope.addColorStop(0, rgba(mix(base, dk, .3), 1));
+  rope.addColorStop(.4, rgba(mix(base, W, .12), 1));
+  rope.addColorStop(1, rgba(mix(base, dk, .35), 1));
+  const kit = { core, bulge, ply, rope, C, E, q };
+  ropeCache.set(key, kit);
+  return kit;
+}
+function drawRope(ctx, kit, x1, y1, x2, y2) {
   const len = Math.hypot(x2 - x1, y2 - y1);
-  const ang = Math.atan2(y2 - y1, x2 - x1);
-  const r = tw / 2;
-  const k = tw / sp.twQ;                 // sprite px → dest px
-  const H = sp.H * k, capD = sp.capW * k;
-  const destW = len + 2 * r + 2 * k;     // capsule extends r past each end
+  if (len < 0.05) return;
   ctx.save();
   ctx.translate(x1, y1);
-  ctx.rotate(ang);
-  if (destW <= 2 * capD) {
-    ctx.drawImage(img, 0, 0, sp.W, sp.H, -r - k, -H / 2, destW, H);
+  ctx.rotate(Math.atan2(y2 - y1, x2 - x1));
+  ctx.fillStyle = kit.core;
+  ctx.fillRect(0, -kit.C, len, 2 * kit.C);
+  if (kit.ply) {
+    ctx.fillStyle = kit.ply;
+    ctx.fillRect(0, -kit.E, len, 2 * kit.E);
   } else {
-    ctx.drawImage(img, 0, 0, sp.capW, sp.H, -r - k, -H / 2, capD, H);
-    // tile the middle at natural scale (don't stretch — the twist striation
-    // period must stay constant along long satin stitches)
-    const midDest = destW - 2 * capD;
-    const midNat = Math.max(1, (sp.W - 2 * sp.capW) * k);
-    const tiles = Math.max(1, Math.round(midDest / midNat));
-    const tileW = midDest / tiles;
-    for (let t = 0; t < tiles; t++)
-      ctx.drawImage(img, sp.capW, 0, sp.W - 2 * sp.capW, sp.H,
-                    -r - k + capD + t * tileW - 0.3, -H / 2, tileW + 0.6, H);
-    ctx.drawImage(img, sp.W - sp.capW, 0, sp.capW, sp.H,
-                  -r - k + destW - capD, -H / 2, capD, H);
+    ctx.fillStyle = kit.rope;
+    ctx.fillRect(0, -0.23 * kit.q, len, 0.46 * kit.q);
   }
+  ctx.scale(len, 1);
+  ctx.fillStyle = kit.bulge;
+  ctx.fillRect(0, -kit.C, 1, 2 * kit.C);
   ctx.restore();
 }
 /* Realistic view speed. A full render stamps ~3 thread sprites per stitch
@@ -1673,7 +1662,6 @@ function drawRealistic2D() {
   const oy = (rect.height - vb.h * s) / 2 - vb.y * s;
   const tw = Math.max(1.4, threadWidth() * s);
   let remaining = timelinePos == null ? Infinity : timelinePos;
-  let si = 0;                             // running stitch index (variation)
   // bean/triple stitches backtrack over identical coordinates — invisible
   // if drawn in place. Real thread piles up beside the previous pass, so
   // fan repeated segments perpendicular by a fraction of thread width
@@ -1685,7 +1673,7 @@ function drawRealistic2D() {
     const mag = tw * 0.38 * Math.ceil(n / 2) * (n % 2 ? 1 : -1);
     return [(-(y2 - y1) / len) * mag, ((x2 - x1) / len) * mag];
   };
-  // stitches whose capsule (plus shadow) can't reach the screen are skipped
+  // stitches whose rope can't reach the screen are skipped
   const margin = tw * 2 + 4, W = rect.width, Hh = rect.height;
   const offscreen = (x1, y1, x2, y2) =>
     (x1 < -margin && x2 < -margin) || (x1 > W + margin && x2 > W + margin) ||
@@ -1693,7 +1681,7 @@ function drawRealistic2D() {
   let gi = 0;                             // global segment index (bean counts)
   outer:
   for (const block of stitchData.blocks) {
-    const sp = threadSprites(block.color, tw);
+    const kit = ropeKit(ctx, block.color, s * unitsPerMm(), dpr);
     for (let pi = 0; pi < block.paths.length; pi++) {
       if (remaining <= 0) break outer;
       if (pi > 0 && block.jumps && block.jumps[pi - 1]) {
@@ -1718,24 +1706,13 @@ function drawRealistic2D() {
       const segStart = gi;
       gi += Math.max(0, pts.length - 1);
       if (take < 2) continue;
-      for (let i = 1; i < take; i++, si++) {
+      for (let i = 1; i < take; i++) {
         let x1 = pts[i - 1][0] * s + ox, y1 = pts[i - 1][1] * s + oy;
         let x2 = pts[i][0] * s + ox, y2 = pts[i][1] * s + oy;
         if (offscreen(x1, y1, x2, y2)) continue;
         const [bdx, bdy] = beanOffset(x1, y1, x2, y2, beanN[segStart + i - 1]);
         x1 += bdx; y1 += bdy; x2 += bdx; y2 += bdy;
-        stampSprite(ctx, sp.sh, sp,
-                    x1 + tw * 0.14, y1 + tw * 0.24,
-                    x2 + tw * 0.14, y2 + tw * 0.24, tw);
-        stampSprite(ctx, sp.body, sp, x1, y1, x2, y2, tw);
-        // luster: cylinders lit from top-left reflect most when the stitch
-        // runs perpendicular to the light; slight per-stitch variation
-        // breaks machine-perfect uniformity (thread twist)
-        const ang = Math.atan2(y2 - y1, x2 - x1);
-        const perp = Math.abs(Math.sin(ang - LIGHT_ANG));
-        ctx.globalAlpha = (0.15 + 0.55 * perp * perp) * (si % 3 ? 1 : 0.75);
-        stampSprite(ctx, sp.sheen, sp, x1, y1, x2, y2, tw);
-        ctx.globalAlpha = 1;
+        drawRope(ctx, kit, x1, y1, x2, y2);
       }
     }
   }
@@ -1816,6 +1793,15 @@ void main() {
   vMisc = aMisc;
   vShadow = aCorner.z;
 }`;
+/* Thread look (Bobby 2026-12-18, matched side by side against EmbroideryStudio's
+   TrueView on the same DST files): every stitch is a twisted rope with SQUARE
+   ends -- a solid core with a row of tilted, pointed ply lenses over it, each
+   lit from above (bright flank, warm shade underneath) -- that darkens where it
+   dives into the fabric at both needle holes and bulges brightest mid-stitch,
+   so a satin column shows one bright band down its middle. There is NO drop
+   shadow: an offset shadow at a stitch end reads as a gap in the fill where
+   layers meet. All sizes are physical (mm), so the twist keeps its scale at any
+   zoom; below a few px per ply it fades to a plain rope instead of aliasing. */
 const GL_THREAD_FS = `#version 300 es
 precision highp float;
 in vec2 vLocal;
@@ -1824,70 +1810,67 @@ in vec2 vDir;
 in vec3 vColor;
 in vec3 vMisc;
 flat in float vShadow;
-uniform float uR;
 uniform float uPxPerMm;
-uniform sampler2D uPly;    // rgb = ply normal (tangent space), a = fiber brightness
+uniform float uSpecK;      // ply relief strength (lighting debug "Highlight x")
 out vec4 outColor;
-uniform vec3 uL1;        // key light (unit vector, screen y-up, z toward viewer)
-uniform vec3 uL2;        // fill light
-uniform vec3 uLightK;    // (ambient, key, fill) diffuse weights
-uniform float uSpecK;    // highlight strength multiplier
+const float P = 0.62;      // ply lens pitch along the stitch, mm
+const float LP = 0.806;    // lens length (1.3 P)
+const float HW = 0.16;     // lens half-thickness
+const float CORE = 0.152;  // half-height of the solid core under the plies
+const float TS = -0.27564, TC = 0.96126;   // sin/cos of the -16 deg twist tilt
+vec4 over(vec4 top, vec4 under) { return top + under * (1.0 - top.a); }
 void main() {
-  float along = vLocal.x, across = vLocal.y;
-  float ca = clamp(along, 0.0, vLen);
-  vec2 q = vec2(along - ca, across);               // from the stitch spine, px
-  float dist = length(q);
-  if (vShadow > 0.5) {
-    float a = (1.0 - smoothstep(uR * 0.35, uR * 1.45, dist)) * 0.30;
-    if (a <= 0.002) discard;
-    outColor = vec4(0.0, 0.0, 0.0, a);
-    return;
+  if (vShadow > 0.5) discard;
+  float k = uPxPerMm, px = 1.0 / k;
+  float a = vLocal.x / k, c = vLocal.y / k, L = max(vLen / k, 1e-4);
+  float covEnd = clamp(vLocal.x + 0.5, 0.0, 1.0) * clamp(vLen - vLocal.x + 0.5, 0.0, 1.0);
+  if (covEnd <= 0.0) discard;
+  vec3 base = vColor, dark = vColor * 0.28, wht = vec3(1.0);
+  float relief = clamp(uSpecK, 0.0, 3.0);
+  // core: cylinder shading across its height
+  float covCore = clamp((CORE - abs(c)) / px + 0.5, 0.0, 1.0);
+  float tc = clamp((c + CORE) / (2.0 * CORE), 0.0, 1.0);
+  float dc = tc < 0.5 ? mix(0.45, 0.10, tc * 2.0) : mix(0.10, 0.50, tc * 2.0 - 1.0);
+  vec4 acc = vec4(mix(base, dark, dc), 1.0) * covCore;
+  // plies: lenses centred at (i + 0.5) P from the stitch start, later ones on top
+  vec4 lens = vec4(0.0);
+  float i0 = floor(a / P - 0.5) - 1.0;
+  for (int i = 0; i < 4; i++) {
+    float cx = (i0 + float(i) + 0.5) * P;
+    vec2 d = vec2(a - cx, c);
+    float x = d.x * TC + d.y * TS, y = -d.x * TS + d.y * TC;   // undo the tilt
+    float u = 2.0 * x / LP;
+    if (abs(u) >= 1.0) continue;
+    float yb = HW * (1.0 - u * u);
+    float cov = clamp((yb - abs(y)) / px + 0.5, 0.0, 1.0);
+    if (cov <= 0.0) continue;
+    float t = (y + HW) / (2.0 * HW);
+    vec3 oc; float oa;
+    if (t < 0.28)     { float f = t / 0.28;          oc = mix(dark, wht, f); oa = mix(0.35, 0.85, f); }
+    else if (t < 0.5) { float f = (t - 0.28) / 0.22; oc = wht;               oa = mix(0.85, 0.18, f); }
+    else if (t < 0.8) { float f = (t - 0.5) / 0.3;   oc = mix(wht, dark, f); oa = mix(0.18, 0.15, f); }
+    else              { float f = (t - 0.8) / 0.2;   oc = dark;              oa = mix(0.15, 0.55, f); }
+    vec3 col = mix(base, oc, clamp(oa * relief, 0.0, 1.0));
+    float rim = 1.0 - clamp((yb - abs(y)) / max(0.012, px), 0.0, 1.0);
+    col = mix(col, dark, 0.18 * rim);
+    lens = over(vec4(col, 1.0) * cov, lens);
   }
-  float cov = clamp(uR - dist + 0.5, 0.0, 1.0);    // 1 px analytic edge AA
-  if (cov <= 0.0) discard;
-  float lenMm = vMisc.z;
-  float isSatin = smoothstep(3.6, 6.0, lenMm);
-  // cross-section: a cylinder along the stitch, a hemisphere at each cap
-  vec2 r2 = q / uR;                                 // (along, across), |r2| <= 1
-  float rr = min(dot(r2, r2), 1.0);
-  float edge = sqrt(rr);
-  float z = sqrt(1.0 - rr) * mix(0.55, 0.90, isSatin);
-  // needle pinch: thread is pulled into the fabric at both needle holes
-  float distToEnd = clamp(min(along, vLen - along) / max(vLen, 1e-3), 0.0, 0.5);
-  float pinch = smoothstep(0.0, 0.10, distToEnd);
-  float widthAO = mix(0.88 + 0.12 * smoothstep(1.0, 0.20, edge),
-                      0.76 + 0.24 * smoothstep(1.0, 0.30, edge), isSatin);
-  float punctAO = mix(0.82 + 0.18 * pinch, 0.90 + 0.10 * pinch, isSatin);
-  // two-ply twist relief, tiled at a fixed physical scale (3 twists / mm)
-  vec2 plyUv = vec2(across / uR + 1.0, along / uPxPerMm * 3.0 + vMisc.y * 7.0);
-  vec4 ply = texture(uPly, plyUv);
-  vec3 tn = ply.xyz * 2.0 - 1.0;
-  float fiberMod = (ply.a - 0.5) * 0.16 + (fract(vMisc.y * 7.13) - 0.5) * 0.05;
-  vec3 ln = normalize(vec3(r2.y * 0.65 + tn.x * 0.35,
-                           r2.x * 0.65 + tn.y * 0.35,
-                           z * 0.88 + 0.12));
-  // local (across, along, up) -> screen y-up frame
-  vec2 T = vec2(vDir.x, -vDir.y);                   // along, y-up
-  vec2 B = vec2(-vDir.y, -vDir.x);                  // +across (VS's n), y-up
-  vec3 N = normalize(vec3(B * ln.x + T * ln.y, ln.z));
-  vec3 L1 = uL1, L2 = uL2;
-  float d1 = max(dot(N, L1), 0.0), d2 = max(dot(N, L2), 0.0);
-  float diffuse = uLightK.x + uLightK.y * d1 + uLightK.z * d2;
-  // Kajiya-Kay: fiber highlight from the thread direction, not the normal
-  vec3 Tw = vec3(T, 0.0);
-  vec3 H1 = normalize(L1 + vec3(0.0, 0.0, 1.0));
-  vec3 H2 = normalize(L2 + vec3(0.0, 0.0, 1.0));
-  float th1 = dot(Tw, H1), th2 = dot(Tw, H2);
-  float s1 = pow(sqrt(max(0.0, 1.0 - th1 * th1)), mix(10.0, 26.0, isSatin));
-  float s2 = pow(sqrt(max(0.0, 1.0 - th2 * th2)), mix(6.0, 14.0, isSatin));
-  float spine = mix(1.0 - smoothstep(0.0, 0.50, edge),
-                    (1.0 - smoothstep(0.0, 0.42, edge)) * pinch, isSatin);
-  float spec = (s1 * 0.42 + s2 * 0.14) * spine * (0.85 + 0.30 * max(0.0, tn.z)) * uSpecK;
-  vec3 specColor = mix(vec3(1.0), vColor, 0.45);
-  float fresnel = pow(1.0 - max(N.z, 0.0), 3.0) * 0.05;
-  vec3 col = vColor * (1.0 + fiberMod) * (diffuse * widthAO * punctAO + fresnel)
-           + specColor * spec;
-  outColor = vec4(min(col, vec3(1.0)) * cov, cov);
+  // plain rope for when a ply is only a few px long (no moire)
+  float covRope = clamp((0.23 - abs(c)) / px + 0.5, 0.0, 1.0);
+  float tr = clamp((c + 0.23) / 0.46, 0.0, 1.0);
+  vec4 rope = vec4(mix(base, mix(dark, wht, smoothstep(0.0, 0.35, tr)),
+                       0.35 * relief * abs(tr - 0.4) + 0.12), 1.0) * covRope;
+  float detail = smoothstep(2.5, 7.0, P * k);
+  acc = over(mix(rope, lens, detail), acc);
+  // along the stitch: dives into the fabric at both ends, bright crown mid-stitch
+  float g = min(a, L - a) / L;
+  vec3 bc; float ba;
+  if (g < 0.14)      { float q = g / 0.14;          bc = dark;               ba = mix(0.62, 0.16, q); }
+  else if (g < 0.32) { float q = (g - 0.14) / 0.18; bc = mix(dark, wht, q);  ba = mix(0.16, 0.50, q); }
+  else               {                              bc = wht;                ba = 0.50; }
+  ba *= covCore;
+  acc = over(vec4(bc * ba, ba), acc);
+  outColor = min(acc, vec4(1.0)) * covEnd;
 }`;
 const GL_JUMP_VS = `#version 300 es
 precision highp float;
@@ -2161,12 +2144,8 @@ function lightDebugPanel() {
     "background:var(--raised);color:var(--text);border-radius:var(--r-md);" +
     "corner-shape:squircle;padding:var(--sp-3);font-size:var(--fs-sm);line-height:1.4;" +
     "width:250px;box-shadow:var(--shadow-pop);animation:ds-pop var(--dur-2) var(--ease-spring)";
-  const sliders = [
-    ["keyAz", "Key azimuth °", 0, 360, 1], ["keyEl", "Key elevation °", 5, 90, 1],
-    ["fillAz", "Fill azimuth °", 0, 360, 1], ["fillEl", "Fill elevation °", 5, 90, 1],
-    ["ambient", "Ambient", 0, 1, 0.01], ["key", "Key strength", 0, 1, 0.01],
-    ["fill", "Fill strength", 0, 1, 0.01], ["spec", "Highlight ×", 0, 3, 0.05],
-  ];
+  // the rope look (GL_THREAD_FS) has one knob: how strongly the plies are shaded
+  const sliders = [["spec", "Ply relief ×", 0, 3, 0.05]];
   el.innerHTML = '<div style="display:flex;justify-content:space-between;' +
     'align-items:center;margin-bottom:var(--sp-2)"><b>Lighting debug</b>' +
     '<span style="opacity:.6">Shift+L</span></div>' +
@@ -2175,10 +2154,6 @@ function lightDebugPanel() {
       `<span data-v="${k}" style="float:right;font-variant-numeric:tabular-nums"></span>` +
       `<input type="range" data-k="${k}" min="${lo}" max="${hi}" step="${st}" ` +
       `style="width:100%"></label>`).join("") +
-    '<label style="display:block;margin-top:var(--sp-2)"><input type="checkbox" data-c="overhead"> ' +
-    'Overhead (direction-free)</label>' +
-    '<label style="display:block"><input type="checkbox" data-c="shadowFollows"> ' +
-    'Shadow follows key light</label>' +
     '<div style="display:flex;gap:var(--sp-2);margin-top:var(--sp-2)">' +
     '<button data-a="reset" style="flex:1">Reset</button>' +
     '<button data-a="copy" style="flex:1">Copy values</button></div>' +
@@ -2272,31 +2247,15 @@ function glDrawRealistic() {
     gl.uniform1f(u.uS, s * dpr);
     gl.uniform2f(u.uOff, ox * dpr, oy * dpr);
     gl.uniform2f(u.uRes, pw, ph);
-    gl.uniform1f(u.uR, twCss * dpr / 2);
+    gl.uniform1f(u.uR, Math.max(0.7 * dpr, ROPE_HALF_MM * s * dpr * R.upm));   // rope half-height
     const Lt = lightSettings;
-    const lv = (az, el) => {                    // degrees → unit vector, y-up
-      const a = az * Math.PI / 180, e = el * Math.PI / 180;
-      return [Math.cos(e) * Math.cos(a), Math.cos(e) * Math.sin(a), Math.sin(e)];
-    };
-    const k1 = Lt.overhead ? [0, 0, 1] : lv(Lt.keyAz, Lt.keyEl);
-    const k2 = Lt.overhead ? [0, 0, 1] : lv(Lt.fillAz, Lt.fillEl);
-    gl.uniform3f(u.uL1, ...k1);
-    gl.uniform3f(u.uL2, ...k2);
-    gl.uniform3f(u.uLightK, Lt.ambient, Lt.key, Lt.fill);
     gl.uniform1f(u.uSpecK, Lt.spec);
-    if (Lt.shadowFollows && !Lt.overhead) {
-      // shadow falls away from the key light; screen y points down
-      const len = 0.278 * twCss * dpr, a = Lt.keyAz * Math.PI / 180;
-      gl.uniform2f(u.uShadow, -Math.cos(a) * len, Math.sin(a) * len);
-    } else {
-      gl.uniform2f(u.uShadow, twCss * dpr * 0.14, twCss * dpr * 0.24);
-    }
     gl.uniform1f(u.uPxPerMm, s * dpr * R.upm);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, R.ply);
     gl.uniform1i(u.uPly, 0);
     gl.bindVertexArray(R.threadVao);
-    gl.drawArraysInstanced(gl.TRIANGLES, 0, 12, nInst);
+    gl.drawArraysInstanced(gl.TRIANGLES, 6, 6, nInst);   // thread quad only: no drop shadow
   }
   if (nJump > 0) {                         // machine moves on top of thread
     const { p, u } = R.jump;
