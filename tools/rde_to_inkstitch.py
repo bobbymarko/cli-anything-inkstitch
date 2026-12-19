@@ -52,6 +52,7 @@ tools drift scale silently.
 import math
 import struct
 import sys
+from pathlib import Path
 
 sys.path.insert(0, __file__.rsplit('/', 1)[0])
 
@@ -663,7 +664,9 @@ def _esc(text):
             .replace('>', '&gt;').replace('"', '&quot;'))
 
 
-def convert(path):
+def convert(path, start_end=True):
+    """start_end (default on, Bob via four-threads 12-07): every fill gets Chroma's
+    entry and exit as Ink/Stitch commands; False leaves the choice to Ink/Stitch."""
     colors, objects = read_design(path)
     allpts = [s for o in objects for s in o['stitches']]
     minx = min(p[0] for p in allpts)
@@ -678,6 +681,9 @@ def convert(path):
         return (v[1] - miny) * PX_PER_UNIT
 
     counts = {'satin': 0, 'fill': 0, 'run': 0, 'trim': 0}
+    # Fill path id -> (first, last) stitch of that shape in px: Chroma's
+    # entry and exit, attached as Ink/Stitch commands by attach_start_end.
+    ends = {}
     # One layer per thread, each holding its objects in stitch order.
     layers = {}
     order = []
@@ -706,12 +712,15 @@ def convert(path):
         # Counters ride along as subpaths of their parent so fill-rule evenodd
         # cuts them out; _group_contours pairs each one with the shape it sits
         # in by nesting depth.
-        for group in _group_contours(shapes + holes):
+        groups = _group_contours(shapes + holes)
+        for group in groups:
             subpaths = [d for d in (_contour_path(n, X, Y)
                                     for n in group) if d]
             if not subpaths:
                 continue
             uid[0] += 1
+            ends[f'rde{uid[0]}'] = _group_ends(group, stitches, X, Y,
+                                               only=len(groups) == 1)
             add(obj['color'],
                 f'<path id="rde{uid[0]}" d="{" ".join(subpaths)}" '
                 f'style="fill:{color};fill-rule:evenodd;stroke:none" '
@@ -860,7 +869,70 @@ def convert(path):
         out.extend('    ' + m for m in layers[ci])
         out.append('  </g>')
     out.append('</svg>')
-    return '\n'.join(out), counts
+    svg = '\n'.join(out)
+    if start_end and ends:
+        svg, _ = attach_start_end(svg, ends)
+    return svg, counts
+
+
+def _group_ends(group, stitches, X, Y, only=True):
+    """Chroma's entry and exit for one filled shape, in px.
+
+    The digitiser sets where a fill starts and ends; Chroma keeps no setting
+    for it -- it is the object's stitch stream, so the first and last stitch
+    are the chosen points (they match Chroma's own DST within 0.3 mm on Lake
+    Minnetonka). An object can be several shapes (a split letter); each shape
+    gets the first and last stitch that lands on it (inside or within 1 mm of
+    its outline), falling back to the object's own ends.
+    """
+    a, b = stitches[0], stitches[-1]
+    if not only:
+        poly = _flatten(group[0])
+        near = [p for p in stitches
+                if _point_in(poly, p) or _dist_to_poly(poly, p) <= ON_SHAPE_UNITS]
+        if len(near) >= 2:
+            a, b = near[0], near[-1]
+    return (X(a), Y(a)), (X(b), Y(b))
+
+
+# A stitch this close to a shape's outline (1 mm, in 0.1 mm units) belongs to
+# it: fills start and end ON their outline, where a pure inside test says no.
+ON_SHAPE_UNITS = 10
+
+
+def _dist_to_poly(poly, pt):
+    best = float('inf')
+    for (x1, y1), (x2, y2) in zip(poly, poly[1:] + poly[:1]):
+        dx, dy = x2 - x1, y2 - y1
+        L2 = dx * dx + dy * dy
+        t = 0.0 if L2 == 0 else max(0.0, min(1.0, ((pt[0] - x1) * dx + (pt[1] - y1) * dy) / L2))
+        best = min(best, math.hypot(pt[0] - (x1 + t * dx), pt[1] - (y1 + t * dy)))
+    return best
+
+
+def attach_start_end(svg_text, ends):
+    """Give every converted fill Chroma's start and end as Ink/Stitch
+    starting_point / ending_point commands (the engine names behind the
+    legacy fill_start / fill_end). Without them Ink/Stitch picks its own and a
+    fill can sew out and back across the shape (Floodwood's sun and rays).
+    Uses the package's attach_command so the XML is the structure
+    lib/commands.py find_commands reads."""
+    from lxml import etree
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
+    from cli_anything_inkstitch.svg.commands import attach_command
+    tree = etree.ElementTree(etree.fromstring(svg_text.encode('utf-8')))
+    root = tree.getroot()
+    n = 0
+    for pid, (start, end) in ends.items():
+        found = root.xpath(f'//*[@id="{pid}"]')
+        if not found:
+            continue
+        # ids derived from the path id, so a conversion is byte-stable
+        # (rde_regress digests the SVG).
+        attach_command(tree, found[0], 'starting_point', *start, token=f'{pid}_start')
+        attach_command(tree, found[0], 'ending_point', *end, token=f'{pid}_end')
+        n += 1
+    return etree.tostring(tree, xml_declaration=True, encoding='UTF-8').decode('utf-8'), n
 
 
 def _contour_path(nodes, X, Y):
@@ -879,8 +951,9 @@ def _contour_path(nodes, X, Y):
 
 
 if __name__ == '__main__':
-    src, dst = sys.argv[1], sys.argv[2]
-    svg, counts = convert(src)
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    src, dst = args[0], args[1]
+    svg, counts = convert(src, start_end='--no-start-end' not in sys.argv)
     open(dst, 'w').write(svg)
     print(f'{src} -> {dst}')
     print(f'  satin columns: {counts["satin"]}  fills: {counts["fill"]}  '

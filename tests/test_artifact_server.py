@@ -165,7 +165,7 @@ class TestRoot:
             pj.write_text(json.dumps({"schema_version": 1, "svg_path": str(svg)}))
             projects.append(_open_session(server, str(pj)))
         _, _, body = self._raw(server, "/")
-        assert "rose.svg" in body and "leaf.svg" in body       # design, not p.json
+        assert ">rose<" in body and ">leaf<" in body           # design, not p.json
         status, headers, svg_body = self._raw(server, f"/api/{projects[0]['key']}/thumbnail")
         assert status == 200 and headers["Content-Type"] == "image/svg+xml"
         assert svg_body.startswith("<svg")

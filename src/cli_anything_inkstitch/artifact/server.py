@@ -369,9 +369,11 @@ class ArtifactHandler(BaseHTTPRequestHandler):
         name = Path(file or "").name
         folder = str(Path(file or "").parent)
         try:
-            svg = json.loads(Path(file).read_text(encoding="utf-8")).get("svg_path")
+            proj = json.loads(Path(file).read_text(encoding="utf-8"))
+            svg = proj.get("svg_path")
             if svg:
-                name, folder = Path(svg).name, str(Path(svg).parent)
+                from cli_anything_inkstitch.artifact.naming import display_name
+                name, folder = display_name(svg, proj), str(Path(svg).parent)
         except (OSError, ValueError, TypeError):
             pass
         home = str(Path.home())
@@ -775,7 +777,8 @@ class ArtifactHandler(BaseHTTPRequestHandler):
         if not payload:
             self._json({"error": "engine produced no output"}, 500)
             return
-        name = _Path(data["svg_path"]).stem + "." + fmt
+        from cli_anything_inkstitch.artifact.naming import file_stem
+        name = file_stem(data["svg_path"], data) + "." + fmt
         self.send_response(200)
         self.send_header("Content-Type", "application/octet-stream")
         self.send_header("Content-Disposition", f'attachment; filename="{name}"')

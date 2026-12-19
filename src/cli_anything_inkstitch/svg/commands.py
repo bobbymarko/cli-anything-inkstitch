@@ -112,16 +112,18 @@ def _elem_center(elem) -> tuple[float, float]:
     return ((bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2)
 
 
-def attach_command(tree, elem, command: str, x: float, y: float) -> dict:
+def attach_command(tree, elem, command: str, x: float, y: float,
+                   token: str | None = None) -> dict:
     """Create the engine-recognized structure: defs symbol + sibling group
     holding the marker use and the connector path. Returns ids + the group
-    node (for history serialization)."""
+    node (for history serialization). `token` makes the ids deterministic
+    (batch converters whose output is digested); default is random."""
     command = canonical_command(command)
     ensure_symbol(tree, command)
     if not elem.get("id"):
         raise UserError("target element needs an id")
     parent = elem.getparent()
-    token = secrets.token_hex(3)
+    token = token or secrets.token_hex(3)
 
     group = etree.Element(f"{{{SVG_NS}}}g")
     group.set("id", f"command_group_{token}")

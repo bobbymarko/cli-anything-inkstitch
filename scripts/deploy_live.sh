@@ -13,7 +13,7 @@ LIVE=$HOME/code/ext/cli-anything-inkstitch-live
 PY=$HOME/code/ext/cli-anything-inkstitch/.venv/bin/python
 REV=${1:-origin/main}
 
-systemctl --user cat inkstitch-artifact.service | grep -q "PYTHONPATH=.*cli-anything-inkstitch-live/src" \
+grep -q "PYTHONPATH=.*cli-anything-inkstitch-live/src" <<<"$(systemctl --user cat inkstitch-artifact.service)" \
   || { echo "FAIL: inkstitch-artifact.service PYTHONPATH no longer points at $LIVE/src: fix this script"; exit 1; }
 git -C "$LIVE" fetch -q origin
 git -C "$LIVE" checkout -q --detach "$REV"

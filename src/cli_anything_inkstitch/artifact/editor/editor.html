@@ -66,6 +66,10 @@
            border-radius: var(--r-md); corner-shape: squircle; padding: 6px 14px; color: var(--text); display: none;
            max-width: 60ch; z-index: 3; }
   #toast.show { display: block; }
+  /* stack above the floating bars that are up: timeline, mark-up bar, or both */
+  #timelineBar.show ~ #toast { bottom: 108px; }
+  #markChip.show ~ #toast { bottom: 116px; }
+  #timelineBar.show ~ #markChip.show ~ #toast { bottom: 162px; }
   #toast.error { border-color: color-mix(in srgb, var(--end) 50%, transparent); color: var(--end); }
   /* The stitch plan failing used to be a 4-second toast over artwork dimmed to
      12% -- miss it and the canvas just looks broken for ever, with no way to
@@ -96,18 +100,35 @@
                  background: color-mix(in srgb, var(--panel) 95%, transparent); border: 1px solid var(--border);
                  border-radius: var(--r-md); corner-shape: squircle; padding: 6px 12px; z-index: 3; }
   #timelineBar #timeline { width: 230px; }
-  #toolbar { position: absolute; left: 50%; transform: translateX(-50%);
+  /* floating bars: the main toolbar and the mark-up bar above it share one look */
+  #toolbar, #markChip { position: absolute; left: 50%; transform: translateX(-50%);
              bottom: 12px; display: flex; gap: 2px; align-items: center;
              background: color-mix(in srgb, var(--panel) 95%, transparent);
              border: 1px solid var(--border); border-radius: var(--r-md); corner-shape: squircle; padding: 4px 8px;
              z-index: 3; }
   .tbSep { width: 1px; height: 22px; background: var(--line); margin: 0 6px;
            flex: none; }
-  #toolbar .tool { all: unset; width: 34px; height: 34px; border-radius: var(--r-sm); corner-shape: squircle;
+  :is(#toolbar, #markChip) .tool { all: unset; width: 34px; height: 34px; border-radius: var(--r-sm); corner-shape: squircle;
                    display: flex; align-items: center; justify-content: center;
                    color: var(--muted); cursor: pointer; position: relative; }
-  #toolbar .tool:hover { color: var(--text); background: color-mix(in srgb, var(--accent) 10%, transparent); }
-  #toolbar .tool.on { color: var(--on-accent); background: var(--accent); }
+  :is(#toolbar, #markChip) .tool:hover { color: var(--text); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  :is(#toolbar, #markChip) .tool.on { color: var(--on-accent); background: var(--accent); }
+  :is(#toolbar, #markChip) .tool:disabled { opacity: .35; cursor: default; background: none; color: var(--muted); }
+  :is(#toolbar, #markChip) .tool:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .tbGroup { display: flex; gap: 2px; }
+  /* Designed tooltip for [data-tip] controls (one element, positioned by showTip): a small dark label
+     beside the button, with the shortcut when there is one. Dark in every theme, like Figma's. */
+  #tip { position: fixed; left: 0; top: 0; z-index: 80; pointer-events: none;
+         display: flex; align-items: center; gap: 8px; max-width: 280px;
+         padding: 5px 8px; border-radius: var(--r-xs); corner-shape: squircle;
+         background: rgb(14 15 18 / .96); color: #f3f4f6;
+         box-shadow: inset 0 0 0 1px rgb(255 255 255 / .09), 0 4px 14px rgb(0 0 0 / .28);
+         font-size: var(--fs-sm); font-weight: 500; line-height: 1.3; white-space: nowrap;
+         opacity: 0; transform: translateY(var(--tip-dy, 3px));
+         transition: opacity var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out); }
+  #tip.show { opacity: 1; transform: none; }
+  #tip[hidden] { display: none; }
+  #tip .tipKey { color: rgb(243 244 246 / .55); font-weight: 500; letter-spacing: .02em; }
   .gizmoBox { fill: none; stroke: var(--accent); stroke-dasharray: 5 4;
               vector-effect: non-scaling-stroke; cursor: move; }
   .gizmoFill { fill: color-mix(in srgb, var(--accent) 5%, transparent); cursor: move; }
@@ -422,6 +443,9 @@
   .msg.human { align-self: flex-end; max-width: 85%; padding: 7px 10px;
                border-radius: var(--r-md); corner-shape: squircle; background: color-mix(in srgb, var(--accent) 18%, var(--panel)); }
   .msg.agent { align-self: stretch; }
+  /* posted the moment you send; full strength once the server has it */
+  .msg.human.pending { opacity: .6; }
+  .msg.human { transition: opacity var(--dur-2) var(--ease-out); }
   .msg .objs { display: block; color: var(--accent); font-size: var(--fs-xs); margin-top: 3px; }
   .msg.working { display: flex; gap: 8px; align-items: center; color: var(--muted);
                  font-style: italic; }
@@ -501,28 +525,38 @@
               pointer-events: none; }
   .floatLine { stroke: var(--end); stroke-width: 2; opacity: .95;
                vector-effect: non-scaling-stroke; pointer-events: none; }
-  .node { fill: var(--rail); stroke: var(--field); stroke-width: 1.5;
-          vector-effect: non-scaling-stroke; cursor: grab; }
-  .node.nodeActive { fill: var(--accent); stroke: var(--handle); }
-  .rungNode { fill: var(--rung); stroke: var(--field); stroke-width: 1.5;
-              vector-effect: non-scaling-stroke; cursor: grab; }
-  .handle { stroke: var(--field); stroke-width: 1.5; vector-effect: non-scaling-stroke;
-            cursor: grab; }
+  /* Edit-node controls, Illustrator-style (Bob 2026-12-05: the old 9-12 px discs read as cartoonish):
+     a 7 px anchor square, white with a 1 px accent outline, filled accent when selected; 5 px round
+     bezier-handle ends on 1 px arms. Sizes are screen px at every zoom (anchorEl/knobEl size them with
+     px()); each control sits on a larger invisible hit disc so nothing is harder to grab. */
+  .anchor, .knob { cursor: grab; }
+  .ctlHit { fill: rgba(0,0,0,0); stroke: none; }
+  .anchorBox { fill: var(--handle); stroke: var(--accent); stroke-width: 1;
+               vector-effect: non-scaling-stroke; shape-rendering: crispEdges; }
+  .anchor:hover .anchorBox { fill: color-mix(in srgb, var(--accent) 30%, var(--handle)); }
+  .anchor.sel .anchorBox { fill: var(--accent); }
+  .anchor.penFirst .anchorBox { stroke: var(--start); }
+  .anchor.penFirst.sel .anchorBox, .anchor.penFirst:hover .anchorBox { fill: var(--start); }
+  .rungEnd { fill: var(--rung); stroke: none; }
+  .knob:hover .rungEnd { fill: color-mix(in srgb, var(--rung) 70%, var(--handle)); }
+  /* fill/satin start + end commands: a size up from the anchors so they read as markers, not nodes */
+  .handle { stroke: var(--handle); stroke-width: 1; vector-effect: non-scaling-stroke; }
   .handle.start { fill: var(--start); }
   .handle.end { fill: var(--end); }
   .angleArrow { stroke: var(--accent); opacity: .8; vector-effect: non-scaling-stroke;
                 pointer-events: none; stroke-dasharray: 5 4; }
-  .angleKnob { fill: var(--accent); stroke: var(--field); stroke-width: 1.5;
-               vector-effect: non-scaling-stroke; cursor: grab; }
+  .angleKnob { fill: var(--handle); stroke: var(--accent); stroke-width: 1;
+               vector-effect: non-scaling-stroke; }
+  .knob:hover .angleKnob { fill: color-mix(in srgb, var(--accent) 30%, var(--handle)); }
+  .angleCenter { fill: var(--accent); pointer-events: none; }
   .angleLabel { fill: var(--text); pointer-events: none;
                 font-family: ui-monospace, monospace; }
-  .bezArm { stroke: var(--accent); opacity: .7; stroke-width: 1;
+  .bezArm { stroke: var(--accent); stroke-width: 1;
             vector-effect: non-scaling-stroke; pointer-events: none; }
-  .bezHandle { fill: var(--handle); stroke: var(--accent); stroke-width: 1.5;
-               vector-effect: non-scaling-stroke; cursor: grab; }
+  .bezHandle { fill: var(--accent); stroke: none; }
+  .knob:hover .bezHandle { fill: color-mix(in srgb, var(--accent) 60%, var(--handle)); }
   .penDraft { fill: none; stroke: var(--accent); stroke-dasharray: 5 4;
               vector-effect: non-scaling-stroke; pointer-events: none; }
-  .node.penFirst { fill: var(--start); }
   .knifeDraft { fill: none; stroke: var(--end); stroke-width: 1.5;
                 stroke-dasharray: 6 3; vector-effect: non-scaling-stroke;
                 pointer-events: none; }
@@ -532,16 +566,19 @@
   .markStroke { fill: none; stroke: #e0245e; stroke-width: 2.5; stroke-linecap: round;
                 stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
   .markStroke.markDraft { opacity: .65; }
+  /* pins: click selects, drag moves, Delete removes (all on the undo stack). Live only in the tools
+     where a click on them can't mean something else (renderMarks sets .live). */
   .markPin { pointer-events: none; }
-  .markPin circle { fill: #e0245e; stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-  .markPin text { fill: #fff; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
-  #markChip { position: absolute; left: 50%; transform: translateX(-50%); bottom: 104px;
-              display: none; gap: 2px; align-items: center; z-index: 5; padding: 4px 6px;
-              background: color-mix(in srgb, var(--panel) 95%, transparent);
-              border: 1px solid var(--border); border-radius: var(--r-md); font-size: 12px; }
+  .markPin.live { pointer-events: auto; cursor: grab; }
+  .markPin .pinDisc { fill: #e0245e; stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .markPin.live:hover .pinDisc { fill: #f0386f; }
+  .markPin .pinRing { fill: none; stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .markPin text { fill: #fff; font-weight: 700; text-anchor: middle; dominant-baseline: central;
+                  pointer-events: none; user-select: none; }
+  /* the mark-up bar floats above the toolbar (and above the timeline when a stitch view shows it) */
+  #markChip { bottom: 64px; display: none; z-index: 5; }
   #markChip.show { display: flex; }
-  #markChip .tool { width: auto; padding: 0 8px; font-size: 12px; }
-  #markChip .markHint { opacity: .6; padding: 0 6px; white-space: nowrap; }
+  #timelineBar.show ~ #markChip { bottom: 110px; }
   .pill.pillMarks { border-color: #e0245e; color: #e0245e; }
   .selMarquee { fill: color-mix(in srgb, var(--accent) 6%, transparent); stroke: var(--accent);
                 stroke-dasharray: 4 3; vector-effect: non-scaling-stroke;
@@ -564,10 +601,10 @@
   #chat.live .msg.human { transform-origin: 100% 100%;
                           animation: bubble-pop var(--dur-3) var(--ease-spring); }
   /* press feedback */
-  #toolbar .tool, .collapseBtn, #fileMenuBtn, .ctxItem, .themeTile, #send, .askOpt {
+  :is(#toolbar, #markChip) .tool, .collapseBtn, #fileMenuBtn, .ctxItem, .themeTile, #send, .askOpt {
     transition: transform var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out),
                 color var(--dur-1) var(--ease-out); }
-  #toolbar .tool:active, .collapseBtn:active, #fileMenuBtn:active, .themeTile:active,
+  :is(#toolbar, #markChip) .tool:active:not(:disabled), .collapseBtn:active, #fileMenuBtn:active, .themeTile:active,
   #send:active, .askOpt:active:not(:disabled) { transform: scale(.92); }
   .ctxItem:active { transform: scale(.98); }
   .layerRow, .colorRow, .histRow { transition: background-color var(--dur-1) var(--ease-out); }
@@ -582,7 +619,7 @@
     <div class="sideResizer" id="panelResizer" title="Drag to resize"></div>
     <div class="sideHead">
       <button class="collapseBtn" id="panelToggle" type="button"
-              title="Collapse conversation">«</button></div>
+              data-tip="Collapse conversation">«</button></div>
     <div id="chat" class="sideBody"></div>
     <div id="composer">
       <div id="pills"></div>
@@ -595,7 +632,7 @@
       </div>
       <div id="inputWrap">
         <textarea id="input" placeholder="Tell the agent what to change…"></textarea>
-        <button id="send" type="button" title="Send to agent" aria-label="Send to agent">
+        <button id="send" type="button" data-tip="Send to agent" data-key="↵" aria-label="Send to agent">
           <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"
                aria-hidden="true"><path d="M8 1.5 2.2 7.3l1.06 1.06L7 4.62V14.5h2V4.62l3.74 3.74 1.06-1.06L8 1.5z"/></svg>
         </button>
@@ -605,16 +642,16 @@
   <div id="center">
   <div id="centerBar" class="colHead">
     <button class="collapseBtn centerToggle" id="panelToggleCenter" type="button"
-            title="Expand conversation"></button>
-    <button id="fileMenuBtn" type="button" title="File" aria-haspopup="menu">
+            data-tip="Expand conversation"></button>
+    <button id="fileMenuBtn" type="button" aria-label="File menu" aria-haspopup="menu">
       <span class="brand" id="brand">Digitizing Artifact</span>
       <span class="fileChev"></span>
     </button>
     <div class="spacer"></div>
     <button class="collapseBtn centerToggle settingsBtn" id="settingsBtnCenter" type="button"
-            title="Settings" aria-haspopup="menu"></button>
+            data-tip="Settings" aria-haspopup="menu"></button>
     <button class="collapseBtn centerToggle" id="inspectToggleCenter" type="button"
-            title="Expand panels"></button>
+            data-tip="Expand panels"></button>
     <!-- menu actions; hidden, their handlers are reused by the file menu -->
     <button id="exportBtn" type="button" hidden>Export</button>
     <button id="endBtn" type="button" hidden>End session</button>
@@ -632,57 +669,42 @@
       <div class="pe-detail"></div>
       <div class="pe-diag"></div>
     </div>
-    <div id="toast"></div>
-    <div id="markChip" role="toolbar" aria-label="Mark up">
-      <button class="tool on" id="markPen" type="button" title="Drag to sketch freehand">Sketch</button>
-      <button class="tool" id="markArrow" type="button"
-              title="Drag to draw an arrow: which way the stitches should go (Shift-drag works in Sketch too)">Arrow</button>
-      <span class="markHint">click = pin</span>
-      <button class="tool" id="markUndo" type="button" title="Remove the last mark (Backspace)">Undo</button>
-      <button class="tool" id="markClear" type="button" title="Remove all marks">Clear</button>
-    </div>
     <div id="toolbar" role="toolbar" aria-label="Tools">
-      <button class="tool on" id="toolSelect" type="button"
-              title="Select and transform (V) — drag to move, corners to scale">
+      <button class="tool on" id="toolSelect" type="button" data-tip="Select" data-key="V">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"
              aria-hidden="true"><path d="M3 1.5 L12.5 8.6 L8.2 9.3 L10.6 14 L8.8 14.9 L6.4 10.2 L3 13 Z"/></svg>
       </button>
-      <button class="tool" id="toolNode" type="button"
-              title="Edit nodes, rungs, and handles (A)">
+      <button class="tool" id="toolNode" type="button" data-tip="Edit nodes" data-key="A">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
-             stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-          <path d="M2.5 12 C5 4, 11 4, 13.5 12"/>
-          <rect x="1" y="10.5" width="3" height="3" fill="currentColor" stroke="none"/>
-          <rect x="12" y="10.5" width="3" height="3" fill="currentColor" stroke="none"/>
-          <rect x="6.6" y="4.6" width="2.8" height="2.8" fill="currentColor" stroke="none"/>
+             stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+          <path d="M3 10.4 C3.5 7.4 4.7 6 6.3 6 M9.7 6 C11.3 6 12.5 7.4 13 10.4"/>
+          <rect x="1.35" y="10.75" width="3.3" height="3.3"/>
+          <rect x="11.35" y="10.75" width="3.3" height="3.3"/>
+          <rect x="6.35" y="4.35" width="3.3" height="3.3" fill="currentColor"/>
         </svg>
       </button>
-      <button class="tool" id="toolPen" type="button"
-              title="Pen (P) — click to place points; click the first point to close as a fill, Enter finishes a running stitch, Esc cancels">
+      <button class="tool" id="toolPen" type="button" data-tip="Pen" data-key="P">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
              stroke="currentColor" stroke-width="1.4" aria-hidden="true">
           <path d="M10.8 1.6 L14.4 5.2 L5.6 14 L1.5 14.5 L2 10.4 Z"/>
           <path d="M8.9 3.5 L12.5 7.1"/>
         </svg>
       </button>
-      <button class="tool" id="toolKnife" type="button"
-              title="Knife (K) — drag across shapes to cut them apart; or click points for a multi-segment cut, then Enter (or click the last point again). Shift snaps to 45°, Esc cancels. Cuts the selection, or everything visible under the line when nothing is selected">
+      <button class="tool" id="toolKnife" type="button" data-tip="Knife" data-key="K">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
              stroke="currentColor" stroke-width="1.4" aria-hidden="true">
           <path d="M2 14 L9.2 6.8 L13.6 2.4 C14.6 4.6 13.4 7.6 10.6 8.2 L4 14.4 Z"/>
           <path d="M9.2 6.8 L10.6 8.2"/>
         </svg>
       </button>
-      <button class="tool" id="toolMark" type="button"
-              title="Mark up (M) — click to drop a numbered pin, drag to sketch, Shift-drag for an arrow. Marks go with your next message, with a picture of them for the agent">
+      <button class="tool" id="toolMark" type="button" data-tip="Mark up for the agent" data-key="M">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
              stroke="currentColor" stroke-width="1.4" aria-hidden="true">
           <path d="M2 3 H14 V10.5 H7.2 L4 13.2 V10.5 H2 Z"/>
           <circle cx="8" cy="6.8" r="1.2" fill="currentColor" stroke="none"/>
         </svg>
       </button>
-      <button class="tool" id="toolPan" type="button"
-              title="Pan (H) — drag to move the view; hold Space for a temporary pan with any tool">
+      <button class="tool" id="toolPan" type="button" data-tip="Pan" data-key="H">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
              stroke="currentColor" stroke-width="1.3" aria-hidden="true">
           <path d="M5.2 7.2 V3.4 a1.1 1.1 0 0 1 2.2 0 V6.6 M7.4 6.2 V2.6
@@ -693,22 +715,19 @@
       </button>
       <span class="tbSep"></span>
       <div id="viewModes" role="group" aria-label="View mode">
-        <button data-mode="outline" class="tool on" type="button"
-                title="Outline — artwork and edit handles only">
+        <button data-mode="outline" class="tool on" type="button" data-tip="Outline view" data-key="MOD+Y">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
                stroke="currentColor" stroke-width="1.4" aria-hidden="true">
             <path d="M8 1.8 L9.9 5.7 L14.2 6.3 L11.1 9.3 L11.8 13.6 L8 11.6 L4.2 13.6 L4.9 9.3 L1.8 6.3 L6.1 5.7 Z"/>
           </svg>
         </button>
-        <button data-mode="stitches" class="tool" type="button"
-                title="Stitches — thin strokes, read stitch directions">
+        <button data-mode="stitches" class="tool" type="button" data-tip="Stitch view" data-key="MOD+Y">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
                stroke="currentColor" stroke-width="1.4" aria-hidden="true">
             <path d="M2 11.5 L5 4.5 L8 11.5 L11 4.5 L14 11.5"/>
           </svg>
         </button>
-        <button data-mode="realistic" class="tool" type="button"
-                title="Realistic — thread thickness with shading">
+        <button data-mode="realistic" class="tool" type="button" data-tip="Realistic view">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
                stroke="currentColor" stroke-linecap="round" aria-hidden="true">
             <path d="M4 3.5 V12.5 M8 3.5 V12.5 M12 3.5 V12.5" stroke-width="2.6"/>
@@ -716,44 +735,82 @@
         </button>
       </div>
       <span class="tbSep"></span>
-      <button class="tool" id="toggleRulers" type="button"
-              title="Rulers & guides — drag a guide out of a ruler">
+      <button class="tool" id="toggleRulers" type="button" data-tip="Rulers &amp; guides">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
              stroke="currentColor" stroke-width="1.3" aria-hidden="true">
           <rect x="1.5" y="5.5" width="13" height="5" rx="1"/>
           <path d="M4.5 5.5 v2.4 M7.5 5.5 v3.4 M10.5 5.5 v2.4 M13 5.5 v3.4"/>
         </svg>
       </button>
-      <button class="tool" id="toggleGrid" type="button" title="mm grid">
+      <button class="tool" id="toggleGrid" type="button" data-tip="Millimetre grid">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
              stroke="currentColor" stroke-width="1.2" aria-hidden="true">
           <path d="M1.5 5.8 H14.5 M1.5 10.2 H14.5 M5.8 1.5 V14.5 M10.2 1.5 V14.5"/>
         </svg>
       </button>
-      <button class="tool" id="toggleDensity" type="button"
-              title="Stitch density heat overlay (needle penetrations/mm²)">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
-             stroke="currentColor" stroke-width="1.2" aria-hidden="true">
-          <path d="M8 14 C4 11 2.5 8.5 2.5 6.2 A3 3 0 0 1 8 4.6
-                   A3 3 0 0 1 13.5 6.2 C13.5 8.5 12 11 8 14 Z"/>
+      <!-- density heat map: a flame, line-drawn like its neighbours (the old outline read as a heart) -->
+      <button class="tool" id="toggleDensity" type="button" data-tip="Stitch density heat map">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+             stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          <path d="M8 14.5 C5.1 14.5 3.2 12.5 3.2 9.9 C3.2 7.6 4.6 6.3 5.6 4.9 C5.9 6.3 6.6 7.2 7.5 7.5
+                   C7.3 5.2 8.3 3.1 10.1 1.6 C10.3 3.9 11.4 5.1 12.2 6.4 C12.6 7.2 12.8 8.1 12.8 9.6
+                   C12.8 12.5 10.8 14.5 8 14.5 Z"/>
+          <path d="M8 14.5 C6.8 14.5 6 13.6 6 12.4 C6 11.2 6.9 10.4 8 9.2 C9.1 10.4 10 11.2 10 12.4
+                   C10 13.6 9.2 14.5 8 14.5 Z"/>
         </svg>
       </button>
-      <button class="tool" id="toggleRoute" type="button"
-              title="Entry/exit points — where each satin column's sewing starts (green) and ends (red); dashed red = jump across bare fabric. Drag a dot to move that start/end point.">
+      <!-- entry/exit: start = solid dot, end = ring (single colour; the canvas dots carry green/red) -->
+      <button class="tool" id="toggleRoute" type="button" data-tip="Entry &amp; exit points">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
-             stroke="currentColor" stroke-width="1.2" aria-hidden="true">
-          <path d="M3 12 L8 5 L13 12"/>
-          <circle cx="3" cy="12" r="1.8" fill="#3fbf6a" stroke="none"/>
-          <circle cx="13" cy="12" r="1.8" fill="#e8564a" stroke="none"/>
+             stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3.4 11.4 L8 4.6 L11.9 10.3"/>
+          <circle cx="3" cy="12" r="1.9" fill="currentColor" stroke="none"/>
+          <circle cx="13" cy="12" r="1.7"/>
         </svg>
       </button>
     </div>
     <div id="timelineBar">
-      <button id="tlPlay" type="button" title="Play stitch-out">▶</button>
-      <button id="tlSpeed" type="button" title="Playback speed">1×</button>
+      <button id="tlPlay" type="button" data-tip="Play stitch-out">▶</button>
+      <button id="tlSpeed" type="button" data-tip="Playback speed">1×</button>
       <input id="timeline" type="range" min="0" max="100" value="100">
       <span id="tlLabel">0 / 0</span>
     </div>
+    <!-- mark-up bar (Mark up tool): one of three marks, plus Clear. Undo is the editor's own Cmd/Ctrl+Z. -->
+    <div id="markChip" role="toolbar" aria-label="Mark up">
+      <div class="tbGroup" role="radiogroup" aria-label="Mark">
+        <button class="tool on" id="markPin" type="button" role="radio" aria-checked="true"
+                data-tip="Comment pin">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+               stroke-width="1.4" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 2.2 A5.8 5.8 0 1 1 8 13.8 H2.2 V8 A5.8 5.8 0 0 1 8 2.2 Z"/>
+          </svg>
+        </button>
+        <button class="tool" id="markPen" type="button" role="radio" aria-checked="false"
+                data-tip="Sketch">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+               stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M1.8 11.6 C3.4 7.8 4.8 4.6 6.2 4.6 C7.9 4.6 5.6 11.4 7.6 11.4 C9.4 11.4 10.3 6.6 12.1 6.6
+                     C13.2 6.6 13.6 7.9 14.2 9"/>
+          </svg>
+        </button>
+        <button class="tool" id="markArrow" type="button" role="radio" aria-checked="false"
+                data-tip="Arrow">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+               stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 13 L12.6 3.4 M6.4 3 H13 V9.6"/>
+          </svg>
+        </button>
+      </div>
+      <span class="tbSep"></span>
+      <button class="tool" id="markClear" type="button" data-tip="Clear all marks" disabled>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+             stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2.6 4.3 H13.4 M6.2 4.3 V2.6 H9.8 V4.3 M4 4.3 L4.7 13.6 H11.3 L12 4.3 M6.7 6.8 V11.2 M9.3 6.8 V11.2"/>
+        </svg>
+      </button>
+    </div>
+    <!-- after the floating bars, so CSS can lift it above whichever of them are showing -->
+    <div id="toast"></div>
     <div id="gateBanner">
       <h3>Stitchability check failed — this design may not stitch cleanly</h3>
       <ul id="gateFindings"></ul>
@@ -768,9 +825,9 @@
     <div class="sideResizer" id="inspectResizer" title="Drag to resize"></div>
     <div class="sideHead">
       <button class="collapseBtn settingsBtn" id="settingsBtn" type="button"
-              title="Settings" aria-haspopup="menu"></button>
+              data-tip="Settings" aria-haspopup="menu"></button>
       <button class="collapseBtn" id="inspectToggle" type="button"
-              title="Collapse panels">»</button></div>
+              data-tip="Collapse panels">»</button></div>
     <div id="panelStack" class="sideBody">
       <div class="panel" data-panel="overview">
         <div class="panelHead">Overview</div>
@@ -857,6 +914,93 @@ const MOD_LABEL = IS_MAC ? "⌘" : "Ctrl";
 const $ = (id) => document.getElementById(id);
 const canvas = $("canvas");
 const SVGNS = "http://www.w3.org/2000/svg";
+
+/* ---------- tooltips ----------
+   One designed tooltip for every [data-tip] control, in place of the browser's title tooltips
+   (Bob 2026-12-05). data-tip is the label, data-key the shortcut ("MOD+Y" reads ⌘Y / Ctrl+Y).
+   It shows after TIP_DELAY of hover — at once when you move between controls while one is up —
+   on the side of the button with room (above for the floating bars), clamped inside the viewport,
+   and goes away on press, key or scroll. setTip() changes one live (and keeps aria-label in step). */
+const TIP_DELAY = 400, TIP_WARM = 350;
+let tipEl = null, tipFor = null, tipPending = null, tipMuted = null, tipTimer = 0, tipHiddenAt = -1e9;
+const tipKeyLabel = (k) => k.replace(/MOD\+/g, IS_MAC ? "⌘" : "Ctrl+");
+function setTip(node, text, key) {
+  node.dataset.tip = text;
+  if (key !== undefined) { if (key) node.dataset.key = key; else delete node.dataset.key; }
+  node.setAttribute("aria-label", text);
+  node.removeAttribute("title");
+  if (tipFor === node) showTip(node);
+}
+function showTip(node) {
+  if (!tipEl) {
+    tipEl = document.createElement("div");
+    tipEl.id = "tip";
+    tipEl.setAttribute("role", "tooltip");
+    document.body.appendChild(tipEl);
+  }
+  tipEl.textContent = "";
+  const label = document.createElement("span");
+  label.textContent = node.dataset.tip;
+  tipEl.appendChild(label);
+  if (node.dataset.key) {
+    const k = document.createElement("span");
+    k.className = "tipKey";
+    k.textContent = tipKeyLabel(node.dataset.key);
+    tipEl.appendChild(k);
+  }
+  tipEl.hidden = false;
+  const r = node.getBoundingClientRect();
+  // in a floating bar every tip sits the same distance off the bar's edge, not the button's
+  const bar = node.closest("#toolbar, #markChip, #timelineBar");
+  const vr = bar ? bar.getBoundingClientRect() : r;
+  const w = tipEl.offsetWidth, h = tipEl.offsetHeight, M = 8, GAP = bar ? 6 : 8;
+  const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+  let above = r.top + r.height / 2 > vh / 2;          // the floating bars sit low: label above them
+  if (above && vr.top - GAP - h < M) above = false;
+  if (!above && vr.bottom + GAP + h > vh - M) above = true;
+  const x = Math.max(M, Math.min(r.left + r.width / 2 - w / 2, vw - M - w));
+  tipEl.style.left = Math.round(x) + "px";
+  tipEl.style.top = Math.round(above ? vr.top - GAP - h : vr.bottom + GAP) + "px";
+  tipEl.style.setProperty("--tip-dy", above ? "3px" : "-3px");
+  const wasShown = tipFor !== null;
+  tipFor = node;
+  if (wasShown) tipEl.classList.add("show");
+  else requestAnimationFrame(() => { if (tipFor === node) tipEl.classList.add("show"); });
+}
+function hideTip() {
+  clearTimeout(tipTimer);
+  tipPending = null;
+  if (tipFor) tipHiddenAt = performance.now();
+  tipFor = null;
+  if (tipEl) { tipEl.classList.remove("show"); tipEl.hidden = true; }
+}
+document.addEventListener("pointerover", (ev) => {
+  if (ev.pointerType === "touch") return;
+  const node = (ev.target.closest && ev.target.closest("[data-tip]")) || null;
+  if (node !== tipMuted) tipMuted = null;
+  if (node && (node === tipFor || node === tipPending || node === tipMuted)) return;
+  const warm = tipFor !== null || performance.now() - tipHiddenAt < TIP_WARM;
+  hideTip();
+  if (!node) return;
+  tipPending = node;
+  tipTimer = setTimeout(() => {
+    tipPending = null;
+    if (node.isConnected && node.offsetParent !== null) showTip(node);
+  }, warm ? 0 : TIP_DELAY);
+});
+document.addEventListener("pointerout", (ev) => { if (!ev.relatedTarget) hideTip(); });
+document.addEventListener("pointerdown", (ev) => {
+  // pressing a control dismisses its tip until the pointer leaves it
+  tipMuted = (ev.target.closest && ev.target.closest("[data-tip]")) || null;
+  hideTip();
+}, true);
+document.addEventListener("keydown", hideTip, true);
+window.addEventListener("scroll", hideTip, true);
+window.addEventListener("blur", hideTip);
+for (const node of document.querySelectorAll("[data-tip]")) {
+  if (!node.hasAttribute("aria-label")) node.setAttribute("aria-label", node.dataset.tip);
+  node.removeAttribute("title");
+}
 
 /* ---------- path parsing (M/L/C/Z subset, absolute output) ---------- */
 function tokenizePath(d) {
@@ -1248,6 +1392,28 @@ let editChain = Promise.resolve();
 let editsInFlight = 0;          // queued + running mutations
 let editSeq = 0;                // bumps whenever a mutation is queued
 let reloadPending = false;      // a reload arrived while edits/drag were live
+/* One undo stack for everything you do here (Bob 2026-12-05: pins had their own Undo button).
+   Design edits live in the server's history (/undo, /redo — shared with the agent); marks (pins,
+   sketches, arrows) are this page's own state and never reach the server until you send. So the
+   page keeps its own ordered record of what YOU did: {type: "server"} for each /edit it posted,
+   {type: "marks", before, after} for each mark change. Cmd/Ctrl+Z pops that record: a marks entry
+   is undone here; a server entry — or an empty record (agent edits, a reloaded page) — is the
+   server's /undo, exactly as before. Redo mirrors it. No server change was needed. */
+const UNDO_CAP = 300;
+const undoLog = [], redoLog = [];
+let redoBarred = false;         // a mark change after an undo: the server's redo is not "next" any more
+function noteUndoable(entry) {
+  undoLog.push(entry);
+  if (undoLog.length > UNDO_CAP) undoLog.shift();
+  if (redoLog.some(e => e.type === "server")) redoBarred = true;
+  if (entry.type === "server") redoBarred = false;   // the server drops its redo on a new edit too
+  redoLog.length = 0;
+  return entry;
+}
+function forgetUndoable(entry) {   // an edit that never landed takes no undo step
+  const i = undoLog.lastIndexOf(entry);
+  if (i >= 0) undoLog.splice(i, 1);
+}
 function serialMutation(fn) {
   editsInFlight++;
   editSeq++;
@@ -1272,10 +1438,15 @@ async function getDesign() {
   return r.json();
 }
 function postEdit(ops) {
+  const step = noteUndoable({ type: "server" });
   return serialMutation(async () => {
-    const r = await fetch(api("/edit"), { method: "POST",
-      headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ops }) });
+    let r;
+    try {
+      r = await fetch(api("/edit"), { method: "POST",
+        headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ops }) });
+    } catch (e) { forgetUndoable(step); throw e; }
     if (!r.ok) {
+      forgetUndoable(step);
       const err = (await r.json()).error || r.status;
       showToast("edit failed: " + err, true);
       throw new Error(err);
@@ -1285,8 +1456,13 @@ function postEdit(ops) {
   });
 }
 async function postFeedback(payload) {
-  await fetch(api("/feedback"), { method: "POST",
+  const r = await fetch(api("/feedback"), { method: "POST",
     headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+  if (!r.ok) {
+    let err = r.status;
+    try { err = (await r.json()).error || err; } catch (e) { /* not json */ }
+    throw new Error(String(err));
+  }
 }
 
 /* Why the stitch plan is not on screen, stated where it happened.
@@ -1458,110 +1634,99 @@ function renderPlanLayer() {
     }
   }
 }
-/* Thread sprites — the commercial-viewer look comes from treating each
-   stitch as a lit cylinder, not a flat stroke. Per (color, width-px) we
-   pre-render three capsules once and stamp them per stitch:
-     body  — cross-section gradient across the width (dark edges, bright
-             band just off-center = round thread under top light) with the
-             ends dipped dark where the needle pulls thread into the fabric
-     shadow— the same capsule in blurred black, offset toward bottom-right
-     sheen — a thin bright core whose alpha is modulated per stitch by the
-             angle to the light, so satin columns show luster bands that
-             turn with stitch direction
-   3-slice stamping keeps the end dips at needle scale on long satin
-   stitches instead of stretching them. drawImage stamps also beat the old
-   3-stroke-per-stitch approach on speed. */
-const spriteCache = new Map();
-const LIGHT_ANG = -Math.PI / 4;          // light from top-left
-function threadSprites(color, tw) {
-  const twQ = Math.max(2, Math.min(64, Math.round(tw)));
-  const key = color + "|" + twQ;
-  const hit = spriteCache.get(key);
-  if (hit) return hit;
-  if (spriteCache.size > 240) spriteCache.clear();   // zoom churn guard
-  const r = twQ / 2, capW = Math.ceil(twQ * 1.5), mid = 32;
-  const W = capW * 2 + mid, H = twQ + 4;
-  const mk = () => Object.assign(document.createElement("canvas"),
-                                 { width: W, height: H });
-  const body = mk(), bc = body.getContext("2d");
-  const g = bc.createLinearGradient(0, 2, 0, 2 + twQ);
-  g.addColorStop(0, shade(color, -0.5));
-  g.addColorStop(0.3, shade(color, 0.15));
-  g.addColorStop(0.44, shade(color, 0.6));
-  g.addColorStop(0.6, shade(color, 0.2));
-  g.addColorStop(1, shade(color, -0.62));
-  bc.strokeStyle = g;
-  bc.lineWidth = twQ;
-  bc.lineCap = "round";
-  bc.beginPath();
-  bc.moveTo(r + 1, H / 2);
-  bc.lineTo(W - r - 1, H / 2);
-  bc.stroke();
-  bc.globalCompositeOperation = "source-atop";
-  // twist striations: slanted ply lines kill the plastic-tube look at zoom
-  bc.lineWidth = Math.max(1, twQ * 0.13);
-  bc.strokeStyle = "rgba(0,0,0,0.13)";
-  const step = Math.max(2.5, twQ * 0.6);
-  for (let x = -twQ; x < W + twQ; x += step) {
-    bc.beginPath();
-    bc.moveTo(x, H);
-    bc.lineTo(x + twQ * 0.8, 0);
-    bc.stroke();
-  }
-  for (const [x0, x1] of [[0, capW], [W, W - capW]]) {
-    const eg = bc.createLinearGradient(x0, 0, x1, 0);
-    eg.addColorStop(0, "rgba(0,0,0,0.34)");
-    eg.addColorStop(1, "rgba(0,0,0,0)");
-    bc.fillStyle = eg;
-    bc.fillRect(Math.min(x0, x1), 0, capW, H);
-  }
-  const sh = mk(), sc = sh.getContext("2d");
-  sc.filter = `blur(${Math.max(1, twQ / 4)}px)`;
-  sc.strokeStyle = "rgba(0,0,0,0.5)";
-  sc.lineWidth = twQ * 0.9;
-  sc.lineCap = "round";
-  sc.beginPath();
-  sc.moveTo(r + 1, H / 2 + 1);
-  sc.lineTo(W - r - 1, H / 2 + 1);
-  sc.stroke();
-  const sheen = mk(), hc = sheen.getContext("2d");
-  hc.strokeStyle = shade(color, 0.9);
-  hc.lineWidth = Math.max(1, twQ * 0.22);
-  hc.lineCap = "round";
-  hc.beginPath();
-  hc.moveTo(r + 2, H / 2 - twQ * 0.08);
-  hc.lineTo(W - r - 2, H / 2 - twQ * 0.08);
-  hc.stroke();
-  const sp = { body, sh, sheen, W, H, capW, twQ };
-  spriteCache.set(key, sp);
-  return sp;
+/* Thread look for the Canvas2D fallback -- the same rope as the WebGL shader
+   (GL_THREAD_FS has the why): square ends, solid core, tilted pointed ply
+   lenses, a bright crown mid-stitch, no drop shadow. Per (color, px-per-mm)
+   we build once: the core's across gradient, a one-pitch ply tile used as a
+   CanvasPattern (anchored at each stitch's start, like the shader), and the
+   along-stitch bulge as a 0..1 gradient drawn under scale(len, 1). */
+const ROPE = { P: 0.62, LP: 0.806, HW: 0.16, CORE: 0.152, TILT: -16 * Math.PI / 180 };
+const ROPE_HALF_MM = ROPE.LP / 2 * Math.sin(-ROPE.TILT) + ROPE.HW * Math.cos(ROPE.TILT);   // 0.265
+const ropeCache = new Map();
+function hexRgb(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex).trim());
+  const n = m ? parseInt(m[1], 16) : 0x888888;
+  return [n >> 16 & 255, n >> 8 & 255, n & 255];
 }
-function stampSprite(ctx, img, sp, x1, y1, x2, y2, tw) {
+function ropeKit(ctx, color, pxmm, dpr) {
+  const q = Math.max(1, Math.round(pxmm * 4) / 4);
+  const key = color + "|" + q + "|" + dpr;
+  const hit = ropeCache.get(key);
+  if (hit) return hit;
+  if (ropeCache.size > 240) ropeCache.clear();          // zoom churn guard
+  const [r, g, b] = hexRgb(color), dk = [r * .28, g * .28, b * .28];
+  const rgba = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+  const mix = (c1, c2, f) => c1.map((v, i) => v + (c2[i] - v) * f);
+  const base = [r, g, b], W = [255, 255, 255];
+  const C = ROPE.CORE * q, E = ROPE_HALF_MM * q;
+  const core = ctx.createLinearGradient(0, -C, 0, C);
+  core.addColorStop(0, rgba(mix(base, dk, .45), 1));
+  core.addColorStop(.5, rgba(mix(base, dk, .10), 1));
+  core.addColorStop(1, rgba(mix(base, dk, .50), 1));
+  const bulge = ctx.createLinearGradient(0, 0, 1, 0);
+  for (const [o, c, a] of [[0, dk, .62], [.14, dk, .16], [.32, W, .5], [.68, W, .5], [.86, dk, .16], [1, dk, .62]])
+    bulge.addColorStop(o, rgba(c, a));
+  let ply = null;
+  const pitchPx = ROPE.P * q;
+  if (pitchPx >= 4) {
+    // one pitch of rope at device resolution; lenses at -P/2, P/2, 3P/2 so the tile wraps
+    const tw = Math.max(1, Math.round(pitchPx * dpr)), th = Math.max(2, Math.round(2 * E * dpr));
+    const t = Object.assign(document.createElement("canvas"), { width: tw, height: th });
+    const tc = t.getContext("2d");
+    tc.scale(tw / ROPE.P, th / (2 * ROPE_HALF_MM));          // tile drawn in mm
+    tc.translate(0, ROPE_HALF_MM);
+    for (const cx of [-ROPE.P / 2, ROPE.P / 2, ROPE.P * 1.5]) {
+      tc.save();
+      tc.translate(cx, 0);
+      tc.rotate(ROPE.TILT);
+      const l = ROPE.LP / 2, h = ROPE.HW;
+      tc.beginPath();
+      tc.moveTo(-l, 0);
+      tc.quadraticCurveTo(0, -2 * h, l, 0);
+      tc.quadraticCurveTo(0, 2 * h, -l, 0);
+      tc.closePath();
+      tc.fillStyle = rgba(base, 1);
+      tc.fill();
+      const lg = tc.createLinearGradient(0, -h, 0, h);
+      lg.addColorStop(0, rgba(dk, .35)); lg.addColorStop(.28, rgba(W, .85));
+      lg.addColorStop(.5, rgba(W, .18)); lg.addColorStop(.8, rgba(dk, .15));
+      lg.addColorStop(1, rgba(dk, .55));
+      tc.fillStyle = lg;
+      tc.fill();
+      tc.strokeStyle = rgba(dk, .18);
+      tc.lineWidth = 0.012;
+      tc.stroke();
+      tc.restore();
+    }
+    ply = ctx.createPattern(t, "repeat");
+    ply.setTransform(new DOMMatrix().translate(0, -E).scale(pitchPx / tw, 2 * E / th));
+  }
+  const rope = ctx.createLinearGradient(0, -0.23 * q, 0, 0.23 * q);   // plain rope when plies are tiny
+  rope.addColorStop(0, rgba(mix(base, dk, .3), 1));
+  rope.addColorStop(.4, rgba(mix(base, W, .12), 1));
+  rope.addColorStop(1, rgba(mix(base, dk, .35), 1));
+  const kit = { core, bulge, ply, rope, C, E, q };
+  ropeCache.set(key, kit);
+  return kit;
+}
+function drawRope(ctx, kit, x1, y1, x2, y2) {
   const len = Math.hypot(x2 - x1, y2 - y1);
-  const ang = Math.atan2(y2 - y1, x2 - x1);
-  const r = tw / 2;
-  const k = tw / sp.twQ;                 // sprite px → dest px
-  const H = sp.H * k, capD = sp.capW * k;
-  const destW = len + 2 * r + 2 * k;     // capsule extends r past each end
+  if (len < 0.05) return;
   ctx.save();
   ctx.translate(x1, y1);
-  ctx.rotate(ang);
-  if (destW <= 2 * capD) {
-    ctx.drawImage(img, 0, 0, sp.W, sp.H, -r - k, -H / 2, destW, H);
+  ctx.rotate(Math.atan2(y2 - y1, x2 - x1));
+  ctx.fillStyle = kit.core;
+  ctx.fillRect(0, -kit.C, len, 2 * kit.C);
+  if (kit.ply) {
+    ctx.fillStyle = kit.ply;
+    ctx.fillRect(0, -kit.E, len, 2 * kit.E);
   } else {
-    ctx.drawImage(img, 0, 0, sp.capW, sp.H, -r - k, -H / 2, capD, H);
-    // tile the middle at natural scale (don't stretch — the twist striation
-    // period must stay constant along long satin stitches)
-    const midDest = destW - 2 * capD;
-    const midNat = Math.max(1, (sp.W - 2 * sp.capW) * k);
-    const tiles = Math.max(1, Math.round(midDest / midNat));
-    const tileW = midDest / tiles;
-    for (let t = 0; t < tiles; t++)
-      ctx.drawImage(img, sp.capW, 0, sp.W - 2 * sp.capW, sp.H,
-                    -r - k + capD + t * tileW - 0.3, -H / 2, tileW + 0.6, H);
-    ctx.drawImage(img, sp.W - sp.capW, 0, sp.capW, sp.H,
-                  -r - k + destW - capD, -H / 2, capD, H);
+    ctx.fillStyle = kit.rope;
+    ctx.fillRect(0, -0.23 * kit.q, len, 0.46 * kit.q);
   }
+  ctx.scale(len, 1);
+  ctx.fillStyle = kit.bulge;
+  ctx.fillRect(0, -kit.C, 1, 2 * kit.C);
   ctx.restore();
 }
 /* Realistic view speed. A full render stamps ~3 thread sprites per stitch
@@ -1673,7 +1838,6 @@ function drawRealistic2D() {
   const oy = (rect.height - vb.h * s) / 2 - vb.y * s;
   const tw = Math.max(1.4, threadWidth() * s);
   let remaining = timelinePos == null ? Infinity : timelinePos;
-  let si = 0;                             // running stitch index (variation)
   // bean/triple stitches backtrack over identical coordinates — invisible
   // if drawn in place. Real thread piles up beside the previous pass, so
   // fan repeated segments perpendicular by a fraction of thread width
@@ -1685,7 +1849,7 @@ function drawRealistic2D() {
     const mag = tw * 0.38 * Math.ceil(n / 2) * (n % 2 ? 1 : -1);
     return [(-(y2 - y1) / len) * mag, ((x2 - x1) / len) * mag];
   };
-  // stitches whose capsule (plus shadow) can't reach the screen are skipped
+  // stitches whose rope can't reach the screen are skipped
   const margin = tw * 2 + 4, W = rect.width, Hh = rect.height;
   const offscreen = (x1, y1, x2, y2) =>
     (x1 < -margin && x2 < -margin) || (x1 > W + margin && x2 > W + margin) ||
@@ -1693,7 +1857,7 @@ function drawRealistic2D() {
   let gi = 0;                             // global segment index (bean counts)
   outer:
   for (const block of stitchData.blocks) {
-    const sp = threadSprites(block.color, tw);
+    const kit = ropeKit(ctx, block.color, s * unitsPerMm(), dpr);
     for (let pi = 0; pi < block.paths.length; pi++) {
       if (remaining <= 0) break outer;
       if (pi > 0 && block.jumps && block.jumps[pi - 1]) {
@@ -1718,24 +1882,13 @@ function drawRealistic2D() {
       const segStart = gi;
       gi += Math.max(0, pts.length - 1);
       if (take < 2) continue;
-      for (let i = 1; i < take; i++, si++) {
+      for (let i = 1; i < take; i++) {
         let x1 = pts[i - 1][0] * s + ox, y1 = pts[i - 1][1] * s + oy;
         let x2 = pts[i][0] * s + ox, y2 = pts[i][1] * s + oy;
         if (offscreen(x1, y1, x2, y2)) continue;
         const [bdx, bdy] = beanOffset(x1, y1, x2, y2, beanN[segStart + i - 1]);
         x1 += bdx; y1 += bdy; x2 += bdx; y2 += bdy;
-        stampSprite(ctx, sp.sh, sp,
-                    x1 + tw * 0.14, y1 + tw * 0.24,
-                    x2 + tw * 0.14, y2 + tw * 0.24, tw);
-        stampSprite(ctx, sp.body, sp, x1, y1, x2, y2, tw);
-        // luster: cylinders lit from top-left reflect most when the stitch
-        // runs perpendicular to the light; slight per-stitch variation
-        // breaks machine-perfect uniformity (thread twist)
-        const ang = Math.atan2(y2 - y1, x2 - x1);
-        const perp = Math.abs(Math.sin(ang - LIGHT_ANG));
-        ctx.globalAlpha = (0.15 + 0.55 * perp * perp) * (si % 3 ? 1 : 0.75);
-        stampSprite(ctx, sp.sheen, sp, x1, y1, x2, y2, tw);
-        ctx.globalAlpha = 1;
+        drawRope(ctx, kit, x1, y1, x2, y2);
       }
     }
   }
@@ -1816,6 +1969,15 @@ void main() {
   vMisc = aMisc;
   vShadow = aCorner.z;
 }`;
+/* Thread look (2026-12-18, matched side by side against EmbroideryStudio's
+   TrueView on the same DST files): every stitch is a twisted rope with SQUARE
+   ends -- a solid core with a row of tilted, pointed ply lenses over it, each
+   lit from above (bright flank, warm shade underneath) -- that darkens where it
+   dives into the fabric at both needle holes and bulges brightest mid-stitch,
+   so a satin column shows one bright band down its middle. There is NO drop
+   shadow: an offset shadow at a stitch end reads as a gap in the fill where
+   layers meet. All sizes are physical (mm), so the twist keeps its scale at any
+   zoom; below a few px per ply it fades to a plain rope instead of aliasing. */
 const GL_THREAD_FS = `#version 300 es
 precision highp float;
 in vec2 vLocal;
@@ -1824,70 +1986,67 @@ in vec2 vDir;
 in vec3 vColor;
 in vec3 vMisc;
 flat in float vShadow;
-uniform float uR;
 uniform float uPxPerMm;
-uniform sampler2D uPly;    // rgb = ply normal (tangent space), a = fiber brightness
+uniform float uSpecK;      // ply relief strength (lighting debug "Highlight x")
 out vec4 outColor;
-uniform vec3 uL1;        // key light (unit vector, screen y-up, z toward viewer)
-uniform vec3 uL2;        // fill light
-uniform vec3 uLightK;    // (ambient, key, fill) diffuse weights
-uniform float uSpecK;    // highlight strength multiplier
+const float P = 0.62;      // ply lens pitch along the stitch, mm
+const float LP = 0.806;    // lens length (1.3 P)
+const float HW = 0.16;     // lens half-thickness
+const float CORE = 0.152;  // half-height of the solid core under the plies
+const float TS = -0.27564, TC = 0.96126;   // sin/cos of the -16 deg twist tilt
+vec4 over(vec4 top, vec4 under) { return top + under * (1.0 - top.a); }
 void main() {
-  float along = vLocal.x, across = vLocal.y;
-  float ca = clamp(along, 0.0, vLen);
-  vec2 q = vec2(along - ca, across);               // from the stitch spine, px
-  float dist = length(q);
-  if (vShadow > 0.5) {
-    float a = (1.0 - smoothstep(uR * 0.35, uR * 1.45, dist)) * 0.30;
-    if (a <= 0.002) discard;
-    outColor = vec4(0.0, 0.0, 0.0, a);
-    return;
+  if (vShadow > 0.5) discard;
+  float k = uPxPerMm, px = 1.0 / k;
+  float a = vLocal.x / k, c = vLocal.y / k, L = max(vLen / k, 1e-4);
+  float covEnd = clamp(vLocal.x + 0.5, 0.0, 1.0) * clamp(vLen - vLocal.x + 0.5, 0.0, 1.0);
+  if (covEnd <= 0.0) discard;
+  vec3 base = vColor, dark = vColor * 0.28, wht = vec3(1.0);
+  float relief = clamp(uSpecK, 0.0, 3.0);
+  // core: cylinder shading across its height
+  float covCore = clamp((CORE - abs(c)) / px + 0.5, 0.0, 1.0);
+  float tc = clamp((c + CORE) / (2.0 * CORE), 0.0, 1.0);
+  float dc = tc < 0.5 ? mix(0.45, 0.10, tc * 2.0) : mix(0.10, 0.50, tc * 2.0 - 1.0);
+  vec4 acc = vec4(mix(base, dark, dc), 1.0) * covCore;
+  // plies: lenses centred at (i + 0.5) P from the stitch start, later ones on top
+  vec4 lens = vec4(0.0);
+  float i0 = floor(a / P - 0.5) - 1.0;
+  for (int i = 0; i < 4; i++) {
+    float cx = (i0 + float(i) + 0.5) * P;
+    vec2 d = vec2(a - cx, c);
+    float x = d.x * TC + d.y * TS, y = -d.x * TS + d.y * TC;   // undo the tilt
+    float u = 2.0 * x / LP;
+    if (abs(u) >= 1.0) continue;
+    float yb = HW * (1.0 - u * u);
+    float cov = clamp((yb - abs(y)) / px + 0.5, 0.0, 1.0);
+    if (cov <= 0.0) continue;
+    float t = (y + HW) / (2.0 * HW);
+    vec3 oc; float oa;
+    if (t < 0.28)     { float f = t / 0.28;          oc = mix(dark, wht, f); oa = mix(0.35, 0.85, f); }
+    else if (t < 0.5) { float f = (t - 0.28) / 0.22; oc = wht;               oa = mix(0.85, 0.18, f); }
+    else if (t < 0.8) { float f = (t - 0.5) / 0.3;   oc = mix(wht, dark, f); oa = mix(0.18, 0.15, f); }
+    else              { float f = (t - 0.8) / 0.2;   oc = dark;              oa = mix(0.15, 0.55, f); }
+    vec3 col = mix(base, oc, clamp(oa * relief, 0.0, 1.0));
+    float rim = 1.0 - clamp((yb - abs(y)) / max(0.012, px), 0.0, 1.0);
+    col = mix(col, dark, 0.18 * rim);
+    lens = over(vec4(col, 1.0) * cov, lens);
   }
-  float cov = clamp(uR - dist + 0.5, 0.0, 1.0);    // 1 px analytic edge AA
-  if (cov <= 0.0) discard;
-  float lenMm = vMisc.z;
-  float isSatin = smoothstep(3.6, 6.0, lenMm);
-  // cross-section: a cylinder along the stitch, a hemisphere at each cap
-  vec2 r2 = q / uR;                                 // (along, across), |r2| <= 1
-  float rr = min(dot(r2, r2), 1.0);
-  float edge = sqrt(rr);
-  float z = sqrt(1.0 - rr) * mix(0.55, 0.90, isSatin);
-  // needle pinch: thread is pulled into the fabric at both needle holes
-  float distToEnd = clamp(min(along, vLen - along) / max(vLen, 1e-3), 0.0, 0.5);
-  float pinch = smoothstep(0.0, 0.10, distToEnd);
-  float widthAO = mix(0.88 + 0.12 * smoothstep(1.0, 0.20, edge),
-                      0.76 + 0.24 * smoothstep(1.0, 0.30, edge), isSatin);
-  float punctAO = mix(0.82 + 0.18 * pinch, 0.90 + 0.10 * pinch, isSatin);
-  // two-ply twist relief, tiled at a fixed physical scale (3 twists / mm)
-  vec2 plyUv = vec2(across / uR + 1.0, along / uPxPerMm * 3.0 + vMisc.y * 7.0);
-  vec4 ply = texture(uPly, plyUv);
-  vec3 tn = ply.xyz * 2.0 - 1.0;
-  float fiberMod = (ply.a - 0.5) * 0.16 + (fract(vMisc.y * 7.13) - 0.5) * 0.05;
-  vec3 ln = normalize(vec3(r2.y * 0.65 + tn.x * 0.35,
-                           r2.x * 0.65 + tn.y * 0.35,
-                           z * 0.88 + 0.12));
-  // local (across, along, up) -> screen y-up frame
-  vec2 T = vec2(vDir.x, -vDir.y);                   // along, y-up
-  vec2 B = vec2(-vDir.y, -vDir.x);                  // +across (VS's n), y-up
-  vec3 N = normalize(vec3(B * ln.x + T * ln.y, ln.z));
-  vec3 L1 = uL1, L2 = uL2;
-  float d1 = max(dot(N, L1), 0.0), d2 = max(dot(N, L2), 0.0);
-  float diffuse = uLightK.x + uLightK.y * d1 + uLightK.z * d2;
-  // Kajiya-Kay: fiber highlight from the thread direction, not the normal
-  vec3 Tw = vec3(T, 0.0);
-  vec3 H1 = normalize(L1 + vec3(0.0, 0.0, 1.0));
-  vec3 H2 = normalize(L2 + vec3(0.0, 0.0, 1.0));
-  float th1 = dot(Tw, H1), th2 = dot(Tw, H2);
-  float s1 = pow(sqrt(max(0.0, 1.0 - th1 * th1)), mix(10.0, 26.0, isSatin));
-  float s2 = pow(sqrt(max(0.0, 1.0 - th2 * th2)), mix(6.0, 14.0, isSatin));
-  float spine = mix(1.0 - smoothstep(0.0, 0.50, edge),
-                    (1.0 - smoothstep(0.0, 0.42, edge)) * pinch, isSatin);
-  float spec = (s1 * 0.42 + s2 * 0.14) * spine * (0.85 + 0.30 * max(0.0, tn.z)) * uSpecK;
-  vec3 specColor = mix(vec3(1.0), vColor, 0.45);
-  float fresnel = pow(1.0 - max(N.z, 0.0), 3.0) * 0.05;
-  vec3 col = vColor * (1.0 + fiberMod) * (diffuse * widthAO * punctAO + fresnel)
-           + specColor * spec;
-  outColor = vec4(min(col, vec3(1.0)) * cov, cov);
+  // plain rope for when a ply is only a few px long (no moire)
+  float covRope = clamp((0.23 - abs(c)) / px + 0.5, 0.0, 1.0);
+  float tr = clamp((c + 0.23) / 0.46, 0.0, 1.0);
+  vec4 rope = vec4(mix(base, mix(dark, wht, smoothstep(0.0, 0.35, tr)),
+                       0.35 * relief * abs(tr - 0.4) + 0.12), 1.0) * covRope;
+  float detail = smoothstep(2.5, 7.0, P * k);
+  acc = over(mix(rope, lens, detail), acc);
+  // along the stitch: dives into the fabric at both ends, bright crown mid-stitch
+  float g = min(a, L - a) / L;
+  vec3 bc; float ba;
+  if (g < 0.14)      { float q = g / 0.14;          bc = dark;               ba = mix(0.62, 0.16, q); }
+  else if (g < 0.32) { float q = (g - 0.14) / 0.18; bc = mix(dark, wht, q);  ba = mix(0.16, 0.50, q); }
+  else               {                              bc = wht;                ba = 0.50; }
+  ba *= covCore;
+  acc = over(vec4(bc * ba, ba), acc);
+  outColor = min(acc, vec4(1.0)) * covEnd;
 }`;
 const GL_JUMP_VS = `#version 300 es
 precision highp float;
@@ -2161,12 +2320,8 @@ function lightDebugPanel() {
     "background:var(--raised);color:var(--text);border-radius:var(--r-md);" +
     "corner-shape:squircle;padding:var(--sp-3);font-size:var(--fs-sm);line-height:1.4;" +
     "width:250px;box-shadow:var(--shadow-pop);animation:ds-pop var(--dur-2) var(--ease-spring)";
-  const sliders = [
-    ["keyAz", "Key azimuth °", 0, 360, 1], ["keyEl", "Key elevation °", 5, 90, 1],
-    ["fillAz", "Fill azimuth °", 0, 360, 1], ["fillEl", "Fill elevation °", 5, 90, 1],
-    ["ambient", "Ambient", 0, 1, 0.01], ["key", "Key strength", 0, 1, 0.01],
-    ["fill", "Fill strength", 0, 1, 0.01], ["spec", "Highlight ×", 0, 3, 0.05],
-  ];
+  // the rope look (GL_THREAD_FS) has one knob: how strongly the plies are shaded
+  const sliders = [["spec", "Ply relief ×", 0, 3, 0.05]];
   el.innerHTML = '<div style="display:flex;justify-content:space-between;' +
     'align-items:center;margin-bottom:var(--sp-2)"><b>Lighting debug</b>' +
     '<span style="opacity:.6">Shift+L</span></div>' +
@@ -2175,10 +2330,6 @@ function lightDebugPanel() {
       `<span data-v="${k}" style="float:right;font-variant-numeric:tabular-nums"></span>` +
       `<input type="range" data-k="${k}" min="${lo}" max="${hi}" step="${st}" ` +
       `style="width:100%"></label>`).join("") +
-    '<label style="display:block;margin-top:var(--sp-2)"><input type="checkbox" data-c="overhead"> ' +
-    'Overhead (direction-free)</label>' +
-    '<label style="display:block"><input type="checkbox" data-c="shadowFollows"> ' +
-    'Shadow follows key light</label>' +
     '<div style="display:flex;gap:var(--sp-2);margin-top:var(--sp-2)">' +
     '<button data-a="reset" style="flex:1">Reset</button>' +
     '<button data-a="copy" style="flex:1">Copy values</button></div>' +
@@ -2272,31 +2423,15 @@ function glDrawRealistic() {
     gl.uniform1f(u.uS, s * dpr);
     gl.uniform2f(u.uOff, ox * dpr, oy * dpr);
     gl.uniform2f(u.uRes, pw, ph);
-    gl.uniform1f(u.uR, twCss * dpr / 2);
+    gl.uniform1f(u.uR, Math.max(0.7 * dpr, ROPE_HALF_MM * s * dpr * R.upm));   // rope half-height
     const Lt = lightSettings;
-    const lv = (az, el) => {                    // degrees → unit vector, y-up
-      const a = az * Math.PI / 180, e = el * Math.PI / 180;
-      return [Math.cos(e) * Math.cos(a), Math.cos(e) * Math.sin(a), Math.sin(e)];
-    };
-    const k1 = Lt.overhead ? [0, 0, 1] : lv(Lt.keyAz, Lt.keyEl);
-    const k2 = Lt.overhead ? [0, 0, 1] : lv(Lt.fillAz, Lt.fillEl);
-    gl.uniform3f(u.uL1, ...k1);
-    gl.uniform3f(u.uL2, ...k2);
-    gl.uniform3f(u.uLightK, Lt.ambient, Lt.key, Lt.fill);
     gl.uniform1f(u.uSpecK, Lt.spec);
-    if (Lt.shadowFollows && !Lt.overhead) {
-      // shadow falls away from the key light; screen y points down
-      const len = 0.278 * twCss * dpr, a = Lt.keyAz * Math.PI / 180;
-      gl.uniform2f(u.uShadow, -Math.cos(a) * len, Math.sin(a) * len);
-    } else {
-      gl.uniform2f(u.uShadow, twCss * dpr * 0.14, twCss * dpr * 0.24);
-    }
     gl.uniform1f(u.uPxPerMm, s * dpr * R.upm);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, R.ply);
     gl.uniform1i(u.uPly, 0);
     gl.bindVertexArray(R.threadVao);
-    gl.drawArraysInstanced(gl.TRIANGLES, 0, 12, nInst);
+    gl.drawArraysInstanced(gl.TRIANGLES, 6, 6, nInst);   // thread quad only: no drop shadow
   }
   if (nJump > 0) {                         // machine moves on top of thread
     const { p, u } = R.jump;
@@ -2341,6 +2476,7 @@ $("timeline").addEventListener("input", () => {
 function stopTimelinePlay() {
   if (tlPlayTimer) { clearInterval(tlPlayTimer); tlPlayTimer = null; }
   $("tlPlay").textContent = "▶";
+  setTip($("tlPlay"), "Play stitch-out");
 }
 const TL_SPEEDS = [0.5, 1, 2, 4];
 let tlSpeed = 1;
@@ -2354,6 +2490,7 @@ $("tlPlay").onclick = () => {
   const total = stitchData.total_stitches;
   if (timelinePos >= total) timelinePos = 0;   // replay from the start
   $("tlPlay").textContent = "⏸";
+  setTip($("tlPlay"), "Pause");
   tlPlayTimer = setInterval(() => {
     const step = Math.max(1, Math.round(total / 600 * tlSpeed)); // 1× ≈ 10s run
     timelinePos = Math.min(total, timelinePos + step);
@@ -2906,6 +3043,15 @@ canvas.addEventListener("pointerdown", (ev) => {
     startZoomDrag(ev);
     return;
   }
+  // pins sit above everything: a press on one selects / drags it, in whichever tool shows them live
+  const pinG = ev.target.closest && ev.target.closest(".markPin.live");
+  if (pinG && pinG.__pin && ev.button === 0) {
+    ev.stopPropagation();
+    ev.preventDefault();
+    pinPointerDown(ev, pinG.__pin);
+    return;
+  }
+  if (selPin && ev.button === 0) { selPin = null; renderMarks(); }   // a press anywhere else deselects it
   if (activeTool === "pen" && ev.button === 0) {
     ev.stopPropagation();
     ev.preventDefault();
@@ -3038,10 +3184,8 @@ function renderPenDraft() {
   if (penDraft.length > 1)
     el("path", { d: penPathD(penDraft, false), class: "penDraft" }, editLayer);
   penDraft.forEach((p, i) => {
-    const c = el("circle", {
-      cx: p.x, cy: p.y, r: px(i === 0 ? 5.5 : (penSel === i ? 6 : 4)),
-      class: "node" + (i === 0 ? " penFirst" : "")
-                    + (penSel === i ? " nodeActive" : "") }, editLayer);
+    // the first point is a size up, in the start colour: clicking it closes the shape
+    const c = anchorEl(p, penSel === i, i === 0 ? "penFirst" : "", i === 0 ? ANCHOR_PX + 2 : ANCHOR_PX);
     if (i > 0)
       c.addEventListener("contextmenu", (ev) => {
         ev.preventDefault(); ev.stopPropagation();
@@ -3900,6 +4044,22 @@ function renderTransformGizmo(objs) {
 /* bezier arms + draggable control knobs for the targeted anchor.
    ctxDesc carries {rail: ri} for satin rails so serialization and the
    set_path commit rebuild the right d. */
+/* Edit-node controls (see the .anchor CSS): screen-px sizes at any zoom, each on a larger
+   invisible hit disc. They return the <g>, which takes the listeners (events bubble up to it). */
+const ANCHOR_PX = 7, ANCHOR_HIT_PX = 6, KNOB_PX = 5, KNOB_HIT_PX = 6, RUNG_END_PX = 5, RUNG_HIT_PX = 5;
+function anchorEl(a, selected, extra = "", size = ANCHOR_PX) {
+  const g = el("g", { class: "anchor" + (selected ? " sel" : "") + (extra ? " " + extra : "") }, editLayer);
+  el("circle", { cx: a.x, cy: a.y, r: px(ANCHOR_HIT_PX), class: "ctlHit" }, g);
+  const s = px(size);
+  el("rect", { x: a.x - s / 2, y: a.y - s / 2, width: s, height: s, class: "anchorBox" }, g);
+  return g;
+}
+function knobEl(c, cls, size, hit) {      // a round control: bezier handle end, rung end
+  const g = el("g", { class: "knob" }, editLayer);
+  el("circle", { cx: c.x, cy: c.y, r: px(hit), class: "ctlHit" }, g);
+  el("circle", { cx: c.x, cy: c.y, r: px(size / 2), class: cls }, g);
+  return g;
+}
 function renderBezControls(o, segs, ai, ctxDesc) {
   const h = bezHandlesOf(segs, ai);
   if (!h) return;
@@ -3907,7 +4067,12 @@ function renderBezControls(o, segs, ai, ctxDesc) {
     const c = h[end];
     if (!c) continue;
     el("line", { x1: h.a.x, y1: h.a.y, x2: c.x, y2: c.y, class: "bezArm" }, editLayer);
-    const knob = el("circle", { cx: c.x, cy: c.y, r: px(3.5), class: "bezHandle" }, editLayer);
+  }
+  // knobs after both arms, so an arm never covers the other side's knob
+  for (const end of ["in", "out"]) {
+    const c = h[end];
+    if (!c) continue;
+    const knob = knobEl(c, "bezHandle", KNOB_PX, KNOB_HIT_PX);
     knob.addEventListener("pointerdown", (ev) =>
       startDrag(ev, { type: "bez", obj: o, anchor: ai, end, segs, ...ctxDesc }));
   }
@@ -3940,9 +4105,7 @@ function renderSatin(o) {
   o.rails.forEach((d, ri) => {
     el("path", { d, class: "rail" }, editLayer);
     anchors(railSegs[ri]).forEach((a, ai) => {
-      const isActive = nodeIsSel(o.id, ri, ai);
-      const c = el("circle", { cx: a.x, cy: a.y, r: px(isActive ? 6 : 4.5),
-                               class: "node" + (isActive ? " nodeActive" : "") }, editLayer);
+      const c = anchorEl(a, nodeIsSel(o.id, ri, ai));
       c.addEventListener("pointerdown", (ev) =>
         nodeDown(ev, { type: "rail-node", obj: o, rail: ri, anchor: ai, segs: railSegs }));
       c.addEventListener("dblclick", (ev) => {
@@ -3971,8 +4134,7 @@ function renderSatin(o) {
   for (const role of ["start", "end"]) {
     const h = o[role];
     if (!h) continue;
-    const c = el("circle", { cx: h.x, cy: h.y, r: px(5.5),
-                             class: "handle " + role }, editLayer);
+    const c = knobEl(h, "handle " + role, 9, 7);
     c.addEventListener("pointerdown", (ev) =>
       startDrag(ev, { type: "handle", obj: o, role, use_id: h.use_id }));
   }
@@ -3997,7 +4159,7 @@ function renderSatin(o) {
                              run: () => { activeRung = null; deleteRung(o, ri); } }]);
     });
     anchors(segs).forEach((a, ai) => {
-      const c = el("circle", { cx: a.x, cy: a.y, r: px(3.5), class: "rungNode" }, editLayer);
+      const c = knobEl(a, "rungEnd", RUNG_END_PX, RUNG_HIT_PX);
       c.addEventListener("pointerdown", (ev) => {
         // a rung end drawn on top of a rail node: node-selection gestures (shift/cmd/ctrl, or dragging a
         // multi-node selection) belong to the rail node underneath; a plain drag still moves the rung end
@@ -4015,9 +4177,7 @@ function renderFill(o) {
   // boundary anchor nodes — drag to reshape, click + Delete to remove
   const boundarySegs = tokenizePath(o.d);
   anchors(boundarySegs).forEach((a, ai) => {
-    const isActive = nodeIsSel(o.id, undefined, ai);
-    const c = el("circle", { cx: a.x, cy: a.y, r: px(isActive ? 6 : 4.5),
-                             class: "node" + (isActive ? " nodeActive" : "") }, editLayer);
+    const c = anchorEl(a, nodeIsSel(o.id, undefined, ai));
     c.addEventListener("pointerdown", (ev) =>
       nodeDown(ev, { type: "fill-node", obj: o, anchor: ai, segs: boundarySegs }));
     c.addEventListener("dblclick", (ev) => {
@@ -4052,10 +4212,8 @@ function renderFill(o) {
     const hx = cx + r * Math.cos(ang), hy = cy + r * Math.sin(ang);
     el("line", { x1: cx - r * Math.cos(ang), y1: cy - r * Math.sin(ang),
                  x2: hx, y2: hy, class: "angleArrow" }, editLayer);
-    el("circle", { cx, cy, r: px(2), class: "angleKnob",
-                   style: "cursor:default" }, editLayer);
-    const knob = el("circle", { cx: hx, cy: hy, r: px(5.5),
-                                class: "angleKnob" }, editLayer);
+    el("circle", { cx, cy, r: px(1.75), class: "angleCenter" }, editLayer);
+    const knob = knobEl({ x: hx, y: hy }, "angleKnob", 8, 7);
     knob.addEventListener("pointerdown", (ev) =>
       startDrag(ev, { type: "angle", obj: o, cx, cy }));
     if (dragging && dragging.type === "angle" && dragging.obj.id === o.id) {
@@ -4067,8 +4225,7 @@ function renderFill(o) {
   for (const role of ["start", "end"]) {
     const h = o[role];
     if (!h) continue;
-    const c = el("circle", { cx: h.x, cy: h.y, r: px(5.5),
-                             class: "handle " + role }, editLayer);
+    const c = knobEl(h, "handle " + role, 9, 7);
     c.addEventListener("pointerdown", (ev) =>
       startDrag(ev, { type: "handle", obj: o, role, use_id: h.use_id }));
   }
@@ -4290,7 +4447,7 @@ function startPan(ev) {
    held (a release we never saw). */
 const notPrimary = (ev) => ev.button !== undefined && ev.button !== 0;
 function railNodeAt(railSegs, x, y) {
-  const tol = px(5);   // the two circles overlap on screen (node r 4.5 px, rung end r 3.5 px)
+  const tol = px(5);   // the two controls overlap on screen (7 px anchor square, 5 px rung end)
   for (let r = 0; r < railSegs.length; r++) {
     const as = anchors(railSegs[r]);
     for (let i = 0; i < as.length; i++)
@@ -4589,9 +4746,7 @@ function renderRun(o) {
   el("path", { d: o.d, class: "fillBoundary" }, editLayer);
   const segs = tokenizePath(o.d);
   anchors(segs).forEach((a, ai) => {
-    const isActive = nodeIsSel(o.id, undefined, ai);
-    const c = el("circle", { cx: a.x, cy: a.y, r: px(isActive ? 6 : 4.5),
-                             class: "node" + (isActive ? " nodeActive" : "") }, editLayer);
+    const c = anchorEl(a, nodeIsSel(o.id, undefined, ai));
     c.addEventListener("pointerdown", (ev) =>
       nodeDown(ev, { type: "fill-node", obj: o, anchor: ai, segs }));
     c.addEventListener("dblclick", (ev) => {
@@ -4711,6 +4866,21 @@ async function historyStep(redo = false) {
       : "nothing to " + (redo ? "redo" : "undo"));
   } catch (e) { /* server publishes reload on success; nothing else to do */ }
 }
+/* Cmd/Ctrl+Z and Shift+Cmd/Ctrl+Z: the newest thing you did first, marks and design edits alike
+   (undoLog, by postEdit). Anything not in the log is the server's, as before. */
+function undoStep() {
+  const top = undoLog.pop();
+  if (top) redoLog.push(top);
+  if (top && top.type === "marks") { restoreMarks(top.before); showToast("undid: " + top.label); return; }
+  historyStep(false);
+}
+function redoStep() {
+  const top = redoLog.pop();
+  if (top) undoLog.push(top);
+  if (top && top.type === "marks") { restoreMarks(top.after); showToast("redid: " + top.label); return; }
+  if (!top && redoBarred) { showToast("nothing to redo"); return; }
+  historyStep(true);
+}
 document.addEventListener("keydown", (ev) => {
   const inText = ev.target.tagName === "TEXTAREA" || ev.target.tagName === "INPUT";
   if (ev.key === " " && !inText) {
@@ -4736,6 +4906,7 @@ document.addEventListener("keydown", (ev) => {
     }
     if (knifeDraft) { cancelKnife(); return; }
     if (markDraft) { markDraft = null; renderMarks(); return; }
+    if (selPin) { selPin = null; renderMarks(); return; }
     setSelection([]);
   } else if (ev.key === "Enter" && penDraft) {
     ev.preventDefault();
@@ -4761,10 +4932,11 @@ document.addEventListener("keydown", (ev) => {
     setTool("knife");
   } else if (!mod && k === "m") {
     setTool("markup");
-  } else if ((ev.key === "Delete" || ev.key === "Backspace")
-             && activeTool === "markup" && markList.length) {
-    ev.preventDefault();
-    undoMark();
+  } else if ((ev.key === "Delete" || ev.key === "Backspace") && selPin) {
+    ev.preventDefault();         // a selected pin wins over the shapes, nodes and rungs selected under it
+    deletePin(selPin);
+  } else if ((ev.key === "Delete" || ev.key === "Backspace") && activeTool === "markup") {
+    ev.preventDefault();         // marking up: Delete never reaches the design's shapes
   } else if ((ev.key === "Delete" || ev.key === "Backspace") && activeRung) {
     const o = byId(activeRung.objId);
     const idx = activeRung.index;
@@ -4805,9 +4977,9 @@ document.addEventListener("keydown", (ev) => {
     ev.preventDefault();
     setViewMode(viewMode === "outline" ? "stitches" : "outline");
   } else if (mod && ev.shiftKey && k === "z") {
-    ev.preventDefault(); historyStep(true);
+    ev.preventDefault(); redoStep();
   } else if (mod && k === "z") {
-    ev.preventDefault(); historyStep(false);
+    ev.preventDefault(); undoStep();
   } else if (mod && (ev.key === "=" || ev.key === "+")) {
     ev.preventDefault(); zoomBy(1 / 1.2);
   } else if (mod && ev.key === "-") {
@@ -4878,7 +5050,8 @@ function renderPills() {
     pill.appendChild(x);
     box.appendChild(pill);
   }
-  $("send").disabled = !selection.length && !$("input").value.trim() && !markList.length;
+  $("send").disabled = !sendArmed();
+  $("markClear").disabled = !markList.length;
 }
 let _pillPop = null;
 function openPillPopover(anchor) {
@@ -4959,13 +5132,24 @@ function addMsg(role, text, objects, options, answered) {
       b.onclick = async () => {
         row.querySelectorAll("button").forEach(x => x.disabled = true);
         b.classList.add("picked");
-        addMsg("user", opt);
+        // the chat stores your messages as role "human" (it was "user" here, which nothing styles)
+        const sent = addMsg("human", opt);
+        sent.classList.add("pending");
         // only claim "working" when the agent is actually listening —
         // an optimistic bubble with no poll behind it sticks forever
         // and reads as a hang ("stuck saying working"). Otherwise the
         // not-listening banner stays visible instead.
         if (lastPresence === "listening") setWorking(true);
-        await postFeedback({ text: opt, objects: [] });
+        try {
+          await postFeedback({ text: opt, objects: [] });
+          sent.classList.remove("pending");
+        } catch (e) {
+          sent.remove();
+          setWorking(false);
+          row.querySelectorAll("button").forEach(x => x.disabled = false);
+          b.classList.remove("picked");
+          showToast("Couldn't send: " + e.message, true);
+        }
       };
       row.appendChild(b);
     }
@@ -4975,17 +5159,61 @@ function addMsg(role, text, objects, options, answered) {
   // the working bubble always reads as "what happens next" — keep it last
   if (workingBubble) $("chat").appendChild(workingBubble);
   $("chat").scrollTop = $("chat").scrollHeight;
+  return div;
+}
+/* Sending is optimistic (Bob 2026-12-05: he kept double-submitting while a send with marks took
+   seconds — the server renders the marks picture before it answers). The message goes into the
+   thread the moment you send, the box clears and Send disables, so a second click or Enter has
+   nothing to send. Send comes back for NEW input only: text, marks, or a different selection —
+   the selection persists after a send (Illustrator model), so it alone must not re-arm it. A failed
+   send takes the message back out, says why, and puts the text and marks back. */
+let sending = false;
+let sentSelKey = null;          // the selection the last message carried
+const selKey = () => [...selection].sort().join("\n");
+function sendArmed() {
+  if (sending) return false;
+  return !!($("input").value.trim() || markList.length ||
+            (selection.length && selKey() !== sentSelKey));
 }
 $("send").onclick = async () => {
-  const text = $("input").value.trim();
+  if (!sendArmed()) return;
+  const raw = $("input").value, text = raw.trim();
   const markup = markupPayload();
-  if (!text && !selection.length && !markup) return;
-  if (markup) showToast("Sending your marks…");
-  await postFeedback({ objects: [...selection], text, ...(markup ? { markup } : {}) });
-  addMsg("human", markup ? (text ? text + "  " : "") + "[" + markSummary() + "]" : text, [...selection]);
-  if (markup) clearMarks();
+  const objects = [...selection];
+  const sentMarks = markList;
+  const label = markup ? (text ? text + "  " : "") + "[" + markSummary() + "]" : text;
+  sending = true;
+  const prevSelKey = sentSelKey;
+  sentSelKey = selKey();
+  const bubble = addMsg("human", label, objects);
+  bubble.classList.add("pending");
   $("input").value = "";           // selection persists (Illustrator model)
+  // Drop the marks' undo entries now, not after the send resolves: an undo while
+  // the send is pending would otherwise restore the marks being sent, and they
+  // would go out twice. Kept so a failed send can put them back.
+  let droppedHistory = null;
+  if (markup) {
+    markList = []; markDraft = null; selPin = null; renderMarks();
+    droppedHistory = dropMarkHistory();
+  }
   renderPills();
+  try {
+    await postFeedback({ objects, text, ...(markup ? { markup } : {}) });
+    bubble.classList.remove("pending");
+  } catch (e) {
+    bubble.remove();
+    sentSelKey = prevSelKey;
+    const now = $("input").value;
+    $("input").value = now.trim() ? raw + "\n" + now : raw;
+    if (markup) {
+      markList = sentMarks.concat(markList); renderMarks();
+      restoreMarkHistory(droppedHistory);
+    }
+    showToast("Couldn't send: " + e.message, true);
+  } finally {
+    sending = false;
+    renderPills();
+  }
 };
 $("input").addEventListener("keydown", (ev) => {
   // modern chat composer: Enter sends, Shift+Enter inserts a newline
@@ -5202,8 +5430,8 @@ function setCollapsed(id, collapsed) {
   }
   const btn = $(id + "Toggle");
   btn.innerHTML = icon(CHEVRONS[id][collapsed ? 1 : 0]);
-  btn.title = (collapsed ? "Expand " : "Collapse ") +
-              (id === "inspect" ? "inspector" : "conversation");
+  setTip(btn, (collapsed ? "Expand " : "Collapse ") +
+              (id === "inspect" ? "panels" : "conversation"));
   try { localStorage.setItem("artifact-collapse-" + id, collapsed ? "1" : ""); }
   catch (e) { /* private mode */ }
   renderEditLayer();  // marker sizes depend on canvas width
@@ -5231,14 +5459,81 @@ for (const id of ["inspect", "panel"]) {
    which carries them as `markup` (design units + document mm + the shapes under
    each); the server draws them on the stitch plan for the agent
    (artifact/markup.py). Sent marks clear. */
-let markList = [];               // [{type: "pin", x, y} | {type: "stroke", kind, points}] in order
-let markMode = "pen";            // a drag draws "pen" or "arrow"; a click is always a pin
+let markList = [];               // [{type: "pin", x, y} | {type: "stroke", kind, points}] in order;
+                                 // never mutated in place (undo entries hold the old arrays)
+let markMode = "pin";            // the mark-up bar's choice: "pin" (click) | "pen" (drag) | "arrow" (drag)
 let markDraft = null;            // the stroke being drawn
+let selPin = null;               // the selected pin (an object in markList)
 let markupLayer = null;
+const MARK_MODES = { pin: "markPin", pen: "markPen", arrow: "markArrow" };
 function setMarkMode(m) {
   markMode = m;
-  $("markPen").classList.toggle("on", m === "pen");
-  $("markArrow").classList.toggle("on", m === "arrow");
+  for (const [mode, id] of Object.entries(MARK_MODES)) {
+    $(id).classList.toggle("on", m === mode);
+    $(id).setAttribute("aria-checked", String(m === mode));
+  }
+}
+/* every mark change goes through here, so Cmd/Ctrl+Z steps back through marks and design edits alike */
+function commitMarks(next, label) {
+  const before = markList;
+  markList = next;
+  noteUndoable({ type: "marks", before, after: next, label });
+  if (selPin && !markList.includes(selPin)) selPin = null;
+  renderMarks();
+  renderPills();
+}
+function restoreMarks(list) {
+  markList = list;
+  markDraft = null;
+  if (selPin && !markList.includes(selPin)) selPin = null;
+  renderMarks();
+  renderPills();
+}
+function dropMarkHistory() {     // on send: those marks are gone, undo must not resurrect them
+  const dropped = [];             // [log, index, entry], in ascending index order per log
+  for (const log of [undoLog, redoLog]) {
+    const mine = [];
+    for (let i = log.length - 1; i >= 0; i--)
+      if (log[i].type === "marks") mine.unshift([log, i, log.splice(i, 1)[0]]);
+    dropped.push(...mine);
+  }
+  return dropped;
+}
+function restoreMarkHistory(dropped) {   // a failed send: put the marks' undo entries back
+  for (const [log, i, entry] of dropped || []) log.splice(Math.min(i, log.length), 0, entry);
+}
+const pinsLive = () => activeTool === "markup" || activeTool === "select" || activeTool === "node";
+function deletePin(pin) {
+  selPin = null;
+  commitMarks(markList.filter(m => m !== pin), "delete pin");
+}
+/* pointerdown on a pin (canvas capture phase): a click selects it, a drag moves it */
+function pinPointerDown(ev, pin) {
+  const sx = ev.clientX, sy = ev.clientY, p0 = clientToSvg(ev);
+  let moved = false, at = null;
+  // the press is preventDefault-ed, so focus would stay in the chat box and Delete would edit its text
+  if (document.activeElement && document.activeElement !== document.body
+      && document.activeElement.blur) document.activeElement.blur();
+  selPin = pin;
+  renderMarks();
+  const move = (e) => {
+    if (e.buttons === 0) { up(e); return; }
+    if (!moved && Math.hypot(e.clientX - sx, e.clientY - sy) <= 3) return;
+    moved = true;
+    const p = clientToSvg(e);
+    at = { x: pin.x + p.x - p0.x, y: pin.y + p.y - p0.y };
+    renderMarks(pin, at);
+  };
+  const up = () => {
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointerup", up);
+    if (!moved || !at) return;
+    const moved_ = { ...pin, x: at.x, y: at.y };
+    selPin = moved_;
+    commitMarks(markList.map(m => m === pin ? moved_ : m), "move pin");
+  };
+  window.addEventListener("pointermove", move);
+  window.addEventListener("pointerup", up);
 }
 function markSummary() {
   const n = { pin: 0, arrow: 0, pen: 0 };
@@ -5293,7 +5588,7 @@ function arrowHead(pts) {
   const wing = (d) => fmt(tip.x + L * Math.cos(a + d)) + "," + fmt(tip.y + L * Math.sin(a + d));
   return wing(2.6) + " " + fmt(tip.x) + "," + fmt(tip.y) + " " + wing(-2.6);
 }
-function renderMarks() {
+function renderMarks(dragPin = null, dragAt = null) {
   if (!markupLayer) return;
   markupLayer.textContent = "";
   const strokes = markList.filter(m => m.type === "stroke");
@@ -5305,23 +5600,27 @@ function renderMarks() {
                      class: cls }, markupLayer);
     if (s.kind === "arrow") el("polyline", { points: arrowHead(s.points), class: cls }, markupLayer);
   }
+  const live = pinsLive();
   let n = 0;
   for (const m of markList) {
     if (m.type !== "pin") continue;
     n++;
-    const g = el("g", { class: "markPin" }, markupLayer);
-    el("circle", { cx: m.x, cy: m.y, r: px(9) }, g);
-    el("text", { x: m.x, y: m.y, "font-size": px(11) }, g).textContent = String(n);
+    const at = m === dragPin && dragAt ? dragAt : m;
+    const g = el("g", { class: "markPin" + (live ? " live" : "") + (m === selPin ? " sel" : "") }, markupLayer);
+    g.__pin = m;
+    if (m === selPin) el("circle", { cx: at.x, cy: at.y, r: px(12.5), class: "pinRing" }, g);
+    el("circle", { cx: at.x, cy: at.y, r: px(9), class: "pinDisc" }, g);
+    el("text", { x: at.x, y: at.y, "font-size": px(11) }, g).textContent = String(n);
   }
 }
 function markPointerDown(ev) {
   const p0 = clientToSvg(ev), sx = ev.clientX, sy = ev.clientY;
-  const kind = ev.shiftKey ? "arrow" : markMode;
+  const kind = ev.shiftKey ? "arrow" : markMode;   // Shift-drag draws an arrow from any mark mode
   let dragging = false;
   const move = (e) => {
     if (!dragging && Math.hypot(e.clientX - sx, e.clientY - sy) > 4) {
       dragging = true;
-      markDraft = { type: "stroke", kind, points: [{ x: p0.x, y: p0.y }] };
+      if (kind !== "pin") markDraft = { type: "stroke", kind, points: [{ x: p0.x, y: p0.y }] };
     }
     if (!dragging || !markDraft) return;
     const p = clientToSvg(e), last = markDraft.points[markDraft.points.length - 1];
@@ -5335,28 +5634,23 @@ function markPointerDown(ev) {
     window.removeEventListener("pointerup", up);
     if (dragging && markDraft) {
       const p = clientToSvg(e);
-      markDraft.points.push({ x: p.x, y: p.y });
-      markList.push(markDraft);
+      const stroke = { ...markDraft, points: [...markDraft.points, { x: p.x, y: p.y }] };
       markDraft = null;
-    } else if (!dragging) {
-      markList.push({ type: "pin", x: p0.x, y: p0.y });
+      commitMarks([...markList, stroke], stroke.kind === "arrow" ? "arrow" : "sketch");
+    } else if (!dragging && markMode === "pin") {
+      commitMarks([...markList, { type: "pin", x: p0.x, y: p0.y }], "pin");
+    } else {
+      markDraft = null;
+      renderMarks();
     }
-    renderMarks();
-    renderPills();
   };
   window.addEventListener("pointermove", move);
   window.addEventListener("pointerup", up);
 }
-function undoMark() {
-  markList.pop();
-  renderMarks();
-  renderPills();
-}
 function clearMarks() {
-  markList = [];
   markDraft = null;
-  renderMarks();
-  renderPills();
+  if (markList.length) commitMarks([], "clear marks");
+  else renderMarks();
 }
 
 /* ---------- floating toolbar (Figma-style) ---------- */
@@ -5370,6 +5664,7 @@ function setTool(t) {
   $("toolMark").classList.toggle("on", t === "markup");
   $("markChip").classList.toggle("show", t === "markup");
   if (t !== "markup") markDraft = null;
+  if (!pinsLive()) selPin = null;
   activeRung = null;
   activeNode = null; nodeSel.clear();
   if (t !== "pen") { penDraft = null; penSel = null; penHover = null; }
@@ -5384,9 +5679,7 @@ $("toolPen").onclick = () => setTool("pen");
 $("toolPan").onclick = () => setTool("pan");
 $("toolKnife").onclick = () => setTool("knife");
 $("toolMark").onclick = () => setTool("markup");
-$("markPen").onclick = () => setMarkMode("pen");
-$("markArrow").onclick = () => setMarkMode("arrow");
-$("markUndo").onclick = () => undoMark();
+for (const [mode, id] of Object.entries(MARK_MODES)) $(id).onclick = () => setMarkMode(mode);
 $("markClear").onclick = () => clearMarks();
 
 function setViewMode(mode) {
@@ -5421,7 +5714,7 @@ function connectSSE() {
       // a question is "answered" once any later user message exists —
       // rebuilt buttons stay disabled instead of resurrecting the prompt
       const answered = m.options &&
-        chat.slice(i + 1).some(x => x.role === "user");
+        chat.slice(i + 1).some(x => x.role === "human" || x.role === "user");
       addMsg(m.role, m.text, m.objects, m.options, answered);
     });
   });
@@ -6264,6 +6557,14 @@ const HELP = [
     ["A — Edit nodes", "boundary nodes, satin rails and rungs, fill start/end handles, angle knob"],
     ["P — Pen", "click to place points; click the first point to close as a fill, Enter finishes a running stitch, Esc cancels. Smooth corners afterwards with A + double-click"],
     ["K — Knife", "drag across shapes to cut them apart (or click corners, then Enter); cuts the selection, or every visible shape under the line. Curves stay curves; satins are cut by Ink/Stitch's cut_satin. One undo restores the cut"],
+    ["M — Mark up", "pins, sketches and arrows for the agent; they go with your next message, with a picture of them"],
+    ["H — Pan", "drag to move the view"],
+  ]],
+  ["Mark up", [
+    ["Comment pin", "click to drop a numbered pin"],
+    ["Sketch / Arrow", "drag to draw (Shift-drag draws an arrow in any mode)"],
+    ["Click / drag a pin", `select it / move it; ${DEL} removes the selected pin`],
+    [`${MOD_LABEL}Z / ${MOD_LABEL}⇧Z`, "undo / redo marks too, in order with your design edits"],
   ]],
   ["View modes", [
     ["Outline", "artwork and edit handles only"],
@@ -6271,6 +6572,8 @@ const HELP = [
     ["Realistic", "thread thickness with shading"],
     [`${MOD_LABEL}Y`, "toggle Outline ↔ Stitches"],
     ["Timeline (in stitch views)", "scrub or play the stitch-out in needle order"],
+    ["Stitch density heat map", "needle penetrations per mm²"],
+    ["Entry & exit points", "where each satin column starts (green) and ends (red); dashed red = a jump across bare fabric. Drag a dot to move it"],
   ]],
   ["Selection", [
     ["Click", "select object (replaces selection)"],
@@ -6351,10 +6654,23 @@ async function refresh() {
   // the header IS the filename — with several designs open, "which file am
   // I editing" should never need a hover. Full path stays in the tooltip,
   // and the tab title matches so the right tab is findable too.
+  // same rule as artifact/naming.py, for a server that doesn't send design.name yet
+  function nameFromPath(path) {
+    const GENERIC = new Set(["art","artwork","design","untitled","output","out","preview","main","index","drawing",
+      "image","temp","tmp","new","file","p","project"]);
+    const parts = path.split("/").filter(Boolean);
+    const stem = (parts.pop() || "").replace(/\.[^.]+$/, "");
+    if (!GENERIC.has(stem.toLowerCase())) return stem;
+    const SKIP = new Set([...GENERIC, "inkstitch", "svg", "designs", "work"]);
+    while (parts.length) { const d = parts.pop(); if (!SKIP.has(d.toLowerCase())) return d; }
+    return stem;
+  }
   if (design.svg_path) {
-    const base = design.svg_path.split("/").pop();
+    // Bob 2026-12-05: every project was "art.svg"; the server names it (title, else a non-generic
+    // file name, else its folder)
+    const base = design.name || nameFromPath(design.svg_path);
     $("brand").textContent = base;
-    $("brand").title = design.svg_path;
+    setTip($("fileMenuBtn"), design.svg_path);
     document.title = base + " — Digitizing Artifact";
   }
   renderAll();
