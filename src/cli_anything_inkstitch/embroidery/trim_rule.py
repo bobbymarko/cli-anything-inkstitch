@@ -68,8 +68,12 @@ def decide_any(exits, entries, later_rings, **kw) -> dict:
 
 
 def satin_ends(rail_a, rail_b):
-    """Candidate (entries, exits) of a satin column: it starts across its first rung and ends across its last."""
-    return [rail_a[0], rail_b[0]], [rail_a[-1], rail_b[-1]]
+    """Candidate (entries, exits) of a satin column: it starts across its first rung and ends across its last.
+    Rail B may be drawn in either direction, so its ends are paired with rail A's by distance."""
+    b0, b1 = rail_b[0], rail_b[-1]
+    if math.dist(rail_a[0], b1) + math.dist(rail_a[-1], b0) < math.dist(rail_a[0], b0) + math.dist(rail_a[-1], b1):
+        b0, b1 = b1, b0
+    return [rail_a[0], b0], [rail_a[-1], b1]
 
 
 def plan_from_runs(runs, rings, **kw) -> list[dict]:
