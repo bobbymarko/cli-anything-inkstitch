@@ -38,16 +38,40 @@ def _tree(body):
 
 class TestPlan:
     def test_short_jump_strips(self):
-        # two runs 1mm apart, same color
+        # two runs 0.4mm apart, same color: inside the thread's width, walk it
         body = (
             f'<path id="a" d="M10,10 L50,10" stroke="#111111" fill="none" '
             f'inkstitch:trim_after="true"/>'
-            f'<path id="b" d="M{50 + MM:.2f},10 L90,10" stroke="#111111" fill="none"/>'
+            f'<path id="b" d="M{50 + 0.4 * MM:.2f},10 L90,10" stroke="#111111" fill="none"/>'
         )
         plan = plan_trim_economy(_tree(body))
-        assert plan == [{"id": "a", "action": "strip", "jump_mm": 1.0,
+        assert plan == [{"id": "a", "action": "strip", "jump_mm": 0.4,
                          "reason": plan[0]["reason"]}]
         assert "short jump" in plan[0]["reason"]
+
+    def test_short_exposed_walk_keeps(self):
+        # Bobby 2026-12-19: a 1.5mm walk between two serif feet reads as a thin line, so it keeps its trim
+        body = (
+            f'<path id="a" d="M10,10 L50,10" stroke="#111111" fill="none" '
+            f'inkstitch:trim_after="true"/>'
+            f'<path id="b" d="M{50 + 1.5 * MM:.2f},10 L90,10" stroke="#111111" fill="none"/>'
+        )
+        plan = plan_trim_economy(_tree(body))
+        assert plan[0]["action"] == "keep" and "open fabric" in plan[0]["reason"]
+        # the old 2 mm walk-anyway threshold is still available explicitly
+        assert plan_trim_economy(_tree(body), min_jump_mm=2.0)[0]["action"] == "strip"
+
+    def test_short_walk_under_later_satin_strips(self):
+        # same 1.5mm walk, but the next satin column's own area covers it
+        x0 = 50 + 1.5 * MM
+        body = (
+            f'<path id="a" d="M10,10 L50,10" stroke="#111111" fill="none" '
+            f'inkstitch:trim_after="true"/>'
+            f'<path id="b" d="M45,5 L90,5 M45,15 L90,15" stroke="#111111" fill="none" '
+            f'inkstitch:satin_column="true"/>'
+        )
+        plan = plan_trim_economy(_tree(body))
+        assert plan[0]["action"] == "strip" and "covered" in plan[0]["reason"]
 
     def test_color_change_always_keeps(self):
         body = (
@@ -134,7 +158,7 @@ class TestCli:
     BODY = (
         f'<path id="a" d="M10,10 L50,10" stroke="#111111" fill="none" '
         f'inkstitch:trim_after="true"/>'
-        f'<path id="b" d="M{50 + MM:.2f},10 L90,10" stroke="#111111" '
+        f'<path id="b" d="M{50 + 0.4 * MM:.2f},10 L90,10" stroke="#111111" '
         f'fill="none" inkstitch:trim_after="true"/>'
         f'<path id="c" d="M91,40 L150,40" stroke="#993333" fill="none"/>'
     )
