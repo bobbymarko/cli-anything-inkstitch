@@ -135,3 +135,16 @@ def test_engine_sews_from_the_commanded_start_to_the_commanded_end(tmp_path):
     want = (c["ending_point"][0] - c["starting_point"][0], c["ending_point"][1] - c["starting_point"][1])
     got = (run_on[-1][0] - run_on[0][0], run_on[-1][1] - run_on[0][1])
     assert got == pytest.approx(want, abs=1.5)
+
+
+def test_apply_skips_fills_that_already_have_them(tmp_path):
+    """convert() attaches start/end by default; running rde_start_end on its
+    output must not add a second pair."""
+    design = build(tmp_path / "f.rde", CYAN,
+                   [object_payload(0, fill_rows(0, 0, 100, 100), [rect(0, 0, 100, 100)])])
+    svg_path = tmp_path / "d.svg"
+    svg_path.write_text(convert(str(design))[0])
+    before = svg_path.read_text()
+    assert before.count('#inkstitch_starting_point"') == 1
+    assert apply(str(design), str(svg_path)) == 0
+    assert svg_path.read_text().count("#inkstitch_starting_point\"") == before.count("#inkstitch_starting_point\"")

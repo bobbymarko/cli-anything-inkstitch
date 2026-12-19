@@ -31,7 +31,7 @@ from lxml import etree
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 
-from cli_anything_inkstitch.svg.commands import attach_command  # noqa: E402
+from cli_anything_inkstitch.svg.commands import attach_command, find_commands  # noqa: E402
 from rde_to_inkstitch import PX_PER_UNIT, read_design  # noqa: E402
 
 SVG_NS = 'http://www.w3.org/2000/svg'
@@ -83,7 +83,7 @@ def apply(rde_path, svg_path, dry_run=False):
     design_w = (max(p[0] for p in allpts) - min(p[0] for p in allpts)) * PX_PER_UNIT
     k = float(root.get('width')) / design_w
 
-    done, skipped = 0, []
+    done, skipped, already = 0, [], []
     for elem in elems:
         pts = _path_points(elem.get('d'))
         if not pts:
@@ -98,6 +98,11 @@ def apply(rde_path, svg_path, dry_run=False):
             skipped.append((elem.get('id'), round(err, 1)))
             continue
         objs.remove(best)
+        # The converter attaches these by default now; a second pair would
+        # leave the fill with two starts and two ends.
+        if {c.get('command') for c in find_commands(tree, elem)} & {'starting_point', 'ending_point'}:
+            already.append(elem.get('id'))
+            continue
         for command, key in (('starting_point', 'start'), ('ending_point', 'end')):
             x, y = best[key]
             if not dry_run:
@@ -107,7 +112,8 @@ def apply(rde_path, svg_path, dry_run=False):
     if not dry_run:
         tree.write(str(svg_path), xml_declaration=True, encoding='UTF-8')
     print(f'{done} of {len(elems)} elements given Chroma start/end'
-          + (f' (scale {k:.5f})' if abs(k - 1) > 1e-6 else ''))
+          + (f' (scale {k:.5f})' if abs(k - 1) > 1e-6 else '')
+          + (f'; {len(already)} already had them' if already else ''))
     for eid, err in skipped:
         print(f'  no matching object for {eid} (box error {err} px)')
     return done
