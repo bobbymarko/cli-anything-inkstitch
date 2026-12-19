@@ -7,6 +7,7 @@ name unless it is a generic one, else the folder it lives in.
 from __future__ import annotations
 
 import re
+import unicodedata
 from pathlib import Path
 
 GENERIC = {"art", "artwork", "design", "untitled", "output", "out", "preview", "main", "index", "drawing", "image",
@@ -29,6 +30,8 @@ def display_name(svg_path: str | None, project: dict | None = None) -> str:
 
 
 def file_stem(svg_path: str | None, project: dict | None = None) -> str:
-    """display_name made safe for a download file name."""
-    s = re.sub(r"[^\w.\- ]+", "_", display_name(svg_path, project)).strip(" ._")
+    """display_name made safe for a download file name: ASCII only, since it goes into a
+    Content-Disposition header that http.server encodes as latin-1 (a title like "Łódź" crashed Export)."""
+    ascii_name = unicodedata.normalize("NFKD", display_name(svg_path, project)).encode("ascii", "ignore").decode()
+    s = re.sub(r"[^A-Za-z0-9.\- ]+", "_", ascii_name).strip(" ._")
     return s or "design"

@@ -927,8 +927,10 @@ def attach_start_end(svg_text, ends):
         found = root.xpath(f'//*[@id="{pid}"]')
         if not found:
             continue
-        attach_command(tree, found[0], 'starting_point', *start)
-        attach_command(tree, found[0], 'ending_point', *end)
+        # ids derived from the path id, so a conversion is byte-stable
+        # (rde_regress digests the SVG).
+        attach_command(tree, found[0], 'starting_point', *start, token=f'{pid}_start')
+        attach_command(tree, found[0], 'ending_point', *end, token=f'{pid}_end')
         n += 1
     return etree.tostring(tree, xml_declaration=True, encoding='UTF-8').decode('utf-8'), n
 

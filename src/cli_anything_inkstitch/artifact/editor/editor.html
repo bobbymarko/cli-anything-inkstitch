@@ -5188,18 +5188,27 @@ $("send").onclick = async () => {
   const bubble = addMsg("human", label, objects);
   bubble.classList.add("pending");
   $("input").value = "";           // selection persists (Illustrator model)
-  if (markup) { markList = []; markDraft = null; selPin = null; renderMarks(); }
+  // Drop the marks' undo entries now, not after the send resolves: an undo while
+  // the send is pending would otherwise restore the marks being sent, and they
+  // would go out twice. Kept so a failed send can put them back.
+  let droppedHistory = null;
+  if (markup) {
+    markList = []; markDraft = null; selPin = null; renderMarks();
+    droppedHistory = dropMarkHistory();
+  }
   renderPills();
   try {
     await postFeedback({ objects, text, ...(markup ? { markup } : {}) });
     bubble.classList.remove("pending");
-    if (markup) dropMarkHistory();   // sent marks are gone for good; undo can't bring them back
   } catch (e) {
     bubble.remove();
     sentSelKey = prevSelKey;
     const now = $("input").value;
     $("input").value = now.trim() ? raw + "\n" + now : raw;
-    if (markup) { markList = sentMarks.concat(markList); renderMarks(); }
+    if (markup) {
+      markList = sentMarks.concat(markList); renderMarks();
+      restoreMarkHistory(droppedHistory);
+    }
     showToast("Couldn't send: " + e.message, true);
   } finally {
     sending = false;
@@ -5480,9 +5489,18 @@ function restoreMarks(list) {
   renderMarks();
   renderPills();
 }
-function dropMarkHistory() {     // after a send: those marks are gone, undo must not resurrect them
-  for (const log of [undoLog, redoLog])
-    for (let i = log.length - 1; i >= 0; i--) if (log[i].type === "marks") log.splice(i, 1);
+function dropMarkHistory() {     // on send: those marks are gone, undo must not resurrect them
+  const dropped = [];             // [log, index, entry], in ascending index order per log
+  for (const log of [undoLog, redoLog]) {
+    const mine = [];
+    for (let i = log.length - 1; i >= 0; i--)
+      if (log[i].type === "marks") mine.unshift([log, i, log.splice(i, 1)[0]]);
+    dropped.push(...mine);
+  }
+  return dropped;
+}
+function restoreMarkHistory(dropped) {   // a failed send: put the marks' undo entries back
+  for (const [log, i, entry] of dropped || []) log.splice(Math.min(i, log.length), 0, entry);
 }
 const pinsLive = () => activeTool === "markup" || activeTool === "select" || activeTool === "node";
 function deletePin(pin) {
