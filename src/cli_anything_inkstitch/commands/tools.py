@@ -735,8 +735,9 @@ def density_map(ctx, project_path, cell_mm, warn, error_, out_path):
 
 @tools.command("optimize-trims")
 @click.option("--project", "project_path", type=click.Path(), default=None)
-@click.option("--min-jump-mm", type=float, default=2.0, show_default=True,
-              help="Jumps at or under this always walk (no trim).")
+@click.option("--min-jump-mm", type=float, default=0.5, show_default=True,
+              help="Jumps at or under this always walk (no trim). Longer walks keep their trim "
+                   "unless later stitching covers them (embroidery/trim_rule.py).")
 @click.option("--dry-run", is_flag=True,
               help="Report keep/strip decisions without changing anything.")
 @click.pass_context

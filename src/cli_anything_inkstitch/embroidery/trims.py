@@ -1,5 +1,10 @@
 """Trim economy: keep a trim only where the jump would show (task #55).
 
+The keep/strip rule itself lives in embroidery/trim_rule.py (no lxml), shared with the font
+pipeline outside this repo. Since 2026-12-19 a walk is left untrimmed only when later stitching
+covers it or it is at most 0.5 mm; short walks over open fabric keep their trim (they read as
+thin lines between serifs).
+
 The celtic patch shipped with 37 trims — one per satin — because
 trim_after-everywhere is the safe default. Machines pay for it: each trim
 is seconds of dwell and a thread-break opportunity. Digitizer practice is
@@ -25,6 +30,17 @@ import math
 import re
 
 from lxml import etree
+
+from cli_anything_inkstitch.embroidery.trim_rule import (
+    COVER_FRACTION,
+    MIN_JUMP_MM,
+    SAMPLES,
+    decide,
+    decide_any,
+    point_in_rings,
+    satin_ring,
+    satin_ends,
+)
 
 INK_NS = "http://inkstitch.org/namespace"
 PX_PER_MM = 96.0 / 25.4
@@ -59,6 +75,26 @@ def _command_point(tree, elem, name: str):
     return None
 
 
+def _ends(tree, elem):
+    """Candidate first and last needle positions: ([entries], [exits]). A satin column without start/end commands may
+    start or end on either rail (trim_rule.satin_ends); anything else uses its path ends."""
+    entry, exit_ = _entry_exit(tree, elem)
+    if entry is None:
+        return None, None
+    entries, exits = [entry], [exit_]
+    if (elem.get(f"{{{INK_NS}}}satin_column") or "").lower() == "true":
+        subs = _subpaths(elem.get("d"))
+        if len(subs) >= 2:
+            a, b = _flatten(subs[0]), _flatten(subs[1])
+            if len(a) > 1 and len(b) > 1:
+                se, sx = satin_ends(a, b)
+                if _command_point(tree, elem, "starting_point") is None:
+                    entries = se
+                if _command_point(tree, elem, "ending_point") is None:
+                    exits = sx
+    return entries, exits
+
+
 def _entry_exit(tree, elem):
     """Approximate first/last needle positions of an element."""
     d = elem.get("d")
@@ -83,29 +119,18 @@ def _coverage_rings(elem):
     if is_satin and len(subs) >= 2:
         a = _flatten(subs[0])
         b = _flatten(subs[1])
-        if len(a) > 1 and len(b) > 1:
-            ring = a + list(reversed(b))
-            return [ring + [ring[0]]]
-        return []
+        return satin_ring(a, b)
     if elem.get("fill") not in (None, "none"):
         return [r + [r[0]] for r in (_flatten(s) for s in subs) if len(r) >= 3]
     return []                      # runs are hairlines — no cover credit
 
 
-def _point_in_rings(pt, rings) -> bool:
-    x, y = pt
-    inside = False
-    for ring in rings:
-        for (x1, y1), (x2, y2) in zip(ring, ring[1:]):
-            if (y1 > y) != (y2 > y):
-                if x1 + (y - y1) / (y2 - y1) * (x2 - x1) > x:
-                    inside = not inside
-    return inside
+_point_in_rings = point_in_rings      # old name, kept for callers
 
 
-def plan_trim_economy(tree, *, min_jump_mm: float = 2.0,
-                      cover_fraction: float = 0.8,
-                      samples: int = 9) -> list[dict]:
+def plan_trim_economy(tree, *, min_jump_mm: float = MIN_JUMP_MM,
+                      cover_fraction: float = COVER_FRACTION,
+                      samples: int = SAMPLES) -> list[dict]:
     """Decide keep/strip for every trim_after in stitch (document) order.
 
     Returns one record per trimmed element:
@@ -150,36 +175,17 @@ def plan_trim_economy(tree, *, min_jump_mm: float = 2.0,
             rec.update(action="keep", reason="color change", jump_mm=None)
             out.append(rec)
             continue
-        _entry, exit_ = _entry_exit(tree, elem)
-        entry, _exit2 = _entry_exit(tree, nxt)
-        if exit_ is None or entry is None:
+        _entries, exits = _ends(tree, elem)
+        entries, _exits2 = _ends(tree, nxt)
+        if exits is None or entries is None:
             rec.update(action="keep", reason="no geometry", jump_mm=None)
-            out.append(rec)
-            continue
-        jump_mm = math.dist(exit_, entry) / PX_PER_MM
-        rec["jump_mm"] = round(jump_mm, 2)
-        if jump_mm <= min_jump_mm:
-            rec.update(action="strip", reason=f"short jump ({jump_mm:.1f}mm)")
             out.append(rec)
             continue
         later_rings = []
         for later in seq[i + 1:]:
             later_rings.extend(_coverage_rings(later))
-        covered = 0
-        for k in range(1, samples + 1):
-            t = k / (samples + 1)
-            p = (exit_[0] + t * (entry[0] - exit_[0]),
-                 exit_[1] + t * (entry[1] - exit_[1]))
-            if _point_in_rings(p, later_rings):
-                covered += 1
-        if covered >= samples * cover_fraction:
-            rec.update(action="strip",
-                       reason=f"jump covered by later stitching "
-                              f"({covered}/{samples} samples)")
-        else:
-            rec.update(action="keep",
-                       reason=f"crosses open fabric "
-                              f"({samples - covered}/{samples} exposed)")
+        rec.update(decide_any(exits, entries, later_rings, px_per_mm=PX_PER_MM, min_jump_mm=min_jump_mm,
+                              cover_fraction=cover_fraction, samples=samples))
         out.append(rec)
     return out
 
